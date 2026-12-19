@@ -26,17 +26,27 @@ export default function AuthCard({ title, subtitle, children }) {
           backdropFilter: "blur(16px)",
           border: 1,
           borderColor: "divider",
-          boxShadow: (theme) => `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
+          boxShadow: (theme) =>
+            `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
         }}
       >
-        <Box sx={{ display: "flex", justifyContent: "center", mb: (theme) => theme.space.edge }}>
-          <Logo size={44} onDark />
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mb: (theme) => theme.space.edge,
+          }}
+        >
+          <Logo />
         </Box>
         <Typography variant="h5" sx={{ textAlign: "center" }}>
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5, textAlign: "center" }}>
+          <Typography
+            variant="body2"
+            sx={{ color: "text.secondary", mt: 0.5, textAlign: "center" }}
+          >
             {subtitle}
           </Typography>
         )}

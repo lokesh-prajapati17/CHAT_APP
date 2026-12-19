@@ -4,7 +4,6 @@
  * To offer another chat colour or wallpaper, add an entry to `chatColors` or `wallpapers`.
  */
 const lavenderMist = {
-  name: "Lavender Mist",
   gradient: ["#F3F0F9", "#E9E3F4", "#DDD5EE"], // 135° background stops
   accent: "#5E4A9B",
   accentHover: "#4A3980",
@@ -12,11 +11,9 @@ const lavenderMist = {
   text: "#241D38",
   muted: "#5A5274",
   inBubble: "#FCFAFF",
-  controlLine: "#7B7199", // checkbox, radio and switch outlines
 };
 
 const royalAmethyst = {
-  name: "Royal Amethyst",
   gradient: ["#1C1530", "#2A1F48", "#3A2A5E"],
   accent: "#E2B8D8",
   accentHover: "#EFCFE7",
@@ -24,7 +21,6 @@ const royalAmethyst = {
   text: "#F1ECFA",
   muted: "#B5A9CF",
   inBubble: "#271D41",
-  controlLine: "#9C8DBD",
 };
 
 /** Text on sent bubbles; readable on every chat colour below. */

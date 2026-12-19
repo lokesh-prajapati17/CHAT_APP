@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { DoubleTickIcon } from "@/Components/atoms/Icons";
@@ -16,15 +17,35 @@ const bubbleStyles = {
     background: (theme) => bubbleGradient(theme.palette.chat.outBubble),
     color: "chat.outText",
     borderRadius: 1,
-    boxShadow: (theme) => `0 6px 18px ${theme.palette.chat.shadow(0.10)}`,
+    boxShadow: (theme) => `0 6px 18px ${theme.palette.chat.shadow(0.1)}`,
   },
 };
 
-export default function MessageBubble({ message, fromSelf }) {
+function MessageBubble({ message, fromSelf }) {
   return (
-    <Box sx={{ display: "flex", justifyContent: fromSelf ? "flex-end" : "flex-start", mb: (theme) => theme.space.row }}>
-      <Box sx={{ maxWidth: { xs: "85%", md: "64%" }, px: 1.5, py: 0.75, ...bubbleStyles[fromSelf ? "out" : "in"] }}>
-        <Typography sx={{ fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: fromSelf ? "flex-end" : "flex-start",
+        mb: (theme) => theme.space.row,
+      }}
+    >
+      <Box
+        sx={{
+          maxWidth: { xs: "85%", md: "64%" },
+          px: 1.5,
+          py: 0.75,
+          ...bubbleStyles[fromSelf ? "out" : "in"],
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: 14.5,
+            lineHeight: 1.45,
+            whiteSpace: "pre-wrap",
+            wordBreak: "break-word",
+          }}
+        >
           {message.text}
         </Typography>
         <Typography
@@ -44,7 +65,10 @@ export default function MessageBubble({ message, fromSelf }) {
           {fromSelf && (
             <DoubleTickIcon
               titleAccess={message.readAt ? "Read" : "Sent"}
-              sx={{ color: message.readAt ? "primary.main" : "chat.outMuted", opacity: message.readAt ? 1 : 0.55 }}
+              sx={{
+                color: message.readAt ? "primary.main" : "chat.outMuted",
+                opacity: message.readAt ? 1 : 0.55,
+              }}
             />
           )}
         </Typography>
@@ -52,3 +76,5 @@ export default function MessageBubble({ message, fromSelf }) {
     </Box>
   );
 }
+
+export default memo(MessageBubble);

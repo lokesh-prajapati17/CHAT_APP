@@ -67,7 +67,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | PUT    | `/api/users/:id`                 | `{ username?, email? }`            |
 | PUT    | `/api/users/:id/avatar`          | multipart, field `image`           |
 | PUT    | `/api/users/:id/settings`        | `{ appearance: { mode?, chatColor?, wallpaper? } }` |
-| GET    | `/api/users/:id/contacts`        | `?search=`                         |
+| GET    | `/api/users/:id/contacts`        |                                    |
 | GET    | `/api/messages`                  | `?from=&to=`                       |
 | POST   | `/api/messages`                  | `{ from, to, text }`               |
 | PUT    | `/api/messages/read`             | `{ userId, contactId }`            |
@@ -83,7 +83,6 @@ Client/src/
 ├── context/ + hooks/       # AuthProvider + useAuth(), SettingsProvider + useSettings()
 ├── routes/AppRoutes.jsx    # collects every module's utils/routes.js
 ├── services/
-│   ├── axiosService.js     # configured axios instance + interceptors
 │   ├── ApiServices.js      # callGet, callPost, callPut, callDelete,
 │   │                       # callFormdataPost, callFormdataPut
 │   └── socketService.js
@@ -101,7 +100,7 @@ Client/src/
     │       ├── constants.js                # paths, validation schemas, defaults
     │       ├── urlHelper.js                # API endpoints of this module
     │       └── userApiServices.js          # API calls (via ApiServices)
-    ├── Chat/                               # same layout (Chat.jsx, molecules/, ...)
+    ├── Chat/                               # same layout, plus hooks/useChat.js and utils/chatReducer.js
     └── Settings/                           # same layout; pages listed in utils/sections.js
 ```
 
@@ -118,17 +117,17 @@ Settings are stored on the user as `settings.<group>.<name>`. Change them with `
 
 Every API call goes through `ApiServices`:
 
-- resolves with the server's `data` payload (pass `{ rawResponse: true }` in the config to get the full axios response)
-- throws an `ApiError` with a readable `message`, plus `status`, `data`, `isCanceled` and `isNetworkError`
-- `callFormdata*` accept a `FormData` or a plain object (files, arrays, values)
+- resolves with the server's `data` payload
+- throws an `ApiError` with a readable `message`, plus `status` and `isCanceled`
+- `callFormdata*` accept a plain object or a `FormData`
 - accepts any axios config, such as `signal` for cancellation or `onUploadProgress`
 
 ```js
 const user = await ApiServices.callPost("/users/login", { username, password });
-const contacts = await ApiServices.callGet(`/users/${id}/contacts`, { search: "bo" });
+const contacts = await ApiServices.callGet(`/users/${id}/contacts`);
 await ApiServices.callFormdataPut(`/users/${id}/avatar`, { image: file });
 ```
 
 ## Notes / next steps
 
-- There is **no token-based auth yet**: the API trusts the user id the client sends. Adding JWT (issued on login, checked by middleware, attached in `axiosService`'s request interceptor) is the main thing to do before deploying.
+- There is **no token-based auth yet**: the API trusts the user id the client sends. Adding JWT (issued on login, checked by middleware, attached by a request interceptor in `ApiServices.js`) is the main thing to do before deploying.

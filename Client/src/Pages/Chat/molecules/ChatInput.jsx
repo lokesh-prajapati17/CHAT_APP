@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
-import EmojiPicker from "emoji-picker-react";
+import { lazy, Suspense, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Popover from "@mui/material/Popover";
 import TextField from "@mui/material/TextField";
 import { useTheme } from "@mui/material/styles";
+import { Loader } from "@/Components/atoms";
 import {
   AttachIcon,
   EmojiIcon,
@@ -15,23 +15,29 @@ import emojiPickerStyle from "@/theme/overrides/emojiPicker";
 import { MAX_MESSAGE_LENGTH } from "../Services/constants";
 import { comingSoon } from "@/utils/comingSoon";
 
+const PICKER_SIZE = { width: 350, height: 450 };
+
+// Large package: downloaded the first time the picker opens.
+const EmojiPicker = lazy(() => import("emoji-picker-react"));
+
 export default function ChatInput({ onSend }) {
   const tokens = useTheme().palette.chat;
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [emojiAnchor, setEmojiAnchor] = useState(null);
+  const [{ text, sending, emojiAnchor }, setState] = useState({
+    text: "",
+    sending: false,
+    emojiAnchor: null,
+  });
+  const updateState = (patch) => setState((prev) => ({ ...prev, ...patch }));
   const inputRef = useRef(null);
 
   const hasText = text.trim().length > 0;
-  const canSend = hasText && !sending;
 
   const submit = async (event) => {
-    event?.preventDefault();
-    if (!canSend) return;
-    setSending(true);
+    event.preventDefault();
+    if (!hasText || sending) return;
+    updateState({ sending: true });
     const sent = await onSend(text.trim());
-    setSending(false);
-    if (sent) setText("");
+    updateState({ sending: false, ...(sent && { text: "" }) });
     inputRef.current?.focus();
   };
 
@@ -56,30 +62,32 @@ export default function ChatInput({ onSend }) {
     >
       <IconButton
         aria-label="Insert emoji"
-        sx={{ width: 44, height: 44 }}
-        onClick={(e) => setEmojiAnchor(e.currentTarget)}
+        onClick={(e) => updateState({ emojiAnchor: e.currentTarget })}
       >
         <EmojiIcon />
       </IconButton>
       <Popover
         open={Boolean(emojiAnchor)}
         anchorEl={emojiAnchor}
-        onClose={() => setEmojiAnchor(null)}
+        onClose={() => updateState({ emojiAnchor: null })}
         anchorOrigin={{ vertical: "top", horizontal: "left" }}
         transformOrigin={{ vertical: "bottom", horizontal: "left" }}
       >
-        <EmojiPicker
-          theme={tokens.mode}
-          style={emojiPickerStyle(tokens)}
-          onEmojiClick={(emoji) => setText((prev) => prev + emoji.emoji)}
-          lazyLoadEmojis
-        />
+        <Box sx={{ width: PICKER_SIZE.width, height: PICKER_SIZE.height }}>
+          <Suspense fallback={<Loader />}>
+            <EmojiPicker
+              {...PICKER_SIZE}
+              theme={tokens.mode}
+              style={emojiPickerStyle(tokens)}
+              onEmojiClick={({ emoji }) =>
+                setState((prev) => ({ ...prev, text: prev.text + emoji }))
+              }
+              lazyLoadEmojis
+            />
+          </Suspense>
+        </Box>
       </Popover>
-      <IconButton
-        aria-label="Attach file"
-        sx={{ width: 44, height: 44 }}
-        onClick={comingSoon("Attachments")}
-      >
+      <IconButton aria-label="Attach file" onClick={comingSoon("Attachments")}>
         <AttachIcon sx={{ fontSize: 21 }} />
       </IconButton>
       <TextField
@@ -88,7 +96,7 @@ export default function ChatInput({ onSend }) {
         multiline
         maxRows={4}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => updateState({ text: e.target.value })}
         onKeyDown={handleKeyDown}
         slotProps={{ htmlInput: { maxLength: MAX_MESSAGE_LENGTH } }}
       />
@@ -99,8 +107,6 @@ export default function ChatInput({ onSend }) {
         disabled={sending}
         sx={{
           flexShrink: 0,
-          width: (theme) => theme.sizes.control,
-          height: (theme) => theme.sizes.control,
           ml: (theme) => theme.space.row,
           bgcolor: "primary.main",
           color: "primary.contrastText",

@@ -6,20 +6,10 @@ import { Message } from "../Message/index.js";
 import config from "../../../config/index.js";
 import ApiError from "../../../utils/ApiError.js";
 import sendResponse from "../../../utils/sendResponse.js";
-import { assertObjectId, escapeRegex } from "../../../utils/validators.js";
+import { assertObjectId } from "../../../utils/validators.js";
 
 const PUBLIC_FIELDS = "username email avatarImage createdAt";
 const UPLOADS_URL_PREFIX = "/uploads/";
-
-const ensureUnique = async ({ username, email }, excludeId) => {
-  const exclude = excludeId ? { _id: { $ne: excludeId } } : {};
-  if (username && (await User.exists({ username, ...exclude }))) {
-    throw ApiError.conflict("Username is already taken");
-  }
-  if (email && (await User.exists({ email: email.toLowerCase(), ...exclude }))) {
-    throw ApiError.conflict("Email is already in use");
-  }
-};
 
 const removeUploadedFile = async (publicUrl) => {
   if (!publicUrl?.startsWith(UPLOADS_URL_PREFIX)) return;
@@ -37,7 +27,6 @@ export const register = async (req, res) => {
     throw ApiError.badRequest("Password must be at least 8 characters");
   }
 
-  await ensureUnique({ username, email });
   const hashedPassword = await bcrypt.hash(password, 10);
   const user = await User.create({ username, email, password: hashedPassword });
 
@@ -67,22 +56,17 @@ export const getUser = async (req, res) => {
   sendResponse(res, { data: user });
 };
 
-// GET /api/users/:id/contacts?search=
+// GET /api/users/:id/contacts
 // Each contact also carries lastMessage and unreadCount for the chat list.
 export const getUsers = async (req, res) => {
   assertObjectId(req.params.id, "user id");
-  const filter = { _id: { $ne: req.params.id } };
-  if (req.query.search) {
-    filter.username = { $regex: escapeRegex(req.query.search), $options: "i" };
-  }
-
   const [contacts, summaries] = await Promise.all([
-    User.find(filter).select(PUBLIC_FIELDS).sort({ username: 1 }),
+    User.find({ _id: { $ne: req.params.id } }).select(PUBLIC_FIELDS).sort({ username: 1 }).lean(),
     Message.getConversationSummaries(req.params.id),
   ]);
 
   const data = contacts.map((contact) => ({
-    ...contact.toJSON(),
+    ...contact,
     lastMessage: null,
     unreadCount: 0,
     ...summaries.get(String(contact._id)),
@@ -99,7 +83,6 @@ export const updateUser = async (req, res) => {
   if (email !== undefined) updates.email = email;
   if (!Object.keys(updates).length) throw ApiError.badRequest("Nothing to update");
 
-  await ensureUnique(updates, req.params.id);
   const user = await User.findByIdAndUpdate(req.params.id, updates, {
     returnDocument: "after",
     runValidators: true,

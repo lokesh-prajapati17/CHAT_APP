@@ -120,27 +120,6 @@ export function LogoutIcon(props) {
   );
 }
 
-export function PencilIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-    </LineIcon>
-  );
-}
-
-export function MoreIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <g fill="currentColor" stroke="none">
-        <circle cx="12" cy="5" r="1.6" />
-        <circle cx="12" cy="12" r="1.6" />
-        <circle cx="12" cy="19" r="1.6" />
-      </g>
-    </LineIcon>
-  );
-}
-
 export function SearchIcon(props) {
   return (
     <LineIcon {...props}>
@@ -206,7 +185,11 @@ export function BackIcon(props) {
 
 export function DoubleTickIcon({ sx, ...props }) {
   return (
-    <LineIcon viewBox="0 0 17 11" {...props} sx={{ width: 17, height: 11, strokeWidth: 1.7, ...sx }}>
+    <LineIcon
+      viewBox="0 0 17 11"
+      {...props}
+      sx={{ width: 17, height: 11, strokeWidth: 1.7, ...sx }}
+    >
       <path d="M1 6l3 3 6-7.5" />
       <path d="M7.5 8.5l1 .5 6.5-7.5" />
     </LineIcon>

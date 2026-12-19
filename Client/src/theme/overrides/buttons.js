@@ -9,7 +9,14 @@ const buttons = (t) => ({
     },
   },
   MuiIconButton: {
-    styleOverrides: { root: { color: t.muted, borderRadius: radius } },
+    styleOverrides: {
+      root: {
+        width: sizes.control,
+        height: sizes.control,
+        color: t.muted,
+        borderRadius: radius,
+      },
+    },
   },
 });
 

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Box from "@mui/material/Box";
 import ListItemButton from "@mui/material/ListItemButton";
 import Typography from "@mui/material/Typography";
@@ -7,20 +8,30 @@ import { formatListTime } from "@/utils/helpers";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
-export default function ContactItem({ contact, selected, onSelect }) {
+function ContactItem({ contact, selected, onSelect }) {
   const { sizes } = useTheme();
-  const { lastMessage, unreadCount = 0 } = contact;
+  const { lastMessage, unreadCount } = contact;
   const sentByMe = lastMessage && lastMessage.sender !== contact._id;
-  const preview = lastMessage ? `${sentByMe ? "You: " : ""}${lastMessage.text}` : "Tap to start a chat";
+  const preview = lastMessage
+    ? `${sentByMe ? "You: " : ""}${lastMessage.text}`
+    : "Tap to start a chat";
 
   return (
     <ListItemButton
       selected={selected}
-      onClick={() => onSelect(contact)}
+      onClick={() => onSelect(contact._id)}
       sx={{ gap: (theme) => theme.space.edge }}
     >
       <UserAvatar user={contact} size={sizes.avatar.md} />
-      <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 0.25 }}>
+      <Box
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.25,
+        }}
+      >
         <Box sx={{ ...rowSx, alignItems: "baseline" }}>
           <Typography noWrap sx={{ fontSize: 15, fontWeight: 700 }}>
             {contact.username}
@@ -71,3 +82,5 @@ export default function ContactItem({ contact, selected, onSelect }) {
     </ListItemButton>
   );
 }
+
+export default memo(ContactItem);

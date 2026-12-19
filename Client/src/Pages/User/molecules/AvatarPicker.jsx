@@ -9,9 +9,15 @@ import { ImagePicker } from "@/Components/common";
 /** Large avatar with a camera button; previews the picked file before upload. */
 export default function AvatarPicker({ user, file, onChange }) {
   const { sizes } = useTheme();
-  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : undefined), [file]);
+  const previewUrl = useMemo(
+    () => (file ? URL.createObjectURL(file) : undefined),
+    [file],
+  );
 
-  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
+  useEffect(
+    () => () => previewUrl && URL.revokeObjectURL(previewUrl),
+    [previewUrl],
+  );
 
   return (
     <Badge
@@ -22,7 +28,13 @@ export default function AvatarPicker({ user, file, onChange }) {
           Trigger={IconButton}
           onPick={onChange}
           aria-label="Choose profile picture"
-          sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" } }}
+          sx={{
+            width: 36,
+            height: 36,
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            "&:hover": { bgcolor: "primary.dark" },
+          }}
         >
           <PhotoCamera fontSize="small" />
         </ImagePicker>

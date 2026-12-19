@@ -6,6 +6,3 @@ export const assertObjectId = (id, label = "id") => {
     throw ApiError.badRequest(`Invalid ${label}`);
   }
 };
-
-export const escapeRegex = (value = "") =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

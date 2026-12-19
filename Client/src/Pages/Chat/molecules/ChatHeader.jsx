@@ -11,8 +11,6 @@ import {
 } from "@/Components/atoms/Icons";
 import { comingSoon } from "@/utils/comingSoon";
 
-const buttonSx = { width: 44, height: 44 };
-
 export default function ChatHeader({
   contact,
   online,
@@ -23,12 +21,7 @@ export default function ChatHeader({
   return (
     <PaneHeader divider>
       {onBack && (
-        <IconButton
-          edge="start"
-          aria-label="Back to contacts"
-          onClick={onBack}
-          sx={buttonSx}
-        >
+        <IconButton edge="start" aria-label="Back to contacts" onClick={onBack}>
           <BackIcon />
         </IconButton>
       )}
@@ -52,18 +45,10 @@ export default function ChatHeader({
         </Typography>
       </Box>
       <Box sx={{ display: "flex", gap: { xs: 0, md: 0.5 } }}>
-        <IconButton
-          aria-label="Video call"
-          onClick={comingSoon("Video calls")}
-          sx={buttonSx}
-        >
+        <IconButton aria-label="Video call" onClick={comingSoon("Video calls")}>
           <VideoIcon />
         </IconButton>
-        <IconButton
-          aria-label="Voice call"
-          onClick={comingSoon("Voice calls")}
-          sx={buttonSx}
-        >
+        <IconButton aria-label="Voice call" onClick={comingSoon("Voice calls")}>
           <PhoneIcon sx={{ fontSize: 20 }} />
         </IconButton>
         <IconButton
@@ -72,7 +57,6 @@ export default function ChatHeader({
           aria-pressed={searchOpen}
           onClick={onToggleSearch}
           sx={{
-            ...buttonSx,
             ...(searchOpen && {
               color: "primary.main",
               bgcolor: "chat.accentSoft",

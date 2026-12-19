@@ -30,7 +30,10 @@ export const getMessages = async (req, res) => {
       { sender: from, receiver: to },
       { sender: to, receiver: from },
     ],
-  }).sort({ createdAt: 1 });
+  })
+    .select("-__v")
+    .sort({ createdAt: 1 })
+    .lean();
 
   sendResponse(res, { data: messages });
 };

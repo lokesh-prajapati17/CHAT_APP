@@ -14,15 +14,11 @@ export default function ChatWindow({
   onSend,
   onBack,
 }) {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(null); // null while the search bar is closed
+  const searchOpen = search !== null;
+  const toggleSearch = () => setSearch(searchOpen ? null : "");
 
-  const toggleSearch = () => {
-    setSearch("");
-    setSearchOpen((open) => !open);
-  };
-
-  const term = search.trim().toLowerCase();
+  const term = search?.trim().toLowerCase();
   const visibleMessages = term
     ? messages.filter((m) => m.text.toLowerCase().includes(term))
     : messages;
