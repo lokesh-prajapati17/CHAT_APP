@@ -20,3 +20,27 @@ export const formatDay = (date) => {
   if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
   return day.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 };
+
+/** Short label for the chat list: "10:18", "Yesterday", "Thu" or "12 Dec". */
+export const formatListTime = (date) => {
+  const label = formatDay(date);
+  if (label === "Today") return formatTime(date);
+  if (label === "Yesterday") return label;
+
+  const day = new Date(date);
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  weekAgo.setHours(0, 0, 0, 0);
+  return day >= weekAgo
+    ? day.toLocaleDateString([], { weekday: "short" })
+    : day.toLocaleDateString([], { day: "numeric", month: "short" });
+};
+
+/** "Riya Sharma" -> "RS", "Mummy" -> "M" */
+export const getInitials = (name = "") =>
+  name
+    .split(/[\s._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");

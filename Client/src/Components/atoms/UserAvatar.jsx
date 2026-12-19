@@ -1,17 +1,17 @@
 import Avatar from "@mui/material/Avatar";
-import { getAssetUrl } from "@/utils/helpers";
+import { getAssetUrl, getInitials } from "@/utils/helpers";
 
-/** Shows the user's uploaded avatar, falling back to their initial. */
-export default function UserAvatar({ user, src, size = 40, sx, ...props }) {
+/** Shows the user's uploaded avatar, falling back to `label` or their initials. */
+export default function UserAvatar({ user, src, label, size = 40, sx, ...props }) {
   const name = user?.username || "";
   return (
     <Avatar
       src={src || getAssetUrl(user?.avatarImage)}
       alt={name}
-      sx={{ width: size, height: size, bgcolor: "primary.main", fontSize: size * 0.42, ...sx }}
+      sx={{ width: size, height: size, fontSize: Math.max(13, size * 0.32), ...sx }}
       {...props}
     >
-      {name.charAt(0).toUpperCase()}
+      {label || getInitials(name)}
     </Avatar>
   );
 }

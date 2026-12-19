@@ -34,3 +34,24 @@ export const getConversation = async (req, res) => {
 
   sendResponse(res, { data: messages });
 };
+
+// PUT /api/messages/read   { userId, contactId }
+// Marks everything contactId sent to userId as read.
+export const markConversationRead = async (req, res) => {
+  const { userId, contactId } = req.body;
+  assertObjectId(userId, "user id");
+  assertObjectId(contactId, "contact id");
+
+  const readAt = new Date();
+  const { modifiedCount } = await Message.updateMany(
+    { sender: contactId, receiver: userId, readAt: null },
+    { readAt }
+  );
+
+  // Tell the original sender, so their ticks update live.
+  if (modifiedCount > 0) {
+    req.app.get("io")?.to(String(contactId)).emit(SOCKET_EVENTS.MESSAGES_READ, { by: userId, readAt });
+  }
+
+  sendResponse(res, { data: { modifiedCount } });
+};

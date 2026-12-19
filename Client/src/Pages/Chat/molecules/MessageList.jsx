@@ -6,7 +6,7 @@ import { Loader } from "@/Components/atoms";
 import { formatDay } from "@/utils/helpers";
 import MessageBubble from "./MessageBubble";
 
-export default function MessageList({ messages, loading, currentUserId }) {
+export default function MessageList({ messages, loading, currentUserId, emptyText }) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -22,10 +22,23 @@ export default function MessageList({ messages, loading, currentUserId }) {
   }
 
   return (
-    <Box sx={{ flex: 1, overflowY: "auto", px: { xs: 1.5, md: 3 }, py: 2 }}>
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        overflowY: "auto",
+        display: "flex",
+        flexDirection: "column",
+        px: { xs: 1.5, md: "7%" },
+        pt: 2.5,
+        pb: 1.25,
+      }}
+    >
+      {/* Pushes short conversations to the bottom, next to the input */}
+      <Box sx={{ mt: "auto" }} />
       {messages.length === 0 && (
-        <Typography color="text.secondary" sx={{ mt: 4, textAlign: "center" }}>
-          No messages yet. Say hello! 👋
+        <Typography sx={{ color: "text.secondary", my: "auto", textAlign: "center" }}>
+          {emptyText}
         </Typography>
       )}
       {messages.map((message, index) => {
@@ -34,8 +47,8 @@ export default function MessageList({ messages, loading, currentUserId }) {
         return (
           <Fragment key={message._id}>
             {showDay && (
-              <Box sx={{ display: "flex", justifyContent: "center", my: 1.5 }}>
-                <Chip label={day} size="small" />
+              <Box sx={{ display: "flex", justifyContent: "center", mt: 0.75, mb: 1.75 }}>
+                <Chip label={day.toUpperCase()} size="small" sx={{ height: 26, px: 0.5, fontSize: 11.5 }} />
               </Box>
             )}
             <MessageBubble message={message} fromSelf={message.sender === currentUserId} />

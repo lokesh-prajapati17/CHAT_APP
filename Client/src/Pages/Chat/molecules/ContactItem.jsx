@@ -1,24 +1,71 @@
+import Box from "@mui/material/Box";
 import ListItemButton from "@mui/material/ListItemButton";
-import ListItemAvatar from "@mui/material/ListItemAvatar";
-import ListItemText from "@mui/material/ListItemText";
-import Badge from "@mui/material/Badge";
+import Typography from "@mui/material/Typography";
 import { UserAvatar } from "@/Components/atoms";
+import { formatListTime } from "@/utils/helpers";
 
-export default function ContactItem({ contact, selected, unreadCount = 0, onSelect }) {
+const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
+
+export default function ContactItem({ contact, selected, onSelect }) {
+  const { lastMessage, unreadCount = 0 } = contact;
+  const sentByMe = lastMessage && lastMessage.sender !== contact._id;
+  const preview = lastMessage ? `${sentByMe ? "You: " : ""}${lastMessage.text}` : "Tap to start a chat";
+
   return (
-    <ListItemButton selected={selected} onClick={() => onSelect(contact)} sx={{ borderRadius: 2, mb: 0.5 }}>
-      <ListItemAvatar>
-        <UserAvatar user={contact} />
-      </ListItemAvatar>
-      <ListItemText
-        primary={contact.username}
-        secondary={contact.email}
-        slotProps={{
-          primary: { noWrap: true, fontWeight: unreadCount ? 700 : 500 },
-          secondary: { noWrap: true },
-        }}
-      />
-      <Badge badgeContent={unreadCount} color="primary" sx={{ mr: 1 }} />
+    <ListItemButton
+      selected={selected}
+      onClick={() => onSelect(contact)}
+      sx={{ gap: 1.5, px: 1.5, py: 1.25, mb: 0.25 }}
+    >
+      <UserAvatar user={contact} size={50} />
+      <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>
+        <Box sx={{ ...rowSx, alignItems: "baseline" }}>
+          <Typography noWrap sx={{ fontSize: 15, fontWeight: 700 }}>
+            {contact.username}
+          </Typography>
+          {lastMessage && (
+            <Typography
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                color: unreadCount ? "primary.main" : "text.secondary",
+              }}
+            >
+              {formatListTime(lastMessage.createdAt)}
+            </Typography>
+          )}
+        </Box>
+        <Box sx={{ ...rowSx, alignItems: "center", minHeight: 20 }}>
+          <Typography noWrap sx={{ fontSize: 13.5, color: "text.secondary" }}>
+            {preview}
+          </Typography>
+          {unreadCount > 0 && (
+            <Box
+              component="span"
+              role="img"
+              aria-label={`${unreadCount} unread`}
+              sx={{
+                flexShrink: 0,
+                minWidth: 20,
+                height: 20,
+                px: 0.75,
+                boxSizing: "border-box",
+                borderRadius: 99,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                fontSize: 11.5,
+                fontWeight: 800,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </Box>
+          )}
+        </Box>
+      </Box>
     </ListItemButton>
   );
 }

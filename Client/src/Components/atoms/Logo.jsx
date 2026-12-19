@@ -13,11 +13,11 @@ export default function Logo({ size = 32, showText = true, color = "inherit", on
         sx={{
           width: size,
           height: size,
-          ...(onDark && { bgcolor: "common.white", borderRadius: "50%", p: 0.25 }),
+          ...(onDark && { bgcolor: "chat.strong", border: 1, borderColor: "divider", borderRadius: "50%", p: 0.25 }),
         }}
       />
       {showText && (
-        <Typography variant="h6" fontWeight={700} color={color}>
+        <Typography variant="h6" sx={{ color: color, letterSpacing: "-0.01em" }}>
           {APP_NAME}
         </Typography>
       )}

@@ -69,8 +69,9 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/users/:id/contacts`        | `?search=`                         |
 | GET    | `/api/messages`                  | `?from=&to=`                       |
 | POST   | `/api/messages`                  | `{ from, to, text }`               |
+| PUT    | `/api/messages/read`             | `{ userId, contactId }`            |
 
-Socket.IO: the client connects with `auth: { userId }`, and the server emits `message:new` to the receiver.
+Socket.IO: the client connects with `auth: { userId }`, and the server emits `message:new` to the receiver, `messages:read` to the sender when their messages are read, and `users:online` (list of online user ids) to everyone.
 
 ## Client structure
 
@@ -89,7 +90,7 @@ Client/src/
 ├── utils/                  # storage, helpers
 ├── Components/
 │   ├── atoms/              # AppButton, FormTextField, UserAvatar, Loader, Logo
-│   └── common/             # AppHeader, MainLayout, ProtectedRoute, GuestRoute, EmptyState
+│   └── common/             # MainLayout, ProtectedRoute, GuestRoute, EmptyState
 └── Pages/
     ├── User/
     │   ├── Login.jsx, Register.jsx         # module pages

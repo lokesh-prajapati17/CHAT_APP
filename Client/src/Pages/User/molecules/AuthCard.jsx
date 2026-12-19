@@ -13,18 +13,30 @@ export default function AuthCard({ title, subtitle, children }) {
         alignItems: "center",
         justifyContent: "center",
         p: 2,
-        background: "linear-gradient(135deg, #e3f2fd 0%, #f4f6f8 100%)",
       }}
     >
-      <Paper elevation={3} sx={{ width: "100%", maxWidth: 420, p: { xs: 3, sm: 4 } }}>
+      <Paper
+        elevation={0}
+        sx={{
+          width: "100%",
+          maxWidth: 420,
+          p: { xs: 3, sm: 4 },
+          borderRadius: "22px",
+          bgcolor: "chat.panel",
+          backdropFilter: "blur(16px)",
+          border: 1,
+          borderColor: "divider",
+          boxShadow: (theme) => `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
+        }}
+      >
         <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
-          <Logo size={44} color="primary" />
+          <Logo size={44} onDark />
         </Box>
-        <Typography variant="h5" fontWeight={600} sx={{ textAlign: "center" }}>
+        <Typography variant="h5" sx={{ textAlign: "center" }}>
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, textAlign: "center" }}>
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5, textAlign: "center" }}>
             {subtitle}
           </Typography>
         )}

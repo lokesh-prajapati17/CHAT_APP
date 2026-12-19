@@ -4,52 +4,78 @@ import List from "@mui/material/List";
 import TextField from "@mui/material/TextField";
 import InputAdornment from "@mui/material/InputAdornment";
 import Typography from "@mui/material/Typography";
-import SearchIcon from "@mui/icons-material/Search";
 import { Loader } from "@/Components/atoms";
+import { SearchIcon } from "@/Components/atoms/Icons";
+import ChatFilters from "./ChatFilters";
 import ContactItem from "./ContactItem";
+import { CHAT_FILTERS } from "../Services/constants";
 
-export default function ContactList({ contacts, loading, activeContactId, unread, onSelect }) {
+const EMPTY_TEXT = {
+  [CHAT_FILTERS.ALL]: "No other users yet",
+  [CHAT_FILTERS.UNREAD]: "You're all caught up",
+  [CHAT_FILTERS.FAVOURITES]: "Favourites are coming soon",
+  [CHAT_FILTERS.GROUPS]: "Groups are coming soon",
+};
+
+const lastActivity = (contact) => (contact.lastMessage ? Date.parse(contact.lastMessage.createdAt) : 0);
+
+const matchesFilter = (contact, filter) => {
+  if (filter === CHAT_FILTERS.ALL) return true;
+  if (filter === CHAT_FILTERS.UNREAD) return contact.unreadCount > 0;
+  return false; // favourites and groups are not built yet
+};
+
+export default function ContactList({ contacts, loading, activeContactId, searchRef, onSelect }) {
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState(CHAT_FILTERS.ALL);
+  const term = search.trim().toLowerCase();
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return term ? contacts.filter((c) => c.username.toLowerCase().includes(term)) : contacts;
-  }, [contacts, search]);
+  // Most recent conversation first, then people with no messages by name.
+  const visible = useMemo(
+    () =>
+      contacts
+        .filter((c) => matchesFilter(c, filter) && c.username.toLowerCase().includes(term))
+        .sort((a, b) => lastActivity(b) - lastActivity(a) || a.username.localeCompare(b.username)),
+    [contacts, filter, term]
+  );
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <Box sx={{ px: 2, py: 1.5 }}>
+      <Box sx={{ px: 2, pb: 1.5 }}>
         <TextField
           size="small"
-          placeholder="Search contacts..."
+          placeholder="Search or start a new chat"
+          inputRef={searchRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           slotProps={{
+            htmlInput: { "aria-label": "Search or start a new chat" },
             input: {
+              sx: { fontSize: 14 },
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
+                  <SearchIcon sx={{ fontSize: 18 }} />
                 </InputAdornment>
               ),
             },
           }}
         />
       </Box>
-      <Box sx={{ flex: 1, overflowY: "auto", px: 1 }}>
+      <ChatFilters value={filter} onChange={setFilter} />
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 1, pb: 1.5 }}>
         {loading ? (
           <Loader />
-        ) : filtered.length === 0 ? (
-          <Typography color="text.secondary" sx={{ mt: 4, textAlign: "center" }}>
-            {contacts.length ? "No contacts match your search" : "No other users yet"}
+        ) : visible.length === 0 ? (
+          <Typography sx={{ color: "text.secondary", fontSize: 14, mt: 4, textAlign: "center" }}>
+            {term ? "No contacts match your search" : EMPTY_TEXT[filter]}
           </Typography>
         ) : (
           <List disablePadding>
-            {filtered.map((contact) => (
+            {visible.map((contact) => (
               <ContactItem
                 key={contact._id}
                 contact={contact}
                 selected={contact._id === activeContactId}
-                unreadCount={unread[contact._id]}
                 onSelect={onSelect}
               />
             ))}

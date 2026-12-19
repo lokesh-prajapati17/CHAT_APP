@@ -6,7 +6,7 @@ export default function AuthFooterLink({ text, linkText, to }) {
   return (
     <Typography variant="body2" sx={{ mt: 2, textAlign: "center" }}>
       {text}{" "}
-      <MuiLink component={Link} to={to} underline="hover" fontWeight={600}>
+      <MuiLink component={Link} to={to} underline="hover" sx={{ fontWeight: 600 }}>
         {linkText}
       </MuiLink>
     </Typography>

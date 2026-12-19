@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-export default function EmptyState({ image, title, description }) {
+export default function EmptyState({ icon: Icon, title, description }) {
   return (
     <Box
       sx={{
@@ -15,12 +15,26 @@ export default function EmptyState({ image, title, description }) {
         gap: 1,
       }}
     >
-      {image && (
-        <Box component="img" src={image} alt="" sx={{ maxHeight: "45vh", maxWidth: "100%", mb: 2 }} />
+      {Icon && (
+        <Box
+          sx={{
+            width: 96,
+            height: 96,
+            mb: 2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "28px",
+            bgcolor: "chat.accentSoft",
+            color: "primary.main",
+          }}
+        >
+          <Icon sx={{ fontSize: 46 }} />
+        </Box>
       )}
       {title && <Typography variant="h5">{title}</Typography>}
       {description && (
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" sx={{ color: "text.secondary" }}>
           {description}
         </Typography>
       )}

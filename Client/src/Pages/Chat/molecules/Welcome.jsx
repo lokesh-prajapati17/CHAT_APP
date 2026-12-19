@@ -1,10 +1,10 @@
 import { EmptyState } from "@/Components/common";
-import welcomeImage from "@/assets/welcome.gif";
+import ForumIcon from "@mui/icons-material/ForumOutlined";
 
 export default function Welcome({ username }) {
   return (
     <EmptyState
-      image={welcomeImage}
+      icon={ForumIcon}
       title={`Welcome, ${username}!`}
       description="Select a contact to start messaging."
     />

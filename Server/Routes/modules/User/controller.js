@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import User from "./model.js";
+import { Message } from "../Message/index.js";
 import config from "../../../config/index.js";
 import ApiError from "../../../utils/ApiError.js";
 import sendResponse from "../../../utils/sendResponse.js";
@@ -67,6 +68,7 @@ export const getUser = async (req, res) => {
 };
 
 // GET /api/users/:id/contacts?search=
+// Each contact also carries lastMessage and unreadCount for the chat list.
 export const getContacts = async (req, res) => {
   assertObjectId(req.params.id, "user id");
   const filter = { _id: { $ne: req.params.id } };
@@ -74,8 +76,18 @@ export const getContacts = async (req, res) => {
     filter.username = { $regex: escapeRegex(req.query.search), $options: "i" };
   }
 
-  const contacts = await User.find(filter).select(PUBLIC_FIELDS).sort({ username: 1 });
-  sendResponse(res, { data: contacts });
+  const [contacts, summaries] = await Promise.all([
+    User.find(filter).select(PUBLIC_FIELDS).sort({ username: 1 }),
+    Message.getConversationSummaries(req.params.id),
+  ]);
+
+  const data = contacts.map((contact) => ({
+    ...contact.toJSON(),
+    lastMessage: null,
+    unreadCount: 0,
+    ...summaries.get(String(contact._id)),
+  }));
+  sendResponse(res, { data });
 };
 
 // PUT /api/users/:id

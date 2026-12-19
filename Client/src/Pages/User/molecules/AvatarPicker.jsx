@@ -36,7 +36,7 @@ export default function AvatarPicker({ user, file, onChange, size = 140 }) {
         <IconButton
           aria-label="Choose profile picture"
           onClick={() => inputRef.current?.click()}
-          sx={{ bgcolor: "primary.main", color: "common.white", "&:hover": { bgcolor: "primary.dark" } }}
+          sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" } }}
         >
           <PhotoCamera fontSize="small" />
         </IconButton>
