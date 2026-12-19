@@ -11,16 +11,20 @@ export const notFound = (req, _res, next) => {
 export const errorHandler = (err, _req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || "Internal server error";
+  let errors = err instanceof ApiError ? err.errors : undefined;
 
   if (err.name === "CastError") {
     statusCode = 400;
     message = `Invalid ${err.path}`;
   } else if (err.name === "ValidationError") {
     statusCode = 400;
-    message = Object.values(err.errors).map((e) => e.message).join(", ");
+    errors = Object.fromEntries(Object.entries(err.errors).map(([field, e]) => [field, e.message]));
+    message = Object.values(errors).join(", ");
   } else if (err.code === 11000) {
     statusCode = 409;
-    message = `${Object.keys(err.keyValue || {}).join(", ") || "Value"} is already in use`;
+    const [field = "value"] = Object.keys(err.keyPattern || {});
+    message = `This ${field} is already in use`;
+    errors = { [field]: message };
   } else if (err instanceof multer.MulterError) {
     statusCode = 400;
   }
@@ -30,6 +34,7 @@ export const errorHandler = (err, _req, res, _next) => {
   res.status(statusCode).json({
     success: false,
     message,
+    ...(errors && { errors }),
     ...(config.nodeEnv === "development" && statusCode >= 500 && { stack: err.stack }),
   });
 };

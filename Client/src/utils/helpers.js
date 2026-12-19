@@ -40,6 +40,9 @@ export const formatListTime = (date) => {
     : day.toLocaleDateString([], { day: "numeric", month: "short" });
 };
 
+/** Full name, or the username for accounts that have not set one. */
+export const getDisplayName = (user) => user?.fullName || user?.username || "";
+
 /** "Riya Sharma" -> "RS", "Mummy" -> "M" */
 export const getInitials = (name = "") =>
   name

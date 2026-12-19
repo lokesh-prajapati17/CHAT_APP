@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
+import { ActivePill } from "@/Components/atoms";
 import { CHAT_FILTERS } from "../Services/constants";
 
 export default function ChatFilters({ value, onChange }) {
@@ -13,19 +14,27 @@ export default function ChatFilters({ value, onChange }) {
             aria-pressed={selected}
             onClick={() => onChange(filter)}
             sx={{
+              position: "relative",
               height: 32,
               px: 1.5,
               borderRadius: 1,
               border: 1,
-              borderColor: selected ? "chat.accentLine" : "divider",
-              bgcolor: selected ? "chat.accentSoft" : "transparent",
+              borderColor: selected ? "transparent" : "divider",
               color: selected ? "primary.main" : "text.secondary",
               fontFamily: "inherit",
               fontSize: 13,
               fontWeight: selected ? 700 : 600,
             }}
           >
-            {filter}
+            {selected && (
+              <ActivePill
+                group="chat-filters"
+                sx={{ inset: -1, border: 1, borderColor: "chat.accentLine", bgcolor: "chat.accentSoft" }}
+              />
+            )}
+            <Box component="span" sx={{ position: "relative" }}>
+              {filter}
+            </Box>
           </ButtonBase>
         );
       })}

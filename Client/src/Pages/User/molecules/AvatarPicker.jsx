@@ -1,23 +1,15 @@
-import { useEffect, useMemo } from "react";
 import Badge from "@mui/material/Badge";
 import IconButton from "@mui/material/IconButton";
 import PhotoCamera from "@mui/icons-material/PhotoCamera";
 import { useTheme } from "@mui/material/styles";
 import { UserAvatar } from "@/Components/atoms";
 import { ImagePicker } from "@/Components/common";
+import useObjectUrl from "@/hooks/useObjectUrl";
 
 /** Large avatar with a camera button; previews the picked file before upload. */
 export default function AvatarPicker({ user, file, onChange }) {
   const { sizes } = useTheme();
-  const previewUrl = useMemo(
-    () => (file ? URL.createObjectURL(file) : undefined),
-    [file],
-  );
-
-  useEffect(
-    () => () => previewUrl && URL.revokeObjectURL(previewUrl),
-    [previewUrl],
-  );
+  const previewUrl = useObjectUrl(file);
 
   return (
     <Badge

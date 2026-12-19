@@ -1,7 +1,8 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/config";
+import { clearSession, getAccessToken } from "./session";
 
-const api = axios.create({ baseURL: `${API_BASE_URL}/api`, timeout: 20000 });
+const api = axios.create({ baseURL: `${API_BASE_URL}/api`, timeout: 20000, withCredentials: true });
 
 /** Every failed call throws this, so `error.message` is always readable. */
 class ApiError extends Error {
@@ -14,14 +15,29 @@ class ApiError extends Error {
     );
     this.name = "ApiError";
     this.status = error.response?.status ?? 0;
+    this.errors = error.response?.data?.errors ?? {}; // one message per form field
     this.isCanceled = axios.isCancel(error);
   }
 }
 
+// Calls made before signing in pass `skipAuth: true`.
+api.interceptors.request.use(async (config) => {
+  if (!config.skipAuth) config.headers.Authorization = `Bearer ${await getAccessToken()}`;
+  return config;
+});
+
 // The server answers { success, message, data }; callers get `data` directly.
 api.interceptors.response.use(
   (response) => response.data.data,
-  (error) => Promise.reject(new ApiError(error)),
+  (error) => {
+    const { config, response } = error;
+    // The token was rejected: try once more with a new one.
+    if (response?.status === 401 && config && !config.skipAuth && !config.retried) {
+      clearSession();
+      return api({ ...config, retried: true });
+    }
+    return Promise.reject(new ApiError(error));
+  },
 );
 
 /** `config` is any axios config, such as `signal`. Form data calls take a plain object. */

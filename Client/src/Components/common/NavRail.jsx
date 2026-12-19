@@ -1,8 +1,8 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Tooltip from "@mui/material/Tooltip";
-import { UserAvatar } from "@/Components/atoms";
+import { ActivePill, UserAvatar } from "@/Components/atoms";
 import { ChatIcon, CommunityIcon, MoonIcon, SettingsIcon, StatusIcon, SunIcon } from "@/Components/atoms/Icons";
 import useAuth from "@/hooks/useAuth";
 import useSettings from "@/hooks/useSettings";
@@ -22,7 +22,11 @@ const SETTINGS_ITEM = { label: "Settings", Icon: SettingsIcon, to: SETTINGS_PATH
 const getNavProps = ({ to, onClick }) =>
   to ? { component: NavLink, to, end: to === CHAT_PATHS.HOME } : { onClick };
 
+const isOpen = (to, pathname) => (to === CHAT_PATHS.HOME ? pathname === to : Boolean(to) && pathname.startsWith(to));
+
 function RailButton({ label, Icon, ...item }) {
+  const { pathname } = useLocation();
+
   return (
     <Tooltip title={label} placement="right">
       <ButtonBase
@@ -31,12 +35,15 @@ function RailButton({ label, Icon, ...item }) {
         sx={{
           width: (theme) => theme.sizes.control,
           height: (theme) => theme.sizes.control,
+          position: "relative",
           borderRadius: 1,
           color: "text.secondary",
+          "& svg": { zIndex: 1 },
           "&:hover": { bgcolor: "chat.surface" },
-          "&.active": { color: "primary.main", bgcolor: "chat.strong" },
+          "&.active": { color: "primary.main" },
         }}
       >
+        {isOpen(item.to, pathname) && <ActivePill group="rail" sx={{ bgcolor: "chat.strong" }} />}
         <Icon />
       </ButtonBase>
     </Tooltip>
@@ -90,6 +97,8 @@ export default function NavRail() {
 
 /** Bottom tab bar that replaces the rail on phones. */
 export function BottomNav() {
+  const { pathname } = useLocation();
+
   return (
     <Box
       component="nav"
@@ -119,12 +128,12 @@ export function BottomNav() {
             fontWeight: 600,
             color: "text.secondary",
             "&.active": { color: "primary.main", fontWeight: 800 },
-            "&.active .nav-icon": { bgcolor: "chat.accentSoft" },
           }}
         >
           <Box
-            className="nav-icon"
             sx={{
+              position: "relative",
+              "& svg": { zIndex: 1 },
               width: (theme) => theme.sizes.navPill.width,
               height: (theme) => theme.sizes.navPill.height,
               borderRadius: 1,
@@ -133,6 +142,7 @@ export function BottomNav() {
               justifyContent: "center",
             }}
           >
+            {isOpen(item.to, pathname) && <ActivePill group="tabs" sx={{ bgcolor: "chat.accentSoft" }} />}
             <Icon />
           </Box>
           {label}

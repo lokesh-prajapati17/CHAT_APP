@@ -1,9 +1,9 @@
 import Avatar from "@mui/material/Avatar";
-import { getAssetUrl, getInitials } from "@/utils/helpers";
+import { getAssetUrl, getDisplayName, getInitials } from "@/utils/helpers";
 
 /** Shows the user's uploaded avatar, falling back to `label` or their initials. */
 export default function UserAvatar({ user, src, label, size = 40, sx, ...props }) {
-  const name = user?.username || "";
+  const name = getDisplayName(user);
   return (
     <Avatar
       src={src || getAssetUrl(user?.avatarImage)}

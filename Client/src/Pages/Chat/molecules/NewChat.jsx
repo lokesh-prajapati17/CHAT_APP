@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
@@ -7,12 +6,13 @@ import { SearchField } from "@/Components/atoms";
 import { BackIcon } from "@/Components/atoms/Icons";
 import { PaneHeader } from "@/Components/common";
 import useDebounce from "@/hooks/useDebounce";
+import toastService from "@/services/toastService";
 import UserList from "./UserList";
 import chatApiServices from "../Services/chatApiServices";
 import { SEARCH_DELAY_MS } from "../Services/constants";
 
-/** Finds any user by name to start a chat with. */
-export default function NewChat({ userId, onSelect, onClose }) {
+/** Finds any user by name or username to start a chat with. */
+export default function NewChat({ onSelect, onClose }) {
   const [{ search, users, loading }, setState] = useState({
     search: "",
     users: [],
@@ -25,15 +25,15 @@ export default function NewChat({ userId, onSelect, onClose }) {
   useEffect(() => {
     const controller = new AbortController();
     chatApiServices
-      .getUsers({ userId, search: term }, { signal: controller.signal })
+      .getUsers(term, { signal: controller.signal })
       .then((found) => updateState({ users: found, loading: false }))
       .catch((error) => {
         if (error.isCanceled) return;
-        toast.error(error.message);
+        toastService.apiError(error);
         updateState({ users: [], loading: false });
       });
     return () => controller.abort();
-  }, [userId, term]);
+  }, [term]);
 
   return (
     <>
@@ -53,7 +53,7 @@ export default function NewChat({ userId, onSelect, onClose }) {
       >
         <SearchField
           autoFocus
-          label="Search people by username"
+          label="Search by name or username"
           value={search}
           onChange={(value) => updateState({ search: value })}
           onKeyDown={(e) => e.key === "Escape" && onClose()}

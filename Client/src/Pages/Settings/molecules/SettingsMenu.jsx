@@ -11,6 +11,7 @@ import { UserAvatar } from "@/Components/atoms";
 import { LogoutIcon } from "@/Components/atoms/Icons";
 import { PaneHeader } from "@/Components/common";
 import useAuth from "@/hooks/useAuth";
+import { getDisplayName } from "@/utils/helpers";
 import { SETTINGS_PATHS } from "../Services/constants";
 
 function MenuRow({ Icon, label, description, ...props }) {
@@ -49,10 +50,10 @@ export default function SettingsMenu({ sections, activeKey }) {
           <UserAvatar user={user} size={sizes.avatar.md} />
           <Box sx={{ minWidth: 0 }}>
             <Typography noWrap variant="subtitle1" sx={{ fontWeight: 700 }}>
-              {user.username}
+              {getDisplayName(user)}
             </Typography>
             <Typography noWrap variant="body2" sx={{ color: "text.secondary" }}>
-              {user.email}
+              @{user.username}
             </Typography>
           </Box>
         </Box>

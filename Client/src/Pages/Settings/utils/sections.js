@@ -9,7 +9,7 @@ import { getChatColorOptions, getModeOptions, getWallpaperOptions } from "./opti
  * `setting` (field in settings.appearance) and `getOptions`.
  */
 export const SETTINGS_SECTIONS = [
-  { key: "profile", label: "Profile", description: "Photo, username, email", Icon: UserIcon, Component: ProfileSection },
+  { key: "profile", label: "Profile", description: "Photo, name, username, email", Icon: UserIcon, Component: ProfileSection },
   {
     key: "theme",
     label: "Theme",

@@ -17,6 +17,8 @@ const createAppTheme = (appearance) => {
       },
       secondary: { main: t.muted, contrastText: t.gradient[0] },
       error: { main: t.error, contrastText: t.onError },
+      success: { main: t.success },
+      warning: { main: t.warning },
       text: { primary: t.text, secondary: t.muted },
       divider: t.line,
       background: { default: t.gradient[1], paper: t.paper },

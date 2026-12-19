@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useReducer } from "react";
-import { toast } from "react-toastify";
 import useAuth from "@/hooks/useAuth";
 import { connectSocket } from "@/services/socketService";
+import toastService from "@/services/toastService";
 import chatApiServices from "../Services/chatApiServices";
 import { SOCKET_EVENTS } from "../Services/constants";
 import chatReducer, { initialChatState } from "../utils/chatReducer";
@@ -16,27 +16,27 @@ export default function useChat() {
 
   const handleLoadError = (key) => (error) => {
     if (error.isCanceled) return;
-    toast.error(error.message);
+    toastService.apiError(error);
     dispatch({ type: "loadFailed", key });
   };
 
   const getChats = useCallback(
     (config) =>
       chatApiServices
-        .getChats(userId, config)
+        .getChats(config)
         .then((chats) => dispatch({ type: "chatsLoaded", contacts: chats }))
         .catch(handleLoadError("loadingContacts")),
-    [userId],
+    [],
   );
 
   // A failure here only delays the ticks; opening the chat again retries it.
   const readMessages = useCallback(
     (contactId) =>
       chatApiServices
-        .readMessages({ userId, contactId })
+        .readMessages(contactId)
         .then(() => dispatch({ type: "contactRead", contactId }))
         .catch(() => {}),
-    [userId],
+    [],
   );
 
   useEffect(() => {
@@ -49,17 +49,14 @@ export default function useChat() {
     if (!activeContactId) return undefined;
     const controller = new AbortController();
     chatApiServices
-      .getMessages(
-        { from: userId, to: activeContactId },
-        { signal: controller.signal },
-      )
+      .getMessages(activeContactId, { signal: controller.signal })
       .then((messages) => {
         dispatch({ type: "messagesLoaded", messages });
         readMessages(activeContactId);
       })
       .catch(handleLoadError("loadingMessages"));
     return () => controller.abort();
-  }, [userId, activeContactId, readMessages]);
+  }, [activeContactId, readMessages]);
 
   const onNewMessage = useEffectEvent(async (message) => {
     dispatch({ type: "messageReceived", message });
@@ -107,14 +104,13 @@ export default function useChat() {
   const sendMessage = async (text) => {
     try {
       const message = await chatApiServices.sendMessage({
-        from: userId,
         to: activeContactId,
         text,
       });
       dispatch({ type: "messageSent", message, contact: activeContact });
       return true;
     } catch (error) {
-      toast.error(error.message);
+      toastService.apiError(error, { title: "Message not sent" });
       return false;
     }
   };

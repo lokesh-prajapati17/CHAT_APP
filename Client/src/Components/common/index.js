@@ -6,3 +6,4 @@ export { default as OptionPicker } from "./OptionPicker";
 export { default as PaneHeader } from "./PaneHeader";
 export { default as ProtectedRoute } from "./ProtectedRoute";
 export { default as SplitLayout } from "./SplitLayout";
+export { default as ToastHost } from "./ToastHost";

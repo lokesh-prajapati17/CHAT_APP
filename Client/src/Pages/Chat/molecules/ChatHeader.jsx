@@ -3,19 +3,16 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { UserAvatar } from "@/Components/atoms";
 import { PaneHeader } from "@/Components/common";
-import {
-  BackIcon,
-  PhoneIcon,
-  SearchIcon,
-  VideoIcon,
-} from "@/Components/atoms/Icons";
-import { comingSoon } from "@/utils/comingSoon";
+import { BackIcon, InfoIcon, SearchIcon } from "@/Components/atoms/Icons";
+import { getDisplayName } from "@/utils/helpers";
+import OnlineStatus from "./OnlineStatus";
 
 export default function ChatHeader({
   contact,
   online,
   searchOpen,
   onToggleSearch,
+  onOpenInfo,
   onBack,
 }) {
   return (
@@ -31,28 +28,12 @@ export default function ChatHeader({
           noWrap
           sx={{ fontSize: 16, fontWeight: 800, lineHeight: 1.35 }}
         >
-          {contact.username}
+          {getDisplayName(contact)}
         </Typography>
-        <Typography
-          noWrap
-          sx={{
-            fontSize: 12.5,
-            fontWeight: 600,
-            color: online ? "primary.main" : "text.secondary",
-          }}
-        >
-          {online ? "online" : "offline"}
-        </Typography>
+        <OnlineStatus online={online} />
       </Box>
       <Box sx={{ display: "flex", gap: { xs: 0, md: 0.5 } }}>
-        <IconButton aria-label="Video call" onClick={comingSoon("Video calls")}>
-          <VideoIcon />
-        </IconButton>
-        <IconButton aria-label="Voice call" onClick={comingSoon("Voice calls")}>
-          <PhoneIcon sx={{ fontSize: 20 }} />
-        </IconButton>
         <IconButton
-          edge="end"
           aria-label="Search in chat"
           aria-pressed={searchOpen}
           onClick={onToggleSearch}
@@ -64,6 +45,9 @@ export default function ChatHeader({
           }}
         >
           <SearchIcon sx={{ fontSize: 20 }} />
+        </IconButton>
+        <IconButton edge="end" aria-label="Contact info" onClick={onOpenInfo}>
+          <InfoIcon sx={{ fontSize: 20 }} />
         </IconButton>
       </Box>
     </PaneHeader>

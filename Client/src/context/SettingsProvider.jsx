@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { toast } from "react-toastify";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { SettingsContext } from "./SettingsContext";
 import useAuth from "@/hooks/useAuth";
 import createAppTheme from "@/theme/theme";
+import toastService from "@/services/toastService";
 import storage from "@/utils/storage";
+import { withViewTransition } from "@/utils/viewTransition";
 import { DEFAULT_SETTINGS, mergeSettings } from "@/utils/settings";
 import userApiServices from "@/Pages/User/Services/userApiServices";
 
@@ -58,14 +59,17 @@ export default function SettingsProvider({ children }) {
 
       if (current.pending === 0) current.confirmed = settings;
       current.pending += 1;
-      setSettings((prev) => mergeSettings(mergeSettings(DEFAULT_SETTINGS, prev), patch));
+      const shown = withViewTransition(() =>
+        setSettings((prev) => mergeSettings(mergeSettings(DEFAULT_SETTINGS, prev), patch))
+      );
 
       current.queue = current.queue
-        .then(() => userApiServices.updateSettings(userId, patch))
+        .then(() => shown)
+        .then(() => userApiServices.updateSettings(patch))
         .then((updatedUser) => {
           current.confirmed = updatedUser.settings;
         })
-        .catch((error) => toast.error(error.message))
+        .catch((error) => toastService.apiError(error, { title: "Setting not saved" }))
         .finally(() => {
           current.pending -= 1;
           if (current.pending === 0) setSettings(() => current.confirmed);

@@ -17,12 +17,16 @@ const settings = {
 
 const userSchema = new mongoose.Schema(
   {
+    // Empty for accounts made before this field existed; the client then shows the username.
+    fullName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     username: {
       type: String,
       required: [true, "Username is required"],
       trim: true,
-      minlength: [3, "Username must be at least 3 characters"],
-      unique: true,
     },
     email: {
       type: String,
@@ -53,6 +57,19 @@ const userSchema = new mongoose.Schema(
     },
   }
 );
+
+/** Use with .collation() so "Bob" and "bob" are the same username. */
+export const IGNORE_CASE = { locale: "en", strength: 2 };
+
+userSchema.index({ username: 1 }, { name: "username_ignore_case", unique: true, collation: IGNORE_CASE });
+
+/** Finds a user by email (has an @) or username, ignoring case. */
+userSchema.statics.findByLogin = function (identifier) {
+  const value = identifier.trim();
+  return value.includes("@")
+    ? this.findOne({ email: value.toLowerCase() })
+    : this.findOne({ username: value }).collation(IGNORE_CASE);
+};
 
 const User = mongoose.model("User", userSchema);
 

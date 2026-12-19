@@ -1,15 +1,18 @@
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { toast } from "react-toastify";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import { AppButton, FormTextField } from "@/Components/atoms";
 import useAuth from "@/hooks/useAuth";
+import toastService from "@/services/toastService";
 import AvatarPicker from "@/Pages/User/molecules/AvatarPicker";
 import userApiServices from "@/Pages/User/Services/userApiServices";
 import { PROFILE_SCHEMA } from "@/Pages/User/Services/constants";
+import { showFieldErrors } from "@/Pages/User/utils/formErrors";
 
-const getDefaults = ({ username, email }) => ({ username, email, avatar: null });
+const DETAILS = ["fullName", "username", "email"];
+
+const getDefaults = ({ fullName = "", username, email }) => ({ fullName, username, email, avatar: null });
 
 export default function ProfileSection() {
   const { user, updateUser } = useAuth();
@@ -19,25 +22,28 @@ export default function ProfileSection() {
     handleSubmit,
     reset,
     resetField,
+    setError,
     formState: { isDirty, dirtyFields, isSubmitting },
   } = useForm({ resolver: yupResolver(PROFILE_SCHEMA), defaultValues: getDefaults(user) });
 
-  const onSubmit = async ({ avatar, username, email }) => {
-    const detailsChanged = dirtyFields.username || dirtyFields.email;
+  const onSubmit = async ({ avatar, ...values }) => {
+    const changed = DETAILS.filter((field) => dirtyFields[field]);
     try {
       // Applied one by one: if the username is taken, the new photo is still kept.
       if (avatar) {
-        updateUser(await userApiServices.updateAvatar(user._id, avatar));
+        updateUser(await userApiServices.updateAvatar(avatar));
         resetField("avatar");
       }
-      if (detailsChanged) {
-        const updatedUser = await userApiServices.updateUser(user._id, { username, email });
+      if (changed.length) {
+        const updatedUser = await userApiServices.updateUser(
+          Object.fromEntries(changed.map((field) => [field, values[field]]))
+        );
         updateUser(updatedUser);
         reset(getDefaults(updatedUser));
       }
-      toast.success("Profile updated");
+      toastService.success("Profile updated");
     } catch (error) {
-      toast.error(error.message);
+      if (!showFieldErrors(error, setError, DETAILS)) toastService.apiError(error, { title: "Profile not saved" });
     }
   };
 
@@ -49,6 +55,7 @@ export default function ProfileSection() {
           control={control}
           render={({ field }) => <AvatarPicker user={user} file={field.value} onChange={field.onChange} />}
         />
+        <FormTextField name="fullName" control={control} label="Full name" autoComplete="name" />
         <FormTextField name="username" control={control} label="Username" autoComplete="username" />
         <FormTextField name="email" control={control} label="Email" type="email" autoComplete="email" />
         <AppButton type="submit" fullWidth loading={isSubmitting} disabled={!isDirty}>

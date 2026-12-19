@@ -3,8 +3,9 @@ import Box from "@mui/material/Box";
 import ListItemButton from "@mui/material/ListItemButton";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
-import { UserAvatar } from "@/Components/atoms";
-import { formatListTime } from "@/utils/helpers";
+import { Reveal, UserAvatar } from "@/Components/atoms";
+import { transitions } from "@/theme/motion";
+import { formatListTime, getDisplayName } from "@/utils/helpers";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
@@ -14,7 +15,7 @@ function ContactItem({ contact, selected, onSelect }) {
   const sentByMe = lastMessage && lastMessage.sender !== contact._id;
   const preview = lastMessage
     ? `${sentByMe ? "You: " : ""}${lastMessage.text}`
-    : "Tap to start a chat";
+    : `@${contact.username}`;
 
   return (
     <ListItemButton
@@ -34,7 +35,7 @@ function ContactItem({ contact, selected, onSelect }) {
       >
         <Box sx={{ ...rowSx, alignItems: "baseline" }}>
           <Typography noWrap sx={{ fontSize: 15, fontWeight: 700 }}>
-            {contact.username}
+            {getDisplayName(contact)}
           </Typography>
           {lastMessage && (
             <Typography
@@ -54,7 +55,10 @@ function ContactItem({ contact, selected, onSelect }) {
             {preview}
           </Typography>
           {unreadCount > 0 && (
-            <Box
+            <Reveal
+              key={unreadCount} // pops again for every new message
+              from="small"
+              transition={transitions.spring}
               component="span"
               role="img"
               aria-label={`${unreadCount} unread`}
@@ -75,7 +79,7 @@ function ContactItem({ contact, selected, onSelect }) {
               }}
             >
               {unreadCount > 99 ? "99+" : unreadCount}
-            </Box>
+            </Reveal>
           )}
         </Box>
       </Box>

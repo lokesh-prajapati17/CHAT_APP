@@ -1,21 +1,30 @@
 import ApiServices from "@/services/ApiServices";
 import { USER_URLS } from "./urlHelper";
 
+const GUEST = { skipAuth: true };
+
+/** Everything except the guest calls acts on the signed-in user. */
 const userApiServices = {
-  register: ({ username, email, password }) =>
-    ApiServices.callPost(USER_URLS.REGISTER, { username, email, password }),
+  /** register and login resolve to { user, accessToken, expiresIn }. */
+  register: ({ fullName, username, email, password }) =>
+    ApiServices.callPost(USER_URLS.REGISTER, { fullName, username, email, password }, GUEST),
 
-  login: (credentials) => ApiServices.callPost(USER_URLS.LOGIN, credentials),
+  login: ({ identifier, password, remember }) =>
+    ApiServices.callPost(USER_URLS.LOGIN, { identifier, password, remember }, GUEST),
 
-  getUser: (userId, config) => ApiServices.callGet(USER_URLS.user(userId), undefined, config),
+  logout: () => ApiServices.callPost(USER_URLS.LOGOUT, undefined, GUEST),
 
-  updateUser: (userId, payload) => ApiServices.callPut(USER_URLS.user(userId), payload),
+  isUsernameAvailable: (username, config) =>
+    ApiServices.callGet(USER_URLS.USERNAME_AVAILABLE, { username }, { ...config, ...GUEST }).then(
+      ({ available }) => available,
+    ),
 
-  updateAvatar: (userId, imageFile) =>
-    ApiServices.callFormdataPut(USER_URLS.avatar(userId), { image: imageFile }),
+  updateUser: (payload) => ApiServices.callPut(USER_URLS.ME, payload),
+
+  updateAvatar: (imageFile) => ApiServices.callFormdataPut(USER_URLS.AVATAR, { image: imageFile }),
 
   /** `patch` holds only what changed, e.g. { appearance: { mode: "dark" } }. */
-  updateSettings: (userId, patch) => ApiServices.callPut(USER_URLS.settings(userId), patch),
+  updateSettings: (patch) => ApiServices.callPut(USER_URLS.SETTINGS, patch),
 };
 
 export default userApiServices;

@@ -1,3 +1,6 @@
+/** Messages that arrive while the chat is open animate in; loaded history does not. */
+const asNew = (message) => ({ ...message, isNew: true });
+
 export const initialChatState = {
   contacts: [],
   messages: [],
@@ -50,7 +53,7 @@ const handlers = {
     const isOpen = isActive(state, message.sender);
     return {
       ...state,
-      messages: isOpen ? [...state.messages, message] : state.messages,
+      messages: isOpen ? [...state.messages, asNew(message)] : state.messages,
       contacts: updateContact(state.contacts, message.sender, (contact) => ({
         lastMessage: message,
         unreadCount: isOpen ? 0 : contact.unreadCount + 1,
@@ -63,7 +66,7 @@ const handlers = {
   messageSent: (state, { message, contact }) => ({
     ...state,
     messages: isActive(state, contact._id)
-      ? [...state.messages, message]
+      ? [...state.messages, asNew(message)]
       : state.messages,
     contacts: state.contacts.some(({ _id }) => _id === contact._id)
       ? updateContact(state.contacts, contact._id, () => ({

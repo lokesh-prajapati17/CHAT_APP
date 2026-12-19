@@ -83,6 +83,8 @@ const inputs = (t) => {
         root: {
           marginLeft: 6,
           fontSize: 12.5,
+          transition: "color .2s",
+          animation: "appear .25s ease-out",
           fontWeight: 500,
           color: t.muted,
           "&.Mui-error": { color: t.error },

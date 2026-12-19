@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import { SearchField } from "@/Components/atoms";
+import { getDisplayName } from "@/utils/helpers";
 import ChatFilters from "./ChatFilters";
 import UserList from "./UserList";
 import { CHAT_FILTERS } from "../Services/constants";
@@ -20,6 +21,9 @@ const matchesFilter = (contact, filter) => {
   return false; // favourites and groups are not built yet
 };
 
+const matchesSearch = (contact, term) =>
+  [getDisplayName(contact), contact.username].some((name) => name.toLowerCase().includes(term));
+
 /** People the user has already chatted with, most recent first. */
 export default function ContactList({
   contacts,
@@ -38,10 +42,7 @@ export default function ContactList({
   const visible = useMemo(
     () =>
       contacts
-        .filter(
-          (c) =>
-            matchesFilter(c, filter) && c.username.toLowerCase().includes(term),
-        )
+        .filter((c) => matchesFilter(c, filter) && matchesSearch(c, term))
         .sort((a, b) => lastActivity(b) - lastActivity(a)),
     [contacts, filter, term],
   );

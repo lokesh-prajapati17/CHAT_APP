@@ -1,5 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { Reveal } from "@/Components/atoms";
+import { transitions } from "@/theme/motion";
 
 export default function EmptyState({ icon: Icon, title, description }) {
   return (
@@ -16,7 +18,9 @@ export default function EmptyState({ icon: Icon, title, description }) {
       }}
     >
       {Icon && (
-        <Box
+        <Reveal
+          from="small"
+          transition={transitions.spring}
           sx={{
             width: 80,
             height: 80,
@@ -30,7 +34,7 @@ export default function EmptyState({ icon: Icon, title, description }) {
           }}
         >
           <Icon sx={{ fontSize: 38 }} />
-        </Box>
+        </Reveal>
       )}
       {title && <Typography variant="h5">{title}</Typography>}
       {description && (

@@ -1,9 +1,13 @@
 import { memo } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { Reveal } from "@/Components/atoms";
 import { DoubleTickIcon } from "@/Components/atoms/Icons";
 import { formatTime } from "@/utils/helpers";
+import { transitions } from "@/theme/motion";
 import { bubbleGradient } from "@/theme/tokens";
+
+const ENTER = { from: "small", transition: transitions.spring };
 
 const bubbleStyles = {
   in: {
@@ -22,10 +26,15 @@ const bubbleStyles = {
 };
 
 function MessageBubble({ message, fromSelf }) {
+  // Loaded history uses a plain Box: animating every row would be slow.
+  const Row = message.isNew ? Reveal : Box;
+
   return (
-    <Box
+    <Row
+      {...(message.isNew && ENTER)}
       sx={{
         display: "flex",
+        transformOrigin: fromSelf ? "right bottom" : "left bottom",
         justifyContent: fromSelf ? "flex-end" : "flex-start",
         mb: (theme) => theme.space.row,
       }}
@@ -66,6 +75,7 @@ function MessageBubble({ message, fromSelf }) {
             <DoubleTickIcon
               titleAccess={message.readAt ? "Read" : "Sent"}
               sx={{
+                transition: "color .3s, opacity .3s",
                 color: message.readAt ? "primary.main" : "chat.outMuted",
                 opacity: message.readAt ? 1 : 0.55,
               }}
@@ -73,7 +83,7 @@ function MessageBubble({ message, fromSelf }) {
           )}
         </Typography>
       </Box>
-    </Box>
+    </Row>
   );
 }
 

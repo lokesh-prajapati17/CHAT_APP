@@ -1,6 +1,7 @@
 import ForumIcon from "@mui/icons-material/ForumOutlined";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { EmptyState, SplitLayout } from "@/Components/common";
+import { getDisplayName } from "@/utils/helpers";
 import ChatWindow from "./molecules/ChatWindow";
 import ContactList from "./molecules/ContactList";
 import NewChat from "./molecules/NewChat";
@@ -15,10 +16,12 @@ export default function Chat() {
   return (
     <SplitLayout
       showDetail={Boolean(activeContact)}
+      detailKey={activeContact?._id ?? "empty"}
+      sidebarKey={chat.newChatOpen ? "new-chat" : "chats"}
+      sidebarFrom={chat.newChatOpen ? "right" : "left"}
       sidebar={
         chat.newChatOpen ? (
           <NewChat
-            userId={user._id}
             onSelect={chat.openChat}
             onClose={() => chat.toggleNewChat(false)}
           />
@@ -37,7 +40,6 @@ export default function Chat() {
     >
       {activeContact ? (
         <ChatWindow
-          key={activeContact._id}
           contact={activeContact}
           online={chat.onlineIds.includes(activeContact._id)}
           messages={chat.messages}
@@ -49,7 +51,7 @@ export default function Chat() {
       ) : (
         <EmptyState
           icon={ForumIcon}
-          title={`Welcome, ${user.username}!`}
+          title={`Welcome, ${getDisplayName(user)}!`}
           description="Select a chat, or tap + to start a new one."
         />
       )}

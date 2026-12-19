@@ -4,12 +4,12 @@ import sendResponse from "../../../utils/sendResponse.js";
 import { assertObjectId } from "../../../utils/validators.js";
 import { SOCKET_EVENTS } from "../../../socket/index.js";
 
-// POST /api/messages   { from, to, text }
+// POST /api/messages   { to, text }
 export const sendMessage = async (req, res) => {
-  const { from, to, text } = req.body;
-  assertObjectId(from, "sender id");
+  const from = req.userId;
+  const { to, text } = req.body ?? {};
   assertObjectId(to, "receiver id");
-  if (!text?.trim()) throw ApiError.badRequest("Message text is required");
+  if (typeof text !== "string" || !text.trim()) throw ApiError.badRequest("Message text is required");
 
   const message = await Message.create({ sender: from, receiver: to, text });
 
@@ -19,16 +19,16 @@ export const sendMessage = async (req, res) => {
   sendResponse(res, { statusCode: 201, message: "Message sent", data: message });
 };
 
-// GET /api/messages?from=&to=
+// GET /api/messages?contactId=
 export const getMessages = async (req, res) => {
-  const { from, to } = req.query;
-  assertObjectId(from, "sender id");
-  assertObjectId(to, "receiver id");
+  const { userId } = req;
+  const { contactId } = req.query;
+  assertObjectId(contactId, "contact id");
 
   const messages = await Message.find({
     $or: [
-      { sender: from, receiver: to },
-      { sender: to, receiver: from },
+      { sender: userId, receiver: contactId },
+      { sender: contactId, receiver: userId },
     ],
   })
     .select("-__v")
@@ -38,11 +38,11 @@ export const getMessages = async (req, res) => {
   sendResponse(res, { data: messages });
 };
 
-// PUT /api/messages/read   { userId, contactId }
-// Marks everything contactId sent to userId as read.
+// PUT /api/messages/read   { contactId }
+// Marks everything contactId sent to the signed-in user as read.
 export const readMessages = async (req, res) => {
-  const { userId, contactId } = req.body;
-  assertObjectId(userId, "user id");
+  const { userId } = req;
+  const { contactId } = req.body ?? {};
   assertObjectId(contactId, "contact id");
 
   const readAt = new Date();

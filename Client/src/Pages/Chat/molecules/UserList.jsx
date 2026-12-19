@@ -1,7 +1,7 @@
-import Box from "@mui/material/Box";
 import List from "@mui/material/List";
 import Typography from "@mui/material/Typography";
-import { Loader } from "@/Components/atoms";
+import { Loader, MotionBox, Reveal } from "@/Components/atoms";
+import { staggerDelay, transitions } from "@/theme/motion";
 import ContactItem from "./ContactItem";
 
 /** Scrolling list of people, with loading and empty states. */
@@ -13,7 +13,8 @@ export default function UserList({
   onSelect,
 }) {
   return (
-    <Box
+    <MotionBox
+      layoutScroll
       sx={{
         flex: 1,
         minHeight: 0,
@@ -40,16 +41,25 @@ export default function UserList({
           disablePadding
           sx={{ display: "grid", gap: (theme) => theme.space.row }}
         >
-          {users.map((user) => (
-            <ContactItem
+          {/* `layout` slides a chat to its new place when a message moves it up */}
+          {users.map((user, index) => (
+            <Reveal
               key={user._id}
-              contact={user}
-              selected={user._id === activeId}
-              onSelect={onSelect}
-            />
+              from="below"
+              delay={staggerDelay(index)}
+              layout="position"
+              layoutDependency={index}
+              transition={{ ...transitions.smooth, layout: transitions.spring }}
+            >
+              <ContactItem
+                contact={user}
+                selected={user._id === activeId}
+                onSelect={onSelect}
+              />
+            </Reveal>
           ))}
         </List>
       )}
-    </Box>
+    </MotionBox>
   );
 }

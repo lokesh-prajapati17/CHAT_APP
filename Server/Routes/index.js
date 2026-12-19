@@ -1,4 +1,6 @@
 import { Router } from "express";
+import requireAuth from "../middlewares/requireAuth.js";
+import { authRoutes } from "./modules/Auth/index.js";
 import { userRoutes } from "./modules/User/index.js";
 import { messageRoutes } from "./modules/Message/index.js";
 
@@ -8,6 +10,10 @@ import { messageRoutes } from "./modules/Message/index.js";
  */
 const router = Router();
 
+router.use("/auth", authRoutes);
+
+// Everything below needs a signed-in user, available as req.userId.
+router.use(requireAuth);
 router.use("/users", userRoutes);
 router.use("/messages", messageRoutes);
 

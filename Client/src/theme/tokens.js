@@ -171,7 +171,7 @@ export const sizes = {
   control: 44, // buttons and inputs
   navPill: { width: 56, height: 28 },
   tabMin: 64,
-  avatar: { sm: 40, md: 44, lg: 112 },
+  avatar: { sm: 40, md: 44, form: 64, lg: 112 },
   tile: { minWidth: 104, height: 64 },
   preview: 160,
 };
@@ -190,6 +190,8 @@ const lightSurfaces = {
   inputDisabled: "rgba(255,255,255,0.30)",
   error: "#B3261E",
   onError: "#FFFFFF",
+  success: "#1E7A46",
+  warning: "#9A5B00",
   shadow: (opacity) => `rgba(36,29,56,${opacity})`,
 };
 
@@ -206,6 +208,8 @@ const darkSurfaces = {
   inputDisabled: "rgba(255,255,255,0.03)",
   error: "#FFB4AB",
   onError: "#3B0907",
+  success: "#8BDDA9",
+  warning: "#FFCC80",
   // Shadows need more weight to show on a dark background
   shadow: (opacity) => `rgba(0,0,0,${Math.min(1, opacity * 2)})`,
 };

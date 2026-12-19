@@ -1,6 +1,16 @@
 import { radius, sizes } from "../tokens";
 
 const buttons = (t) => ({
+  // Everything that can be pressed gives a little under the finger.
+  MuiButtonBase: {
+    styleOverrides: {
+      root: {
+        "&&": { transition: "background-color .2s, border-color .2s, box-shadow .2s, color .2s, scale .16s ease-out" },
+        "&:active": { scale: "0.97" },
+        "@media (prefers-reduced-motion: reduce)": { "&:active": { scale: "none" } },
+      },
+    },
+  },
   MuiButton: {
     defaultProps: { disableElevation: true },
     styleOverrides: {

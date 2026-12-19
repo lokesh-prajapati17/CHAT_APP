@@ -1,7 +1,9 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
+import { Expand } from "@/Components/atoms";
 import ChatHeader from "./ChatHeader";
+import ContactInfo from "./ContactInfo";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
 
@@ -15,6 +17,7 @@ export default function ChatWindow({
   onBack,
 }) {
   const [search, setSearch] = useState(null); // null while the search bar is closed
+  const [infoOpen, setInfoOpen] = useState(false);
   const searchOpen = search !== null;
   const toggleSearch = () => setSearch(searchOpen ? null : "");
 
@@ -37,9 +40,10 @@ export default function ChatWindow({
         online={online}
         searchOpen={searchOpen}
         onToggleSearch={toggleSearch}
+        onOpenInfo={() => setInfoOpen(true)}
         onBack={onBack}
       />
-      {searchOpen && (
+      <Expand open={searchOpen}>
         <Box
           sx={{
             px: (theme) => theme.space.edge,
@@ -53,13 +57,13 @@ export default function ChatWindow({
             autoFocus
             size="small"
             placeholder="Search in this chat"
-            value={search}
+            value={search ?? ""}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && toggleSearch()}
             slotProps={{ htmlInput: { "aria-label": "Search in this chat" } }}
           />
         </Box>
-      )}
+      </Expand>
       <MessageList
         messages={visibleMessages}
         loading={loading}
@@ -71,6 +75,12 @@ export default function ChatWindow({
         }
       />
       <ChatInput onSend={onSend} />
+      <ContactInfo
+        contact={contact}
+        online={online}
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+      />
     </Box>
   );
 }

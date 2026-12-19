@@ -1,16 +1,18 @@
+import { AnimatePresence } from "motion/react";
 import { lazy, Suspense, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Popover from "@mui/material/Popover";
 import TextField from "@mui/material/TextField";
 import { useTheme } from "@mui/material/styles";
-import { Loader } from "@/Components/atoms";
+import { Loader, MotionBox } from "@/Components/atoms";
 import {
   AttachIcon,
   EmojiIcon,
   MicIcon,
   SendIcon,
 } from "@/Components/atoms/Icons";
+import { entrances, SHOWN, transitions } from "@/theme/motion";
 import emojiPickerStyle from "@/theme/overrides/emojiPicker";
 import { MAX_MESSAGE_LENGTH } from "../Services/constants";
 import { comingSoon } from "@/utils/comingSoon";
@@ -119,11 +121,19 @@ export default function ChatInput({ onSend }) {
           },
         }}
       >
-        {hasText ? (
-          <SendIcon sx={{ fontSize: 20 }} />
-        ) : (
-          <MicIcon sx={{ fontSize: 20 }} />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <MotionBox
+            key={hasText ? "send" : "mic"}
+            component="span"
+            initial={entrances.small}
+            animate={SHOWN}
+            exit={entrances.small}
+            transition={transitions.quick}
+            sx={{ display: "flex" }}
+          >
+            {hasText ? <SendIcon sx={{ fontSize: 20 }} /> : <MicIcon sx={{ fontSize: 20 }} />}
+          </MotionBox>
+        </AnimatePresence>
       </IconButton>
     </Box>
   );
