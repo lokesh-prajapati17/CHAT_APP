@@ -1,40 +1,45 @@
-import { useRef } from "react";
 import ForumIcon from "@mui/icons-material/ForumOutlined";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { EmptyState, SplitLayout } from "@/Components/common";
 import ChatWindow from "./molecules/ChatWindow";
 import ContactList from "./molecules/ContactList";
+import NewChat from "./molecules/NewChat";
 import SidebarHeader from "./molecules/SidebarHeader";
 import useChat from "./hooks/useChat";
 
 export default function Chat() {
   const chat = useChat();
-  const { user, contacts, activeContactId } = chat;
+  const { user, activeContact } = chat;
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
-  const searchRef = useRef(null);
-  const activeContact = contacts.find(({ _id }) => _id === activeContactId);
 
   return (
     <SplitLayout
       showDetail={Boolean(activeContact)}
       sidebar={
-        <>
-          <SidebarHeader onNewChat={() => searchRef.current?.focus()} />
-          <ContactList
-            contacts={contacts}
-            loading={chat.loadingContacts}
-            activeContactId={activeContactId}
-            searchRef={searchRef}
+        chat.newChatOpen ? (
+          <NewChat
+            userId={user._id}
             onSelect={chat.openChat}
+            onClose={() => chat.toggleNewChat(false)}
           />
-        </>
+        ) : (
+          <>
+            <SidebarHeader onNewChat={() => chat.toggleNewChat(true)} />
+            <ContactList
+              contacts={chat.contacts}
+              loading={chat.loadingContacts}
+              activeContactId={activeContact?._id}
+              onSelect={chat.openChat}
+            />
+          </>
+        )
       }
     >
       {activeContact ? (
         <ChatWindow
-          key={activeContactId}
+          key={activeContact._id}
           contact={activeContact}
-          online={chat.onlineIds.includes(activeContactId)}
+          online={chat.onlineIds.includes(activeContact._id)}
           messages={chat.messages}
           loading={chat.loadingMessages}
           currentUserId={user._id}
@@ -45,7 +50,7 @@ export default function Chat() {
         <EmptyState
           icon={ForumIcon}
           title={`Welcome, ${user.username}!`}
-          description="Select a contact to start messaging."
+          description="Select a chat, or tap + to start a new one."
         />
       )}
     </SplitLayout>

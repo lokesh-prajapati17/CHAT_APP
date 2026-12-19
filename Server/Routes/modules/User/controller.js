@@ -6,10 +6,11 @@ import { Message } from "../Message/index.js";
 import config from "../../../config/index.js";
 import ApiError from "../../../utils/ApiError.js";
 import sendResponse from "../../../utils/sendResponse.js";
-import { assertObjectId } from "../../../utils/validators.js";
+import { assertObjectId, escapeRegex } from "../../../utils/validators.js";
 
 const PUBLIC_FIELDS = "username email avatarImage createdAt";
 const UPLOADS_URL_PREFIX = "/uploads/";
+const USER_SEARCH_LIMIT = 20;
 
 const removeUploadedFile = async (publicUrl) => {
   if (!publicUrl?.startsWith(UPLOADS_URL_PREFIX)) return;
@@ -56,22 +57,33 @@ export const getUser = async (req, res) => {
   sendResponse(res, { data: user });
 };
 
-// GET /api/users/:id/contacts
-// Each contact also carries lastMessage and unreadCount for the chat list.
+// GET /api/users/:id/chats
+// Only people this user has chatted with, each with lastMessage and unreadCount.
+export const getChats = async (req, res) => {
+  assertObjectId(req.params.id, "user id");
+  const summaries = await Message.getConversationSummaries(req.params.id);
+  const users = await User.find({ _id: { $in: [...summaries.keys()] } })
+    .select(PUBLIC_FIELDS)
+    .lean();
+
+  const data = users.map((user) => ({ ...user, ...summaries.get(String(user._id)) }));
+  sendResponse(res, { data });
+};
+
+// GET /api/users/:id/contacts?search=
+// People to start a chat with, by username. Returns the first USER_SEARCH_LIMIT.
 export const getUsers = async (req, res) => {
   assertObjectId(req.params.id, "user id");
-  const [contacts, summaries] = await Promise.all([
-    User.find({ _id: { $ne: req.params.id } }).select(PUBLIC_FIELDS).sort({ username: 1 }).lean(),
-    Message.getConversationSummaries(req.params.id),
-  ]);
+  const search = String(req.query.search ?? "").trim();
+  const filter = { _id: { $ne: req.params.id } };
+  if (search) filter.username = { $regex: escapeRegex(search), $options: "i" };
 
-  const data = contacts.map((contact) => ({
-    ...contact,
-    lastMessage: null,
-    unreadCount: 0,
-    ...summaries.get(String(contact._id)),
-  }));
-  sendResponse(res, { data });
+  const users = await User.find(filter)
+    .select(PUBLIC_FIELDS)
+    .sort({ username: 1 })
+    .limit(USER_SEARCH_LIMIT)
+    .lean();
+  sendResponse(res, { data: users });
 };
 
 // PUT /api/users/:id

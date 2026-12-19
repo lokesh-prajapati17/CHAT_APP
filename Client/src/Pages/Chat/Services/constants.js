@@ -10,6 +10,7 @@ export const SOCKET_EVENTS = {
 };
 
 export const MAX_MESSAGE_LENGTH = 2000;
+export const SEARCH_DELAY_MS = 300;
 
 export const CHAT_FILTERS = {
   ALL: "All",

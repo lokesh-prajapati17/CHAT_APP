@@ -11,7 +11,8 @@ export default function useChat() {
   const { user } = useAuth();
   const userId = user._id;
   const [state, dispatch] = useReducer(chatReducer, initialChatState);
-  const { contacts, activeContactId, loadingContacts } = state;
+  const { contacts, activeContact } = state;
+  const activeContactId = activeContact?._id;
 
   const handleLoadError = (key) => (error) => {
     if (error.isCanceled) return;
@@ -19,11 +20,11 @@ export default function useChat() {
     dispatch({ type: "loadFailed", key });
   };
 
-  const getUsers = useCallback(
+  const getChats = useCallback(
     (config) =>
       chatApiServices
-        .getUsers(userId, config)
-        .then((users) => dispatch({ type: "usersLoaded", contacts: users }))
+        .getChats(userId, config)
+        .then((chats) => dispatch({ type: "chatsLoaded", contacts: chats }))
         .catch(handleLoadError("loadingContacts")),
     [userId],
   );
@@ -40,9 +41,9 @@ export default function useChat() {
 
   useEffect(() => {
     const controller = new AbortController();
-    getUsers({ signal: controller.signal });
+    getChats({ signal: controller.signal });
     return () => controller.abort();
-  }, [getUsers]);
+  }, [getChats]);
 
   useEffect(() => {
     if (!activeContactId) return undefined;
@@ -60,26 +61,23 @@ export default function useChat() {
     return () => controller.abort();
   }, [userId, activeContactId, readMessages]);
 
-  const onNewMessage = useEffectEvent((message) => {
+  const onNewMessage = useEffectEvent(async (message) => {
     dispatch({ type: "messageReceived", message });
-    if (message.sender === activeContactId) readMessages(message.sender);
+    if (message.sender === activeContactId) await readMessages(message.sender);
+    // First message from someone new: load them into the chat list.
+    if (!contacts.some(({ _id }) => _id === message.sender)) getChats();
   });
 
   const onMessagesRead = useEffectEvent((payload) =>
     dispatch({ type: "messagesRead", ...payload }),
   );
 
-  // Reload the list only when someone who just signed up is missing from it.
-  const onOnlineUsers = useEffectEvent((onlineIds) => {
-    dispatch({ type: "onlineChanged", onlineIds });
-    const knownIds = new Set([userId, ...contacts.map(({ _id }) => _id)]);
-    if (!loadingContacts && onlineIds.some((id) => !knownIds.has(id))) {
-      getUsers();
-    }
-  });
+  const onOnlineUsers = useEffectEvent((onlineIds) =>
+    dispatch({ type: "onlineChanged", onlineIds }),
+  );
 
   // Picks up whatever arrived while the connection was down.
-  const onReconnect = useEffectEvent(() => getUsers());
+  const onReconnect = useEffectEvent(() => getChats());
 
   useEffect(() => {
     const socket = connectSocket(userId);
@@ -99,10 +97,11 @@ export default function useChat() {
   }, [userId]);
 
   const openChat = useCallback(
-    (contactId) => dispatch({ type: "chatOpened", contactId }),
+    (contact) => dispatch({ type: "chatOpened", contact }),
     [],
   );
-  const closeChat = useCallback(() => dispatch({ type: "chatClosed" }), []);
+  const closeChat = () => dispatch({ type: "chatClosed" });
+  const toggleNewChat = (open) => dispatch({ type: "newChatToggled", open });
 
   /** Resolves to true when the message was sent, so the input can clear itself. */
   const sendMessage = async (text) => {
@@ -112,7 +111,7 @@ export default function useChat() {
         to: activeContactId,
         text,
       });
-      dispatch({ type: "messageSent", message });
+      dispatch({ type: "messageSent", message, contact: activeContact });
       return true;
     } catch (error) {
       toast.error(error.message);
@@ -120,5 +119,5 @@ export default function useChat() {
     }
   };
 
-  return { ...state, user, openChat, closeChat, sendMessage };
+  return { ...state, user, openChat, closeChat, toggleNewChat, sendMessage };
 }

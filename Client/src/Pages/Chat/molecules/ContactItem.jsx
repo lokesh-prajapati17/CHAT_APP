@@ -19,7 +19,7 @@ function ContactItem({ contact, selected, onSelect }) {
   return (
     <ListItemButton
       selected={selected}
-      onClick={() => onSelect(contact._id)}
+      onClick={() => onSelect(contact)}
       sx={{ gap: (theme) => theme.space.edge }}
     >
       <UserAvatar user={contact} size={sizes.avatar.md} />

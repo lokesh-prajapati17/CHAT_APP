@@ -67,7 +67,8 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | PUT    | `/api/users/:id`                 | `{ username?, email? }`            |
 | PUT    | `/api/users/:id/avatar`          | multipart, field `image`           |
 | PUT    | `/api/users/:id/settings`        | `{ appearance: { mode?, chatColor?, wallpaper? } }` |
-| GET    | `/api/users/:id/contacts`        |                                    |
+| GET    | `/api/users/:id/chats`           | people already chatted with        |
+| GET    | `/api/users/:id/contacts`        | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?from=&to=`                       |
 | POST   | `/api/messages`                  | `{ from, to, text }`               |
 | PUT    | `/api/messages/read`             | `{ userId, contactId }`            |
@@ -124,7 +125,7 @@ Every API call goes through `ApiServices`:
 
 ```js
 const user = await ApiServices.callPost("/users/login", { username, password });
-const contacts = await ApiServices.callGet(`/users/${id}/contacts`);
+const users = await ApiServices.callGet(`/users/${id}/contacts`, { search: "bo" });
 await ApiServices.callFormdataPut(`/users/${id}/avatar`, { image: file });
 ```
 

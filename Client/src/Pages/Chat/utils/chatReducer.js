@@ -2,7 +2,8 @@ export const initialChatState = {
   contacts: [],
   messages: [],
   onlineIds: [],
-  activeContactId: null,
+  activeContact: null, // may be someone with no messages yet
+  newChatOpen: false,
   loadingContacts: true,
   loadingMessages: false,
 };
@@ -12,9 +13,11 @@ const updateContact = (contacts, contactId, update) =>
     contact._id === contactId ? { ...contact, ...update(contact) } : contact,
   );
 
+const isActive = (state, contactId) => state.activeContact?._id === contactId;
+
 /** One handler per thing that can happen in the chat. */
 const handlers = {
-  usersLoaded: (state, { contacts }) => ({
+  chatsLoaded: (state, { contacts }) => ({
     ...state,
     contacts,
     loadingContacts: false,
@@ -29,20 +32,22 @@ const handlers = {
   /** `key` is the loading flag to clear. */
   loadFailed: (state, { key }) => ({ ...state, [key]: false }),
 
-  chatOpened: (state, { contactId }) =>
-    contactId === state.activeContactId
-      ? state
-      : {
-          ...state,
-          activeContactId: contactId,
-          messages: [],
-          loadingMessages: true,
-        },
+  newChatToggled: (state, { open }) => ({ ...state, newChatOpen: open }),
 
-  chatClosed: (state) => ({ ...state, activeContactId: null }),
+  chatOpened: (state, { contact }) => ({
+    ...state,
+    newChatOpen: false,
+    ...(!isActive(state, contact._id) && {
+      activeContact: contact,
+      messages: [],
+      loadingMessages: true,
+    }),
+  }),
+
+  chatClosed: (state) => ({ ...state, activeContact: null }),
 
   messageReceived: (state, { message }) => {
-    const isOpen = message.sender === state.activeContactId;
+    const isOpen = isActive(state, message.sender);
     return {
       ...state,
       messages: isOpen ? [...state.messages, message] : state.messages,
@@ -54,15 +59,20 @@ const handlers = {
   },
 
   // The user may have switched chats while the message was being sent.
-  messageSent: (state, { message }) => ({
+  // The first message to someone adds them to the chat list.
+  messageSent: (state, { message, contact }) => ({
     ...state,
-    messages:
-      message.receiver === state.activeContactId
-        ? [...state.messages, message]
-        : state.messages,
-    contacts: updateContact(state.contacts, message.receiver, () => ({
-      lastMessage: message,
-    })),
+    messages: isActive(state, contact._id)
+      ? [...state.messages, message]
+      : state.messages,
+    contacts: state.contacts.some(({ _id }) => _id === contact._id)
+      ? updateContact(state.contacts, contact._id, () => ({
+          lastMessage: message,
+        }))
+      : [
+          ...state.contacts,
+          { ...contact, lastMessage: message, unreadCount: 0 },
+        ],
   }),
 
   /** The signed-in user read this contact's messages. */
@@ -75,7 +85,7 @@ const handlers = {
 
   /** A contact read the signed-in user's messages. */
   messagesRead: (state, { by, readAt }) =>
-    by === state.activeContactId
+    isActive(state, by)
       ? {
           ...state,
           messages: state.messages.map((message) =>
