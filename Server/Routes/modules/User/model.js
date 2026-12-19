@@ -1,5 +1,20 @@
 import mongoose from "mongoose";
 
+// Names of theme presets, e.g. "ocean". The client decides how each one looks.
+const PRESET_NAME = /^[a-z][a-z0-9-]{0,29}$/;
+
+/**
+ * One value per user, grouped by feature. To add a setting, add a field with
+ * a default here; updateSettings accepts it without further changes.
+ */
+const settings = {
+  appearance: {
+    mode: { type: String, enum: ["system", "light", "dark"], default: "system" },
+    chatColor: { type: String, match: PRESET_NAME, default: "lavender" },
+    wallpaper: { type: String, match: PRESET_NAME, default: "default" },
+  },
+};
+
 const userSchema = new mongoose.Schema(
   {
     username: {
@@ -25,6 +40,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    settings,
   },
   {
     timestamps: true,

@@ -5,7 +5,15 @@ import ChatHeader from "./ChatHeader";
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
 
-export default function ChatWindow({ contact, online, messages, loading, currentUserId, onSend, onBack }) {
+export default function ChatWindow({
+  contact,
+  online,
+  messages,
+  loading,
+  currentUserId,
+  onSend,
+  onBack,
+}) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -15,10 +23,19 @@ export default function ChatWindow({ contact, online, messages, loading, current
   };
 
   const term = search.trim().toLowerCase();
-  const visibleMessages = term ? messages.filter((m) => m.text.toLowerCase().includes(term)) : messages;
+  const visibleMessages = term
+    ? messages.filter((m) => m.text.toLowerCase().includes(term))
+    : messages;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", bgcolor: "chat.chatBg" }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        bgcolor: "chat.chatBg",
+      }}
+    >
       <ChatHeader
         contact={contact}
         online={online}
@@ -27,7 +44,15 @@ export default function ChatWindow({ contact, online, messages, loading, current
         onBack={onBack}
       />
       {searchOpen && (
-        <Box sx={{ px: 2, py: 1.25, borderBottom: 1, borderColor: "divider", bgcolor: "chat.panel" }}>
+        <Box
+          sx={{
+            px: (theme) => theme.space.edge,
+            py: (theme) => theme.space.item,
+            borderBottom: 1,
+            borderColor: "divider",
+            bgcolor: "chat.panel",
+          }}
+        >
           <TextField
             autoFocus
             size="small"
@@ -43,7 +68,11 @@ export default function ChatWindow({ contact, online, messages, loading, current
         messages={visibleMessages}
         loading={loading}
         currentUserId={currentUserId}
-        emptyText={term ? "No messages match your search" : "No messages yet. Say hello! 👋"}
+        emptyText={
+          term
+            ? "No messages match your search"
+            : "No messages yet. Say hello! 👋"
+        }
       />
       <ChatInput onSend={onSend} />
     </Box>

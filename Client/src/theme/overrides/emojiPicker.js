@@ -1,3 +1,5 @@
+import { radius } from "../tokens";
+
 /** CSS variables that give emoji-picker-react the app's colours. Pass as its `style` prop. */
 const emojiPickerStyle = (t) => ({
   "--epr-bg-color": t.paper,
@@ -6,7 +8,7 @@ const emojiPickerStyle = (t) => ({
   "--epr-skin-tone-picker-menu-color": t.paper,
   "--epr-picker-border-color": t.line,
   "--epr-preview-border-color": t.line,
-  "--epr-picker-border-radius": "14px",
+  "--epr-picker-border-radius": `${radius}px`,
   "--epr-text-color": t.muted,
   "--epr-category-label-text-color": t.muted,
   "--epr-preview-text-color": t.muted,

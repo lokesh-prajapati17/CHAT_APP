@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { DoubleTickIcon } from "@/Components/atoms/Icons";
 import { formatTime } from "@/utils/helpers";
-import { outBubbleGradient } from "@/theme/tokens";
+import { bubbleGradient } from "@/theme/tokens";
 
 const bubbleStyles = {
   in: {
@@ -10,20 +10,20 @@ const bubbleStyles = {
     color: "text.primary",
     border: 1,
     borderColor: "divider",
-    borderRadius: "16px 16px 16px 4px",
+    borderRadius: 1,
   },
   out: {
-    background: (theme) => outBubbleGradient(theme.palette.chat),
+    background: (theme) => bubbleGradient(theme.palette.chat.outBubble),
     color: "chat.outText",
-    borderRadius: "16px 16px 4px 16px",
+    borderRadius: 1,
     boxShadow: (theme) => `0 6px 18px ${theme.palette.chat.shadow(0.10)}`,
   },
 };
 
 export default function MessageBubble({ message, fromSelf }) {
   return (
-    <Box sx={{ display: "flex", justifyContent: fromSelf ? "flex-end" : "flex-start", mb: 0.75 }}>
-      <Box sx={{ maxWidth: { xs: "85%", md: "64%" }, px: 1.5, pt: 1, pb: 0.75, ...bubbleStyles[fromSelf ? "out" : "in"] }}>
+    <Box sx={{ display: "flex", justifyContent: fromSelf ? "flex-end" : "flex-start", mb: (theme) => theme.space.row }}>
+      <Box sx={{ maxWidth: { xs: "85%", md: "64%" }, px: 1.5, py: 0.75, ...bubbleStyles[fromSelf ? "out" : "in"] }}>
         <Typography sx={{ fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
           {message.text}
         </Typography>

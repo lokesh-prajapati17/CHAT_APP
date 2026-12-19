@@ -18,7 +18,11 @@ export const formatDay = (date) => {
 
   if (day.toDateString() === today.toDateString()) return "Today";
   if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return day.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  return day.toLocaleDateString([], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 };
 
 /** Short label for the chat list: "10:18", "Yesterday", "Thu" or "12 Dec". */

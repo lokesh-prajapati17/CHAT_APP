@@ -12,7 +12,7 @@ export default function AuthCard({ title, subtitle, children }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        p: 2,
+        p: (theme) => theme.space.edge,
       }}
     >
       <Paper
@@ -20,8 +20,8 @@ export default function AuthCard({ title, subtitle, children }) {
         sx={{
           width: "100%",
           maxWidth: 420,
-          p: { xs: 3, sm: 4 },
-          borderRadius: "22px",
+          p: 3,
+          borderRadius: 1,
           bgcolor: "chat.panel",
           backdropFilter: "blur(16px)",
           border: 1,
@@ -29,7 +29,7 @@ export default function AuthCard({ title, subtitle, children }) {
           boxShadow: (theme) => `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
         }}
       >
-        <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
+        <Box sx={{ display: "flex", justifyContent: "center", mb: (theme) => theme.space.edge }}>
           <Logo size={44} onDark />
         </Box>
         <Typography variant="h5" sx={{ textAlign: "center" }}>
@@ -40,7 +40,7 @@ export default function AuthCard({ title, subtitle, children }) {
             {subtitle}
           </Typography>
         )}
-        <Box sx={{ mt: 3 }}>{children}</Box>
+        <Box sx={{ mt: 2 }}>{children}</Box>
       </Paper>
     </Box>
   );

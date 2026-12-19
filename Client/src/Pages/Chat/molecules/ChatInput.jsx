@@ -5,10 +5,15 @@ import IconButton from "@mui/material/IconButton";
 import Popover from "@mui/material/Popover";
 import TextField from "@mui/material/TextField";
 import { useTheme } from "@mui/material/styles";
-import { AttachIcon, EmojiIcon, MicIcon, SendIcon } from "@/Components/atoms/Icons";
+import {
+  AttachIcon,
+  EmojiIcon,
+  MicIcon,
+  SendIcon,
+} from "@/Components/atoms/Icons";
 import emojiPickerStyle from "@/theme/overrides/emojiPicker";
 import { MAX_MESSAGE_LENGTH } from "../Services/constants";
-import { comingSoon } from "../utils/comingSoon";
+import { comingSoon } from "@/utils/comingSoon";
 
 export default function ChatInput({ onSend }) {
   const tokens = useTheme().palette.chat;
@@ -38,9 +43,22 @@ export default function ChatInput({ onSend }) {
     <Box
       component="form"
       onSubmit={submit}
-      sx={{ display: "flex", alignItems: "flex-end", gap: 1, px: 2, py: 1.5, borderTop: 1, borderColor: "divider", bgcolor: "chat.panel" }}
+      sx={{
+        display: "flex",
+        alignItems: "flex-end",
+        gap: (theme) => theme.space.row,
+        px: (theme) => theme.space.edge,
+        py: (theme) => theme.space.item,
+        borderTop: 1,
+        borderColor: "divider",
+        bgcolor: "chat.panel",
+      }}
     >
-      <IconButton aria-label="Insert emoji" sx={{ width: 44, height: 44, mb: 0.25 }} onClick={(e) => setEmojiAnchor(e.currentTarget)}>
+      <IconButton
+        aria-label="Insert emoji"
+        sx={{ width: 44, height: 44 }}
+        onClick={(e) => setEmojiAnchor(e.currentTarget)}
+      >
         <EmojiIcon />
       </IconButton>
       <Popover
@@ -57,7 +75,11 @@ export default function ChatInput({ onSend }) {
           lazyLoadEmojis
         />
       </Popover>
-      <IconButton aria-label="Attach file" sx={{ width: 44, height: 44, mb: 0.25 }} onClick={comingSoon("Attachments")}>
+      <IconButton
+        aria-label="Attach file"
+        sx={{ width: 44, height: 44 }}
+        onClick={comingSoon("Attachments")}
+      >
         <AttachIcon sx={{ fontSize: 21 }} />
       </IconButton>
       <TextField
@@ -76,17 +98,26 @@ export default function ChatInput({ onSend }) {
         onClick={hasText ? undefined : comingSoon("Voice messages")}
         disabled={sending}
         sx={{
-          flex: "0 0 48px",
-          height: 48,
-          borderRadius: "50%",
+          flexShrink: 0,
+          width: (theme) => theme.sizes.control,
+          height: (theme) => theme.sizes.control,
+          ml: (theme) => theme.space.row,
           bgcolor: "primary.main",
           color: "primary.contrastText",
           boxShadow: (theme) => `0 8px 20px ${theme.palette.chat.shadow(0.25)}`,
           "&:hover": { bgcolor: "primary.dark" },
-          "&.Mui-disabled": { bgcolor: "chat.accentSoft", color: "chat.onAccent", boxShadow: "none" },
+          "&.Mui-disabled": {
+            bgcolor: "chat.accentSoft",
+            color: "chat.onAccent",
+            boxShadow: "none",
+          },
         }}
       >
-        {hasText ? <SendIcon sx={{ fontSize: 20 }} /> : <MicIcon sx={{ fontSize: 20 }} />}
+        {hasText ? (
+          <SendIcon sx={{ fontSize: 20 }} />
+        ) : (
+          <MicIcon sx={{ fontSize: 20 }} />
+        )}
       </IconButton>
     </Box>
   );

@@ -19,7 +19,7 @@ axiosService.interceptors.request.use((config) => {
 
 axiosService.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 export default axiosService;

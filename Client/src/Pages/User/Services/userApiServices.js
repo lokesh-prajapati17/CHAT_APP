@@ -9,10 +9,13 @@ const userApiServices = {
 
   getUser: (userId, config) => ApiServices.callGet(USER_URLS.user(userId), undefined, config),
 
-  updateProfile: (userId, payload) => ApiServices.callPut(USER_URLS.user(userId), payload),
+  updateUser: (userId, payload) => ApiServices.callPut(USER_URLS.user(userId), payload),
 
   updateAvatar: (userId, imageFile) =>
     ApiServices.callFormdataPut(USER_URLS.avatar(userId), { image: imageFile }),
+
+  /** `patch` holds only what changed, e.g. { appearance: { mode: "dark" } }. */
+  updateSettings: (userId, patch) => ApiServices.callPut(USER_URLS.settings(userId), patch),
 };
 
 export default userApiServices;

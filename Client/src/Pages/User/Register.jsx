@@ -42,7 +42,7 @@ export default function Register() {
   return (
     <AuthCard title="Create your account" subtitle="Join E-chat in a few seconds">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <Stack spacing={2}>
+        <Stack spacing={1.5}>
           <FormTextField name="username" control={control} label="Username" autoComplete="username" autoFocus />
           <FormTextField name="email" control={control} label="Email" type="email" autoComplete="email" />
           <FormTextField name="password" control={control} label="Password" type="password" autoComplete="new-password" />

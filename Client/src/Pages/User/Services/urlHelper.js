@@ -3,4 +3,5 @@ export const USER_URLS = {
   LOGIN: "/users/login",
   user: (userId) => `/users/${userId}`,
   avatar: (userId) => `/users/${userId}/avatar`,
+  settings: (userId) => `/users/${userId}/settings`,
 };

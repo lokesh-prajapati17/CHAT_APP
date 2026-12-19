@@ -41,7 +41,7 @@ export default function ContactList({ contacts, loading, activeContactId, search
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <Box sx={{ px: 2, pb: 1.5 }}>
+      <Box sx={{ px: (theme) => theme.space.edge, pb: (theme) => theme.space.item }}>
         <TextField
           size="small"
           placeholder="Search or start a new chat"
@@ -62,15 +62,15 @@ export default function ContactList({ contacts, loading, activeContactId, search
         />
       </Box>
       <ChatFilters value={filter} onChange={setFilter} />
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 1, pb: 1.5 }}>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: (theme) => theme.space.edge, pb: (theme) => theme.space.edge }}>
         {loading ? (
           <Loader />
         ) : visible.length === 0 ? (
-          <Typography sx={{ color: "text.secondary", fontSize: 14, mt: 4, textAlign: "center" }}>
+          <Typography sx={{ color: "text.secondary", fontSize: 14, mt: (theme) => theme.space.edge, textAlign: "center" }}>
             {term ? "No contacts match your search" : EMPTY_TEXT[filter]}
           </Typography>
         ) : (
-          <List disablePadding>
+          <List disablePadding sx={{ display: "grid", gap: (theme) => theme.space.row }}>
             {visible.map((contact) => (
               <ContactItem
                 key={contact._id}

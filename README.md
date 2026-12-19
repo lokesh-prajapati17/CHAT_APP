@@ -66,6 +66,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/users/:id`                 |                                    |
 | PUT    | `/api/users/:id`                 | `{ username?, email? }`            |
 | PUT    | `/api/users/:id/avatar`          | multipart, field `image`           |
+| PUT    | `/api/users/:id/settings`        | `{ appearance: { mode?, chatColor?, wallpaper? } }` |
 | GET    | `/api/users/:id/contacts`        | `?search=`                         |
 | GET    | `/api/messages`                  | `?from=&to=`                       |
 | POST   | `/api/messages`                  | `{ from, to, text }`               |
@@ -79,7 +80,7 @@ Socket.IO: the client connects with `auth: { userId }`, and the server emits `me
 Client/src/
 ├── main.jsx / App.jsx      # theme, auth provider, router, toasts
 ├── config/                 # API base URL, app name
-├── context/ + hooks/       # AuthProvider + useAuth()
+├── context/ + hooks/       # AuthProvider + useAuth(), SettingsProvider + useSettings()
 ├── routes/AppRoutes.jsx    # collects every module's utils/routes.js
 ├── services/
 │   ├── axiosService.js     # configured axios instance + interceptors
@@ -90,20 +91,28 @@ Client/src/
 ├── utils/                  # storage, helpers
 ├── Components/
 │   ├── atoms/              # AppButton, FormTextField, UserAvatar, Loader, Logo
-│   └── common/             # MainLayout, ProtectedRoute, GuestRoute, EmptyState
+│   └── common/             # MainLayout, SplitLayout, NavRail, OptionPicker, ImagePicker, route guards, ...
 └── Pages/
     ├── User/
     │   ├── Login.jsx, Register.jsx         # module pages
-    │   ├── molecules/                      # AuthCard, AvatarPicker, ProfileDialog, ...
+    │   ├── molecules/                      # AuthCard, AvatarPicker, ...
     │   ├── utils/routes.js                 # this module's routes
     │   └── Services/
     │       ├── constants.js                # paths, validation schemas, defaults
     │       ├── urlHelper.js                # API endpoints of this module
     │       └── userApiServices.js          # API calls (via ApiServices)
-    └── Chat/                               # same layout (Chat.jsx, molecules/, ...)
+    ├── Chat/                               # same layout (Chat.jsx, molecules/, ...)
+    └── Settings/                           # same layout; pages listed in utils/sections.js
 ```
 
 **Adding a page module:** create `Pages/<Name>/` with the layout above, export a route array from `utils/routes.js` (`{ path, Component, access: "guest" | "private" | "public" }`), and add it to `moduleRoutes` in `routes/AppRoutes.jsx`.
+
+### Settings
+
+Settings are stored on the user as `settings.<group>.<name>`. Change them with `updateSettings({ appearance: { mode: "dark" } })` from `useSettings()`.
+
+- **New chat color or wallpaper:** add an entry to `chatColors` or `wallpapers` in `theme/tokens.js`.
+- **New setting:** add the field and default in the server's `User/model.js` and in `utils/settings.js`, then its section in `Pages/Settings/utils/sections.js`.
 
 ### ApiServices
 

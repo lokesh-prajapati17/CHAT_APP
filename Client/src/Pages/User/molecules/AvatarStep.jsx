@@ -24,7 +24,7 @@ export default function AvatarStep({ user, onComplete }) {
   };
 
   return (
-    <Stack spacing={3} sx={{ alignItems: "center" }}>
+    <Stack spacing={1.5} sx={{ alignItems: "center" }}>
       <AvatarPicker user={user} file={file} onChange={setFile} />
       <AppButton fullWidth size="large" disabled={!file} loading={uploading} onClick={handleUpload}>
         Upload & continue

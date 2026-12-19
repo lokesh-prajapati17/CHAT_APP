@@ -30,7 +30,7 @@ export default function Login() {
   return (
     <AuthCard title="Welcome back" subtitle="Sign in to continue chatting">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <Stack spacing={2}>
+        <Stack spacing={1.5}>
           <FormTextField name="username" control={control} label="Username" autoComplete="username" autoFocus />
           <FormTextField
             name="password"

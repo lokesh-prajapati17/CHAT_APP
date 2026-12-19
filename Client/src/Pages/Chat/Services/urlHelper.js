@@ -1,5 +1,5 @@
 export const CHAT_URLS = {
   MESSAGES: "/messages",
-  MARK_READ: "/messages/read",
-  contacts: (userId) => `/users/${userId}/contacts`,
+  READ_MESSAGES: "/messages/read",
+  users: (userId) => `/users/${userId}/contacts`,
 };

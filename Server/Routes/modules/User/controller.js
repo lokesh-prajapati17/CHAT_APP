@@ -69,7 +69,7 @@ export const getUser = async (req, res) => {
 
 // GET /api/users/:id/contacts?search=
 // Each contact also carries lastMessage and unreadCount for the chat list.
-export const getContacts = async (req, res) => {
+export const getUsers = async (req, res) => {
   assertObjectId(req.params.id, "user id");
   const filter = { _id: { $ne: req.params.id } };
   if (req.query.search) {
@@ -107,6 +107,37 @@ export const updateUser = async (req, res) => {
   if (!user) throw ApiError.notFound("User not found");
 
   sendResponse(res, { message: "Profile updated", data: user });
+};
+
+/** { appearance: { mode: "dark" } } -> { "settings.appearance.mode": "dark" } */
+const toSettingsPaths = (body) => {
+  const updates = {};
+  for (const [group, values] of Object.entries(body ?? {})) {
+    if (!values || typeof values !== "object") throw ApiError.badRequest(`Invalid settings: ${group}`);
+    for (const [key, value] of Object.entries(values)) {
+      const settingPath = `settings.${group}.${key}`;
+      if (!User.schema.path(settingPath)) throw ApiError.badRequest(`Unknown setting: ${group}.${key}`);
+      if (value === null) throw ApiError.badRequest(`Invalid ${group}.${key}`);
+      updates[settingPath] = value;
+    }
+  }
+  return updates;
+};
+
+// PUT /api/users/:id/settings   { appearance: { mode?, chatColor?, wallpaper? } }
+// Only the settings that are sent change.
+export const updateSettings = async (req, res) => {
+  assertObjectId(req.params.id, "user id");
+  const updates = toSettingsPaths(req.body);
+  if (!Object.keys(updates).length) throw ApiError.badRequest("Nothing to update");
+
+  const user = await User.findByIdAndUpdate(req.params.id, updates, {
+    returnDocument: "after",
+    runValidators: true,
+  });
+  if (!user) throw ApiError.notFound("User not found");
+
+  sendResponse(res, { message: "Settings updated", data: user });
 };
 
 // PUT /api/users/:id/avatar   (multipart/form-data, field: "image")

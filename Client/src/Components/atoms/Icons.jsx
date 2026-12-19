@@ -83,6 +83,43 @@ export function SunIcon(props) {
   );
 }
 
+export function DeviceIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <rect x="3" y="4.5" width="18" height="12" rx="2" />
+      <path d="M9 20h6M12 16.5V20" />
+    </LineIcon>
+  );
+}
+
+export function UserIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+    </LineIcon>
+  );
+}
+
+export function ImageIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <circle cx="8.5" cy="9.5" r="1.6" />
+      <path d="M4 17.5l5-4.5 3.5 3 3.5-4 4.5 4.5" />
+    </LineIcon>
+  );
+}
+
+export function LogoutIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10" />
+      <path d="M15 8l4 4-4 4M19 12H9.5" />
+    </LineIcon>
+  );
+}
+
 export function PencilIcon(props) {
   return (
     <LineIcon {...props}>

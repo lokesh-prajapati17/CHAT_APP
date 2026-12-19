@@ -6,7 +6,13 @@ import axiosService from "./axiosService";
  * shape: `error.message` is always human readable.
  */
 export class ApiError extends Error {
-  constructor({ message, status = 0, data = null, isCanceled = false, isNetworkError = false }) {
+  constructor({
+    message,
+    status = 0,
+    data = null,
+    isCanceled = false,
+    isNetworkError = false,
+  }) {
     super(message);
     this.name = "ApiError";
     this.status = status;
@@ -47,7 +53,9 @@ const request = async (promise, { rawResponse } = {}) => {
     const response = await promise;
     if (rawResponse) return response;
     const body = response.data;
-    return body && typeof body === "object" && "data" in body ? body.data : body;
+    return body && typeof body === "object" && "data" in body
+      ? body.data
+      : body;
   } catch (error) {
     throw normalizeError(error);
   }
@@ -72,7 +80,10 @@ const toFormData = (payload = {}) => {
   return formData;
 };
 
-const splitConfig = ({ rawResponse, ...axiosConfig } = {}) => [axiosConfig, { rawResponse }];
+const splitConfig = ({ rawResponse, ...axiosConfig } = {}) => [
+  axiosConfig,
+  { rawResponse },
+];
 
 const ApiServices = {
   callGet: (url, params, config) => {
@@ -92,18 +103,27 @@ const ApiServices = {
 
   callDelete: (url, params, config) => {
     const [axiosConfig, options] = splitConfig(config);
-    return request(axiosService.delete(url, { ...axiosConfig, params }), options);
+    return request(
+      axiosService.delete(url, { ...axiosConfig, params }),
+      options,
+    );
   },
 
   // Content-Type (with boundary) is set by the browser for FormData bodies.
   callFormdataPost: (url, data, config) => {
     const [axiosConfig, options] = splitConfig(config);
-    return request(axiosService.post(url, toFormData(data), axiosConfig), options);
+    return request(
+      axiosService.post(url, toFormData(data), axiosConfig),
+      options,
+    );
   },
 
   callFormdataPut: (url, data, config) => {
     const [axiosConfig, options] = splitConfig(config);
-    return request(axiosService.put(url, toFormData(data), axiosConfig), options);
+    return request(
+      axiosService.put(url, toFormData(data), axiosConfig),
+      options,
+    );
   },
 };
 

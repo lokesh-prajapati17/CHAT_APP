@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import Box from "@mui/material/Box";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import useAuth from "@/hooks/useAuth";
 import { connectSocket } from "@/services/socketService";
-import ProfileDialog from "@/Pages/User/molecules/ProfileDialog";
-import NavRail, { BottomNav } from "./molecules/NavRail";
+import { SplitLayout } from "@/Components/common";
 import SidebarHeader from "./molecules/SidebarHeader";
 import ContactList from "./molecules/ContactList";
 import ChatWindow from "./molecules/ChatWindow";
 import Welcome from "./molecules/Welcome";
 import chatApiServices from "./Services/chatApiServices";
-import { SIDEBAR_WIDTH, SOCKET_EVENTS } from "./Services/constants";
+import { SOCKET_EVENTS } from "./Services/constants";
 
 export default function Chat() {
   const { user } = useAuth();
@@ -23,7 +21,6 @@ export default function Chat() {
   const [messages, setMessages] = useState([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [onlineIds, setOnlineIds] = useState([]);
-  const [profileOpen, setProfileOpen] = useState(false);
   const searchRef = useRef(null);
 
   const activeContact = contacts.find((c) => c._id === activeContactId) ?? null;
@@ -43,17 +40,17 @@ export default function Chat() {
   const loadContacts = useCallback(
     (config) =>
       chatApiServices
-        .getContacts(user._id, config)
+        .getUsers(user._id, config)
         .then(setContacts)
         .catch((error) => !error.isCanceled && toast.error(error.message)),
     [user._id],
   );
 
   // A failure here only delays the ticks; opening the chat again retries it.
-  const markRead = useCallback(
+  const readMessages = useCallback(
     (contactId) =>
       chatApiServices
-        .markRead({ userId: user._id, contactId })
+        .readMessages({ userId: user._id, contactId })
         .then(() => updateContact(contactId, () => ({ unreadCount: 0 })))
         .catch(() => {}),
     [user._id, updateContact],
@@ -73,18 +70,18 @@ export default function Chat() {
     if (!activeContactId) return undefined;
     const controller = new AbortController();
     chatApiServices
-      .getConversation(
+      .getMessages(
         { from: user._id, to: activeContactId },
         { signal: controller.signal },
       )
       .then((conversation) => {
         setMessages(conversation);
-        markRead(activeContactId);
+        readMessages(activeContactId);
       })
       .catch((error) => !error.isCanceled && toast.error(error.message))
       .finally(() => !controller.signal.aborted && setLoadingMessages(false));
     return () => controller.abort();
-  }, [user._id, activeContactId, markRead]);
+  }, [user._id, activeContactId, readMessages]);
 
   // Real-time updates
   useEffect(() => {
@@ -94,7 +91,7 @@ export default function Chat() {
       const isOpen = message.sender === activeContactIdRef.current;
       if (isOpen) {
         setMessages((prev) => [...prev, message]);
-        markRead(message.sender);
+        readMessages(message.sender);
       }
       setContacts((prev) => {
         if (!prev.some((c) => c._id === message.sender)) return prev;
@@ -133,7 +130,7 @@ export default function Chat() {
       socket.off(SOCKET_EVENTS.MESSAGES_READ, handleMessagesRead);
       socket.off(SOCKET_EVENTS.ONLINE_USERS, handleOnlineUsers);
     };
-  }, [user._id, loadContacts, markRead]);
+  }, [user._id, loadContacts, readMessages]);
 
   const handleSelectContact = useCallback((contact) => {
     if (contact._id === activeContactIdRef.current) return;
@@ -162,60 +159,36 @@ export default function Chat() {
     }
   };
 
-  const openProfile = () => setProfileOpen(true);
-  const showSidebar = !isMobile || !activeContact;
-  const showChat = !isMobile || Boolean(activeContact);
-
   return (
-    <>
-      <Box sx={{ display: "flex", height: "100%", overflow: "hidden", bgcolor: "chat.panel" }}>
-        {!isMobile && <NavRail onOpenProfile={openProfile} />}
-        {showSidebar && (
-          <Box
-            component="aside"
-            sx={{
-              width: { xs: "100%", md: SIDEBAR_WIDTH },
-              flexShrink: 0,
-              display: "flex",
-              flexDirection: "column",
-              borderRight: isMobile ? 0 : 1,
-              borderColor: "divider",
-            }}
-          >
-            <SidebarHeader
-              onNewChat={() => searchRef.current?.focus()}
-              onOpenProfile={openProfile}
-            />
-            <ContactList
-              contacts={contacts}
-              loading={loadingContacts}
-              activeContactId={activeContactId}
-              searchRef={searchRef}
-              onSelect={handleSelectContact}
-            />
-            {isMobile && <BottomNav />}
-          </Box>
-        )}
-        {showChat && (
-          <Box component="section" sx={{ flex: 1, minWidth: 0 }}>
-            {activeContact ? (
-              <ChatWindow
-                key={activeContactId}
-                contact={activeContact}
-                online={onlineIds.includes(activeContactId)}
-                messages={messages}
-                loading={loadingMessages}
-                currentUserId={user._id}
-                onSend={handleSend}
-                onBack={isMobile ? () => setActiveContactId(null) : undefined}
-              />
-            ) : (
-              <Welcome username={user.username} />
-            )}
-          </Box>
-        )}
-      </Box>
-      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
-    </>
+    <SplitLayout
+      showDetail={Boolean(activeContact)}
+      sidebar={
+        <>
+          <SidebarHeader onNewChat={() => searchRef.current?.focus()} />
+          <ContactList
+            contacts={contacts}
+            loading={loadingContacts}
+            activeContactId={activeContactId}
+            searchRef={searchRef}
+            onSelect={handleSelectContact}
+          />
+        </>
+      }
+    >
+      {activeContact ? (
+        <ChatWindow
+          key={activeContactId}
+          contact={activeContact}
+          online={onlineIds.includes(activeContactId)}
+          messages={messages}
+          loading={loadingMessages}
+          currentUserId={user._id}
+          onSend={handleSend}
+          onBack={isMobile ? () => setActiveContactId(null) : undefined}
+        />
+      ) : (
+        <Welcome username={user.username} />
+      )}
+    </SplitLayout>
   );
 }

@@ -1,3 +1,5 @@
+import { radius, sizes } from "../tokens";
+
 /**
  * Theme for every form input: text fields (outlined, filled, standard),
  * labels, helper text, select, autocomplete, checkbox, radio, switch,
@@ -35,12 +37,13 @@ const inputs = (t) => {
           "&::placeholder": { color: t.muted, opacity: 0.8 },
           "&.Mui-disabled": { WebkitTextFillColor: t.muted, opacity: 0.7 },
           // Replace the browser's blue/yellow autofill colour
-          "&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus": {
-            WebkitTextFillColor: t.text,
-            WebkitBoxShadow: `0 0 0 100px ${t.paper} inset`,
-            caretColor: t.accent,
-            borderRadius: "inherit",
-          },
+          "&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus":
+            {
+              WebkitTextFillColor: t.text,
+              WebkitBoxShadow: `0 0 0 100px ${t.paper} inset`,
+              caretColor: t.accent,
+              borderRadius: "inherit",
+            },
           "&::-webkit-search-cancel-button": { WebkitAppearance: "none" },
         },
       },
@@ -50,19 +53,29 @@ const inputs = (t) => {
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 14,
+          borderRadius: radius,
           backgroundColor: t.surface,
           transition: "background-color .2s, box-shadow .2s",
           [outline]: { borderColor: t.line },
 
-          "&.MuiInputBase-sizeSmall": { minHeight: 44 },
-          "&.MuiInputBase-multiline": { borderRadius: 16, minHeight: 48, padding: "10px 14px" },
+          "&.MuiInputBase-sizeSmall": { minHeight: sizes.control },
+          "&.MuiInputBase-multiline": {
+            borderRadius: radius,
+            minHeight: sizes.control,
+            padding: "9px 14px",
+          },
 
           // Order matters: focus, error and disabled must win over hover
           "&:hover": { backgroundColor: t.inputHover },
           [`&:hover ${outline.slice(2)}`]: { borderColor: t.accentLine },
-          "&.Mui-focused": { backgroundColor: t.inputFocus, boxShadow: focusRing },
-          [`&.Mui-focused ${outline.slice(2)}`]: { borderColor: t.accent, borderWidth: 1.5 },
+          "&.Mui-focused": {
+            backgroundColor: t.inputFocus,
+            boxShadow: focusRing,
+          },
+          [`&.Mui-focused ${outline.slice(2)}`]: {
+            borderColor: t.accent,
+            borderWidth: 1.5,
+          },
           [`&.Mui-error ${outline.slice(2)}`]: { borderColor: t.error },
           "&.Mui-error.Mui-focused": { boxShadow: errorRing },
           "&.Mui-disabled": { backgroundColor: t.inputDisabled },
@@ -75,14 +88,24 @@ const inputs = (t) => {
       defaultProps: { disableUnderline: true },
       styleOverrides: {
         root: {
-          borderRadius: 14,
+          borderRadius: radius,
           border: `1px solid ${t.line}`,
           backgroundColor: t.surface,
-          "&:hover": { backgroundColor: t.inputHover, borderColor: t.accentLine },
-          "&.Mui-focused": { backgroundColor: t.inputFocus, borderColor: t.accent, boxShadow: focusRing },
+          "&:hover": {
+            backgroundColor: t.inputHover,
+            borderColor: t.accentLine,
+          },
+          "&.Mui-focused": {
+            backgroundColor: t.inputFocus,
+            borderColor: t.accent,
+            boxShadow: focusRing,
+          },
           "&.Mui-error": { borderColor: t.error },
           "&.Mui-error.Mui-focused": { boxShadow: errorRing },
-          "&.Mui-disabled": { backgroundColor: t.inputDisabled, borderColor: t.line },
+          "&.Mui-disabled": {
+            backgroundColor: t.inputDisabled,
+            borderColor: t.line,
+          },
         },
       },
     },
@@ -91,7 +114,9 @@ const inputs = (t) => {
       styleOverrides: {
         root: {
           "&::before": { borderBottomColor: t.accentLine },
-          "&:hover:not(.Mui-disabled, .Mui-error)::before": { borderBottomColor: t.accent },
+          "&:hover:not(.Mui-disabled, .Mui-error)::before": {
+            borderBottomColor: t.accent,
+          },
         },
       },
     },
@@ -129,7 +154,9 @@ const inputs = (t) => {
       },
     },
     MuiInputAdornment: {
-      styleOverrides: { root: { color: t.muted, "& .MuiSvgIcon-root": { color: "inherit" } } },
+      styleOverrides: {
+        root: { color: t.muted, "& .MuiSvgIcon-root": { color: "inherit" } },
+      },
     },
 
     // ── Select and autocomplete ────────────────────────────
@@ -143,13 +170,13 @@ const inputs = (t) => {
       styleOverrides: {
         paper: {
           marginTop: 6,
-          borderRadius: 14,
+          borderRadius: radius,
           border: `1px solid ${t.line}`,
           backgroundColor: t.paper,
           boxShadow: `0 18px 40px ${t.shadow(0.14)}`,
         },
         option: {
-          borderRadius: 10,
+          borderRadius: radius,
           margin: "2px 6px",
           "&.Mui-focused, &:hover": { backgroundColor: t.accentSoft },
           '&[aria-selected="true"], &[aria-selected="true"].Mui-focused': {
@@ -168,26 +195,46 @@ const inputs = (t) => {
     MuiCheckbox: { styleOverrides: { root: checkable } },
     MuiRadio: { styleOverrides: { root: checkable } },
     MuiFormControlLabel: {
-      styleOverrides: { label: { fontSize: 14.5, fontWeight: 500, "&.Mui-disabled": { color: t.muted } } },
+      styleOverrides: {
+        label: {
+          fontSize: 14.5,
+          fontWeight: 500,
+          "&.Mui-disabled": { color: t.muted },
+        },
+      },
     },
     MuiSwitch: {
       styleOverrides: {
-        root: { width: 48, height: 28, padding: 0, margin: 6, overflow: "visible" },
+        root: {
+          width: 48,
+          height: 28,
+          padding: 0,
+          margin: 6,
+          overflow: "visible",
+        },
         switchBase: {
           padding: 4,
           color: t.controlLine,
           "&.Mui-checked": {
             color: t.onAccent,
             transform: "translateX(20px)",
-            "& + .MuiSwitch-track": { backgroundColor: t.accent, borderColor: t.accent, opacity: 1 },
+            "& + .MuiSwitch-track": {
+              backgroundColor: t.accent,
+              borderColor: t.accent,
+              opacity: 1,
+            },
           },
           "&.Mui-disabled + .MuiSwitch-track": { opacity: 0.45 },
           ...keyboardFocus,
         },
-        thumb: { width: 20, height: 20, boxShadow: `0 2px 6px ${t.shadow(0.2)}` },
+        thumb: {
+          width: 20,
+          height: 20,
+          boxShadow: `0 2px 6px ${t.shadow(0.2)}`,
+        },
         track: {
           boxSizing: "border-box",
-          borderRadius: 14,
+          borderRadius: radius,
           border: `1.5px solid ${t.controlLine}`,
           backgroundColor: t.surface,
           opacity: 1,
@@ -203,18 +250,28 @@ const inputs = (t) => {
         thumb: {
           border: `3px solid ${t.paper}`,
           boxShadow: `0 2px 8px ${t.shadow(0.25)}`,
-          "&:hover, &.Mui-focusVisible, &.Mui-active": { boxShadow: `0 0 0 8px ${t.accentSoft}` },
+          "&:hover, &.Mui-focusVisible, &.Mui-active": {
+            boxShadow: `0 0 0 8px ${t.accentSoft}`,
+          },
         },
-        valueLabel: { borderRadius: 8, backgroundColor: t.accent, color: t.onAccent },
+        valueLabel: {
+          borderRadius: radius,
+          backgroundColor: t.accent,
+          color: t.onAccent,
+        },
       },
     },
     MuiRating: {
-      styleOverrides: { iconFilled: { color: t.accent }, iconHover: { color: t.accentDark }, iconEmpty: { color: t.controlLine } },
+      styleOverrides: {
+        iconFilled: { color: t.accent },
+        iconHover: { color: t.accentDark },
+        iconEmpty: { color: t.controlLine },
+      },
     },
     MuiToggleButton: {
       styleOverrides: {
         root: {
-          borderRadius: 14,
+          borderRadius: radius,
           borderColor: t.line,
           color: t.muted,
           backgroundColor: t.surface,

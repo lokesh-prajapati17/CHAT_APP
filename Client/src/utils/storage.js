@@ -12,10 +12,10 @@ const storage = {
   setUser: (user) => localStorage.setItem(USER_KEY, JSON.stringify(user)),
   clear: () => localStorage.removeItem(USER_KEY),
 
-  /** "light", "dark", or null when the user has not chosen yet. */
+  /** Last mode used on this device, so the login page matches it after signing out. */
   getColorMode: () => {
     const mode = localStorage.getItem(COLOR_MODE_KEY);
-    return mode === "light" || mode === "dark" ? mode : null;
+    return mode === "light" || mode === "dark" ? mode : "system";
   },
   setColorMode: (mode) => localStorage.setItem(COLOR_MODE_KEY, mode),
 };

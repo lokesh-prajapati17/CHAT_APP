@@ -1,0 +1,97 @@
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { toast } from "react-toastify";
+import { ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { SettingsContext } from "./SettingsContext";
+import useAuth from "@/hooks/useAuth";
+import createAppTheme from "@/theme/theme";
+import storage from "@/utils/storage";
+import { DEFAULT_SETTINGS, mergeSettings } from "@/utils/settings";
+import userApiServices from "@/Pages/User/Services/userApiServices";
+
+/**
+ * Settings live on the signed-in user, so there is no second copy to keep in
+ * sync. This provider turns them into a theme and saves changes.
+ */
+export default function SettingsProvider({ children }) {
+  const { user, updateUser } = useAuth();
+  const userId = user?._id;
+  const savedSettings = user?.settings;
+  const deviceIsDark = useMediaQuery("(prefers-color-scheme: dark)", { noSsr: true });
+
+  const settings = useMemo(
+    () =>
+      mergeSettings(
+        DEFAULT_SETTINGS,
+        userId ? savedSettings : { appearance: { mode: storage.getColorMode() } }
+      ),
+    [userId, savedSettings]
+  );
+
+  const { mode: savedMode, chatColor, wallpaper } = settings.appearance;
+  const deviceMode = deviceIsDark ? "dark" : "light";
+  const mode = savedMode === "system" ? deviceMode : savedMode;
+  const theme = useMemo(
+    () => createAppTheme({ mode, chatColor, wallpaper }),
+    [mode, chatColor, wallpaper]
+  );
+
+  useEffect(() => storage.setColorMode(savedMode), [savedMode]);
+
+  // Browser toolbar colour on phones
+  useEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme.palette.background.default);
+  }, [theme]);
+
+  // Requests run one at a time, so quick clicks are saved in the order they were made.
+  const saves = useRef({ queue: Promise.resolve(), pending: 0, confirmed: null });
+
+  /** Shows `patch` at once, then settles on what the server stored. */
+  const updateSettings = useCallback(
+    (patch) => {
+      const current = saves.current;
+      const setSettings = (update) =>
+        updateUser((prev) => (prev?._id === userId ? { ...prev, settings: update(prev.settings) } : prev));
+
+      if (current.pending === 0) current.confirmed = settings;
+      current.pending += 1;
+      setSettings((prev) => mergeSettings(mergeSettings(DEFAULT_SETTINGS, prev), patch));
+
+      current.queue = current.queue
+        .then(() => userApiServices.updateSettings(userId, patch))
+        .then((updatedUser) => {
+          current.confirmed = updatedUser.settings;
+        })
+        .catch((error) => toast.error(error.message))
+        .finally(() => {
+          current.pending -= 1;
+          if (current.pending === 0) setSettings(() => current.confirmed);
+        });
+      return current.queue;
+    },
+    [userId, settings, updateUser]
+  );
+
+  const value = useMemo(
+    () => ({
+      settings,
+      mode,
+      isDark: mode === "dark",
+      toggleMode: () => updateSettings({ appearance: { mode: mode === "dark" ? "light" : "dark" } }),
+      updateSettings,
+    }),
+    [settings, mode, updateSettings]
+  );
+
+  return (
+    <SettingsContext value={value}>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        {children}
+      </ThemeProvider>
+    </SettingsContext>
+  );
+}

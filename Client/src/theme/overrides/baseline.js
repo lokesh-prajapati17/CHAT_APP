@@ -1,4 +1,4 @@
-import { backgroundGradient } from "../tokens";
+import { backgroundGradient, radius } from "../tokens";
 
 /** Page background, scrollbars and toast colours. */
 const baseline = (t) => ({
@@ -18,10 +18,13 @@ const baseline = (t) => ({
         "--toastify-color-success": t.accent,
         "--toastify-color-info": t.accent,
         "--toastify-color-error": t.error,
-        "--toastify-toast-bd-radius": "14px",
+        "--toastify-toast-bd-radius": `${radius}px`,
       },
       "*::-webkit-scrollbar": { width: 6 },
-      "*::-webkit-scrollbar-thumb": { background: "rgba(127,127,127,.35)", borderRadius: 6 },
+      "*::-webkit-scrollbar-thumb": {
+        background: "rgba(127,127,127,.35)",
+        borderRadius: 6,
+      },
     },
   },
 });

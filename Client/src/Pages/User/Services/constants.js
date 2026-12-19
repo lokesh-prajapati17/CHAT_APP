@@ -7,7 +7,6 @@ export const USER_PATHS = {
 
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 16;
-export const MAX_AVATAR_SIZE_MB = 5;
 
 const usernameRule = yup.string().trim().required("Username is required").min(3, "Username must be at least 3 characters");
 const emailRule = yup.string().trim().required("Email is required").email("Enter a valid email");

@@ -20,7 +20,7 @@ export const sendMessage = async (req, res) => {
 };
 
 // GET /api/messages?from=&to=
-export const getConversation = async (req, res) => {
+export const getMessages = async (req, res) => {
   const { from, to } = req.query;
   assertObjectId(from, "sender id");
   assertObjectId(to, "receiver id");
@@ -37,7 +37,7 @@ export const getConversation = async (req, res) => {
 
 // PUT /api/messages/read   { userId, contactId }
 // Marks everything contactId sent to userId as read.
-export const markConversationRead = async (req, res) => {
+export const readMessages = async (req, res) => {
   const { userId, contactId } = req.body;
   assertObjectId(userId, "user id");
   assertObjectId(contactId, "contact id");
