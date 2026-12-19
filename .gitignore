@@ -1,0 +1,49 @@
+# ── Dependencies ─────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+.npm/
+
+# ── Environment variables (keep the examples) ─
+.env
+.env.*
+!.env.example
+
+# ── Build output ─────────────────────────────
+dist/
+dist-ssr/
+build/
+coverage/
+*.local
+.vite/
+
+# ── Server uploads (user content) ────────────
+Server/uploads/*
+!Server/uploads/.gitkeep
+
+# ── Logs ─────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── OS files ─────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editors / IDEs ───────────────────────────
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ── Misc ─────────────────────────────────────
+.cache/
+.eslintcache
+*.tsbuildinfo

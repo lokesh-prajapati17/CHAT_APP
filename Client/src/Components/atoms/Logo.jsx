@@ -1,0 +1,26 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import logo from "@/assets/logo.png";
+import { APP_NAME } from "@/config";
+
+export default function Logo({ size = 32, showText = true, color = "inherit", onDark = false }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Box
+        component="img"
+        src={logo}
+        alt={APP_NAME}
+        sx={{
+          width: size,
+          height: size,
+          ...(onDark && { bgcolor: "common.white", borderRadius: "50%", p: 0.25 }),
+        }}
+      />
+      {showText && (
+        <Typography variant="h6" fontWeight={700} color={color}>
+          {APP_NAME}
+        </Typography>
+      )}
+    </Box>
+  );
+}
