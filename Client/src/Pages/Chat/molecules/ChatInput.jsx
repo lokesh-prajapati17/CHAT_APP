@@ -14,6 +14,7 @@ import {
 } from "@/Components/atoms/Icons";
 import { entrances, SHOWN, transitions } from "@/theme/motion";
 import emojiPickerStyle from "@/theme/overrides/emojiPicker";
+import { fillGradient } from "@/theme/tokens";
 import { MAX_MESSAGE_LENGTH } from "../Services/constants";
 import { comingSoon } from "@/utils/comingSoon";
 
@@ -59,7 +60,7 @@ export default function ChatInput({ onSend }) {
         py: (theme) => theme.space.item,
         borderTop: 1,
         borderColor: "divider",
-        bgcolor: "chat.panel",
+        bgcolor: "chat.bar",
       }}
     >
       <IconButton
@@ -109,14 +110,15 @@ export default function ChatInput({ onSend }) {
         disabled={sending}
         sx={{
           flexShrink: 0,
+          borderRadius: "50%",
           ml: (theme) => theme.space.row,
-          bgcolor: "primary.main",
-          color: "primary.contrastText",
-          boxShadow: (theme) => `0 8px 20px ${theme.palette.chat.shadow(0.25)}`,
-          "&:hover": { bgcolor: "primary.dark" },
+          background: fillGradient(tokens.fill),
+          color: "chat.onFill",
+          boxShadow: `0 6px 18px ${tokens.glow[0]}`,
+          "&:hover": { background: fillGradient(tokens.fill), filter: "brightness(1.08)" },
           "&.Mui-disabled": {
-            bgcolor: "chat.accentSoft",
-            color: "chat.onAccent",
+            background: tokens.accentSoft,
+            color: "text.secondary",
             boxShadow: "none",
           },
         }}

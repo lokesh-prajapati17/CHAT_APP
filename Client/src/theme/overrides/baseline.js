@@ -1,11 +1,9 @@
-import { backgroundGradient } from "../tokens";
-
 /** Page background, scrollbars and theme fades. */
 const baseline = (t) => ({
   MuiCssBaseline: {
     styleOverrides: {
       body: {
-        background: backgroundGradient(t),
+        background: t.base,
         backgroundAttachment: "fixed",
         color: t.text,
       },

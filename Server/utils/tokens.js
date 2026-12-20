@@ -7,7 +7,11 @@ const { jwtSecret, accessTokenSeconds } = config.auth;
 
 /** Short-lived token sent with every API call and socket connection. */
 export const createAccessToken = (userId) =>
-  jwt.sign({}, jwtSecret, { subject: String(userId), expiresIn: accessTokenSeconds, algorithm: "HS256" });
+  jwt.sign({}, jwtSecret, {
+    subject: String(userId),
+    expiresIn: accessTokenSeconds,
+    algorithm: "HS256",
+  });
 
 /** Returns the user id, or throws a 401. */
 export const verifyAccessToken = (token) => {
@@ -18,7 +22,9 @@ export const verifyAccessToken = (token) => {
   }
 };
 
-export const createRefreshToken = () => crypto.randomBytes(32).toString("base64url");
+export const createRefreshToken = () =>
+  crypto.randomBytes(32).toString("base64url");
 
 /** Only the hash is stored, so a leaked database cannot be used to sign in. */
-export const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+export const hashToken = (token) =>
+  crypto.createHash("sha256").update(token).digest("hex");

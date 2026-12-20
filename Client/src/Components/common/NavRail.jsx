@@ -3,7 +3,14 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Tooltip from "@mui/material/Tooltip";
 import { ActivePill, UserAvatar } from "@/Components/atoms";
-import { ChatIcon, CommunityIcon, MoonIcon, SettingsIcon, StatusIcon, SunIcon } from "@/Components/atoms/Icons";
+import {
+  ChatIcon,
+  CommunityIcon,
+  MoonIcon,
+  SettingsIcon,
+  StatusIcon,
+  SunIcon,
+} from "@/Components/atoms/Icons";
 import useAuth from "@/hooks/useAuth";
 import useSettings from "@/hooks/useSettings";
 import { CHAT_PATHS } from "@/Pages/Chat/Services/constants";
@@ -14,15 +21,26 @@ import { comingSoon } from "@/utils/comingSoon";
 const NAV_ITEMS = [
   { label: "Chats", Icon: ChatIcon, to: CHAT_PATHS.HOME },
   { label: "Status", Icon: StatusIcon, onClick: comingSoon("Status") },
-  { label: "Communities", Icon: CommunityIcon, onClick: comingSoon("Communities") },
+  {
+    label: "Communities",
+    Icon: CommunityIcon,
+    onClick: comingSoon("Communities"),
+  },
 ];
-const SETTINGS_ITEM = { label: "Settings", Icon: SettingsIcon, to: SETTINGS_PATHS.HOME };
+const SETTINGS_ITEM = {
+  label: "Settings",
+  Icon: SettingsIcon,
+  to: SETTINGS_PATHS.HOME,
+};
 
 /** NavLink adds the "active" class and aria-current to the open page. */
 const getNavProps = ({ to, onClick }) =>
   to ? { component: NavLink, to, end: to === CHAT_PATHS.HOME } : { onClick };
 
-const isOpen = (to, pathname) => (to === CHAT_PATHS.HOME ? pathname === to : Boolean(to) && pathname.startsWith(to));
+const isOpen = (to, pathname) =>
+  to === CHAT_PATHS.HOME
+    ? pathname === to
+    : Boolean(to) && pathname.startsWith(to);
 
 function RailButton({ label, Icon, ...item }) {
   const { pathname } = useLocation();
@@ -39,11 +57,13 @@ function RailButton({ label, Icon, ...item }) {
           borderRadius: 1,
           color: "text.secondary",
           "& svg": { zIndex: 1 },
-          "&:hover": { bgcolor: "chat.surface" },
+          "&:hover": { bgcolor: "chat.active" },
           "&.active": { color: "primary.main" },
         }}
       >
-        {isOpen(item.to, pathname) && <ActivePill group="rail" sx={{ bgcolor: "chat.strong" }} />}
+        {isOpen(item.to, pathname) && (
+          <ActivePill group="rail" sx={{ bgcolor: "chat.active" }} />
+        )}
         <Icon />
       </ButtonBase>
     </Tooltip>
@@ -88,7 +108,11 @@ export default function NavRail() {
           to={SETTINGS_PATHS.section("profile")}
           sx={{ borderRadius: "50%", mt: (theme) => theme.space.row }}
         >
-          <UserAvatar user={user} label="You" sx={{ bgcolor: "chat.accentSoft" }} />
+          <UserAvatar
+            user={user}
+            label="You"
+            sx={{ bgcolor: "chat.accentSoft" }}
+          />
         </ButtonBase>
       </Tooltip>
     </Box>
@@ -142,7 +166,9 @@ export function BottomNav() {
               justifyContent: "center",
             }}
           >
-            {isOpen(item.to, pathname) && <ActivePill group="tabs" sx={{ bgcolor: "chat.accentSoft" }} />}
+            {isOpen(item.to, pathname) && (
+              <ActivePill group="tabs" sx={{ bgcolor: "chat.accentSoft" }} />
+            )}
             <Icon />
           </Box>
           {label}

@@ -11,7 +11,15 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
  * `helperText` shows until there is an error; `errorText` adds an error of your own.
  * `endAdornment` is an icon at the end of the field.
  */
-export default function FormTextField({ name, control, type = "text", helperText, errorText, endAdornment, ...props }) {
+export default function FormTextField({
+  name,
+  control,
+  type = "text",
+  helperText,
+  errorText,
+  endAdornment,
+  ...props
+}) {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
   const end = isPassword ? (
@@ -20,7 +28,11 @@ export default function FormTextField({ name, control, type = "text", helperText
       onClick={() => setShowPassword((prev) => !prev)}
       edge="end"
     >
-      {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+      {showPassword ? (
+        <VisibilityOff fontSize="small" />
+      ) : (
+        <Visibility fontSize="small" />
+      )}
     </IconButton>
   ) : (
     endAdornment
@@ -40,7 +52,13 @@ export default function FormTextField({ name, control, type = "text", helperText
             type={isPassword && showPassword ? "text" : type}
             error={Boolean(message)}
             helperText={message ?? helperText}
-            slotProps={{ input: { endAdornment: end && <InputAdornment position="end">{end}</InputAdornment> } }}
+            slotProps={{
+              input: {
+                endAdornment: end && (
+                  <InputAdornment position="end">{end}</InputAdornment>
+                ),
+              },
+            }}
             {...props}
           />
         );

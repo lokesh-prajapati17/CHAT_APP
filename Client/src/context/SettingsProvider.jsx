@@ -5,6 +5,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { SettingsContext } from "./SettingsContext";
 import useAuth from "@/hooks/useAuth";
 import createAppTheme from "@/theme/theme";
+import { keepKnownChoices } from "@/theme/tokens";
 import toastService from "@/services/toastService";
 import storage from "@/utils/storage";
 import { withViewTransition } from "@/utils/viewTransition";
@@ -21,21 +22,20 @@ export default function SettingsProvider({ children }) {
   const savedSettings = user?.settings;
   const deviceIsDark = useMediaQuery("(prefers-color-scheme: dark)", { noSsr: true });
 
-  const settings = useMemo(
-    () =>
-      mergeSettings(
-        DEFAULT_SETTINGS,
-        userId ? savedSettings : { appearance: { mode: storage.getColorMode() } }
-      ),
-    [userId, savedSettings]
-  );
+  const settings = useMemo(() => {
+    const merged = mergeSettings(
+      DEFAULT_SETTINGS,
+      userId ? savedSettings : { appearance: { mode: storage.getColorMode() } }
+    );
+    return { ...merged, appearance: keepKnownChoices(merged.appearance, DEFAULT_SETTINGS.appearance) };
+  }, [userId, savedSettings]);
 
-  const { mode: savedMode, chatColor, wallpaper } = settings.appearance;
+  const { mode: savedMode, theme: themeKey, accent, chatColor, wallpaper } = settings.appearance;
   const deviceMode = deviceIsDark ? "dark" : "light";
   const mode = savedMode === "system" ? deviceMode : savedMode;
   const theme = useMemo(
-    () => createAppTheme({ mode, chatColor, wallpaper }),
-    [mode, chatColor, wallpaper]
+    () => createAppTheme({ mode, theme: themeKey, accent, chatColor, wallpaper }),
+    [mode, themeKey, accent, chatColor, wallpaper]
   );
 
   useEffect(() => storage.setColorMode(savedMode), [savedMode]);
@@ -50,7 +50,7 @@ export default function SettingsProvider({ children }) {
   // Requests run one at a time, so quick clicks are saved in the order they were made.
   const saves = useRef({ queue: Promise.resolve(), pending: 0, confirmed: null });
 
-  /** Shows `patch` at once, then settles on what the server stored. */
+  /** Shows `patch` at once, then settles on what the server stored. Resolves to true when saved. */
   const updateSettings = useCallback(
     (patch) => {
       const current = saves.current;
@@ -68,8 +68,12 @@ export default function SettingsProvider({ children }) {
         .then(() => userApiServices.updateSettings(patch))
         .then((updatedUser) => {
           current.confirmed = updatedUser.settings;
+          return true;
         })
-        .catch((error) => toastService.apiError(error, { title: "Setting not saved" }))
+        .catch((error) => {
+          toastService.apiError(error, { title: "Setting not saved" });
+          return false;
+        })
         .finally(() => {
           current.pending -= 1;
           if (current.pending === 0) setSettings(() => current.confirmed);
@@ -83,11 +87,12 @@ export default function SettingsProvider({ children }) {
     () => ({
       settings,
       mode,
+      deviceMode,
       isDark: mode === "dark",
       toggleMode: () => updateSettings({ appearance: { mode: mode === "dark" ? "light" : "dark" } }),
       updateSettings,
     }),
-    [settings, mode, updateSettings]
+    [settings, mode, deviceMode, updateSettings]
   );
 
   return (

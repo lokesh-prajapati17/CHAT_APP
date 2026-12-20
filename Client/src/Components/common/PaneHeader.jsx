@@ -12,7 +12,11 @@ export default function PaneHeader({ divider = false, children }) {
         gap: (theme) => theme.space.item,
         height: (theme) => theme.sizes.header,
         px: (theme) => theme.space.edge,
-        ...(divider && { borderBottom: 1, borderColor: "divider", bgcolor: "chat.panel" }),
+        ...(divider && {
+          borderBottom: 1,
+          borderColor: "divider",
+          bgcolor: "chat.bar",
+        }),
       }}
     >
       {children}

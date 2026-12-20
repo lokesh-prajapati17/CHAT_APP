@@ -1,18 +1,22 @@
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { UserAvatar } from "@/Components/atoms";
 import { PaneHeader } from "@/Components/common";
-import { BackIcon, InfoIcon, SearchIcon } from "@/Components/atoms/Icons";
+import { BackIcon, SearchIcon } from "@/Components/atoms/Icons";
+import { comingSoon } from "@/utils/comingSoon";
 import { getDisplayName } from "@/utils/helpers";
 import OnlineStatus from "./OnlineStatus";
+import { Info } from "@mui/icons-material";
 
 export default function ChatHeader({
   contact,
   online,
   searchOpen,
   onToggleSearch,
-  onOpenInfo,
+  infoOpen,
+  onToggleInfo,
   onBack,
 }) {
   return (
@@ -22,18 +26,33 @@ export default function ChatHeader({
           <BackIcon />
         </IconButton>
       )}
-      <UserAvatar user={contact} />
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography
-          noWrap
-          sx={{ fontSize: 16, fontWeight: 800, lineHeight: 1.35 }}
-        >
-          {getDisplayName(contact)}
-        </Typography>
-        <OnlineStatus online={online} />
-      </Box>
+      <ButtonBase
+        aria-label={`Contact info of ${getDisplayName(contact)}`}
+        aria-expanded={infoOpen}
+        onClick={onToggleInfo}
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          justifyContent: "flex-start",
+          textAlign: "left",
+          gap: (theme) => theme.space.item,
+          borderRadius: 1,
+        }}
+      >
+        <UserAvatar user={contact} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            noWrap
+            sx={{ fontSize: 16, fontWeight: 800, lineHeight: 1.35 }}
+          >
+            {getDisplayName(contact)}
+          </Typography>
+          <OnlineStatus online={online} />
+        </Box>
+      </ButtonBase>
       <Box sx={{ display: "flex", gap: { xs: 0, md: 0.5 } }}>
         <IconButton
+          edge="end"
           aria-label="Search in chat"
           aria-pressed={searchOpen}
           onClick={onToggleSearch}
@@ -46,8 +65,8 @@ export default function ChatHeader({
         >
           <SearchIcon sx={{ fontSize: 20 }} />
         </IconButton>
-        <IconButton edge="end" aria-label="Contact info" onClick={onOpenInfo}>
-          <InfoIcon sx={{ fontSize: 20 }} />
+        <IconButton edge="end" aria-label="Contact info" onClick={onToggleInfo}>
+          <Info sx={{ fontSize: 20 }} />
         </IconButton>
       </Box>
     </PaneHeader>

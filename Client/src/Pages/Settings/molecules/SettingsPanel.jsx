@@ -11,7 +11,7 @@ export default function SettingsPanel({ section }) {
   const { label, Component } = section;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", bgcolor: "chat.chatBg" }}>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", background: (theme) => theme.palette.chat.base }}>
       <PaneHeader divider>
         <IconButton
           edge="start"
@@ -27,7 +27,7 @@ export default function SettingsPanel({ section }) {
         </Typography>
       </PaneHeader>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", p: (theme) => theme.space.edge }}>
-        <Component section={section} />
+        <Component />
       </Box>
     </Box>
   );

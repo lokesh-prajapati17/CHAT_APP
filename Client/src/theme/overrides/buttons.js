@@ -1,4 +1,4 @@
-import { radius, sizes } from "../tokens";
+import { fillGradient, radius, sizes } from "../tokens";
 
 const buttons = (t) => ({
   // Everything that can be pressed gives a little under the finger.
@@ -15,8 +15,20 @@ const buttons = (t) => ({
     defaultProps: { disableElevation: true },
     styleOverrides: {
       root: { borderRadius: radius, minHeight: sizes.control },
-      containedPrimary: { boxShadow: `0 8px 20px ${t.shadow(0.22)}` },
     },
+    variants: [
+      {
+        props: { variant: "contained", color: "primary" },
+        style: {
+          "&:not(.Mui-disabled)": {
+            background: fillGradient(t.fill),
+            color: t.onFill,
+            boxShadow: `0 6px 18px ${t.glow[0]}`,
+          },
+          "&:hover": { filter: "brightness(1.08)" },
+        },
+      },
+    ],
   },
   MuiIconButton: {
     styleOverrides: {

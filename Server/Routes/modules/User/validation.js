@@ -12,27 +12,34 @@ const RULES = {
   fullName: (input) => {
     const value = text(input).replace(/\s+/g, " ");
     if (!value) return { error: "Full name is required" };
-    if (value.length < 2 || value.length > 50) return { error: "Full name must be 2 to 50 characters" };
+    if (value.length < 2 || value.length > 50)
+      return { error: "Full name must be 2 to 50 characters" };
     return { value };
   },
   username: (input) => {
     const value = text(input);
     if (!value) return { error: "Username is required" };
-    if (!USERNAME.test(value)) return { error: "Use 3 to 20 letters, numbers, _ or ." };
+    if (!USERNAME.test(value))
+      return { error: "Use 3 to 20 letters, numbers, _ or ." };
     return { value };
   },
   email: (input) => {
     const value = text(input).toLowerCase();
     if (!value) return { error: "Email is required" };
-    if (value.length > 254 || !EMAIL.test(value)) return { error: "Enter a valid email" };
+    if (value.length > 254 || !EMAIL.test(value))
+      return { error: "Enter a valid email" };
     return { value };
   },
   password: (value) => {
-    if (typeof value !== "string" || !value) return { error: "Password is required" };
+    if (typeof value !== "string" || !value)
+      return { error: "Password is required" };
     if (value.length < PASSWORD_MIN_LENGTH) {
-      return { error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` };
+      return {
+        error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+      };
     }
-    if (Buffer.byteLength(value) > PASSWORD_MAX_BYTES) return { error: "Password is too long" };
+    if (Buffer.byteLength(value) > PASSWORD_MAX_BYTES)
+      return { error: "Password is too long" };
     return { value };
   },
 };
@@ -46,6 +53,7 @@ export const validateUserFields = (body, fields) => {
     if (error) errors[field] = error;
     else values[field] = value;
   }
-  if (Object.keys(errors).length) throw ApiError.badRequest(Object.values(errors).join(", "), errors);
+  if (Object.keys(errors).length)
+    throw ApiError.badRequest(Object.values(errors).join(", "), errors);
   return values;
 };

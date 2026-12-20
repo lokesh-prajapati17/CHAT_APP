@@ -10,11 +10,18 @@ export default function OptionPicker({ label, options, value, onChange }) {
       sx={{
         display: "grid",
         gap: (theme) => theme.space.item,
-        gridTemplateColumns: (theme) => `repeat(auto-fill, minmax(${theme.sizes.tile.minWidth}px, 1fr))`,
+        gridTemplateColumns: (theme) =>
+          `repeat(auto-fill, minmax(${theme.sizes.tile.minWidth}px, 1fr))`,
       }}
     >
       {options.map(({ key, ...option }) => (
-        <OptionTile key={key} {...option} value={key} selected={key === value} onClick={() => key !== value && onChange(key)} />
+        <OptionTile
+          key={key}
+          {...option}
+          value={key}
+          selected={key === value}
+          onClick={() => key !== value && onChange(key)}
+        />
       ))}
     </Box>
   );
@@ -24,7 +31,14 @@ function OptionTile({ label, Icon, background, ...props }) {
   return (
     <ToggleButton
       {...props}
-      sx={{ flexDirection: "column", gap: (theme) => theme.space.row, p: 0.75, textTransform: "none", typography: "body2", fontWeight: 600 }}
+      sx={{
+        flexDirection: "column",
+        gap: (theme) => theme.space.row,
+        p: 0.75,
+        textTransform: "none",
+        typography: "body2",
+        fontWeight: 600,
+      }}
     >
       <Box
         sx={{

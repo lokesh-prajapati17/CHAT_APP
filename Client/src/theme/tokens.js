@@ -1,36 +1,14 @@
+import { accents, themes } from "./palettes";
+
 /**
- * Every colour in the app comes from this file.
- * To re-theme, change a palette below or point `palettes` at another one.
- * To offer another chat colour or wallpaper, add an entry to `chatColors` or `wallpapers`.
+ * Turns the appearance settings into every colour the app uses.
+ * Themes and accents are in palettes.js. To offer another chat colour or
+ * wallpaper, add an entry to `chatColors` or `wallpapers`.
  */
-const lavenderMist = {
-  gradient: ["#F3F0F9", "#E9E3F4", "#DDD5EE"], // 135° background stops
-  accent: "#5E4A9B",
-  accentHover: "#4A3980",
-  onAccent: "#F8F5FF",
-  text: "#241D38",
-  muted: "#5A5274",
-  inBubble: "#FCFAFF",
-};
-
-const royalAmethyst = {
-  gradient: ["#1C1530", "#2A1F48", "#3A2A5E"],
-  accent: "#E2B8D8",
-  accentHover: "#EFCFE7",
-  onAccent: "#2A1734",
-  text: "#F1ECFA",
-  muted: "#B5A9CF",
-  inBubble: "#271D41",
-};
-
-/** Text on sent bubbles; readable on every chat colour below. */
-const outBubbleText = {
-  light: { outText: "#241D38", outMuted: "#4A4166" },
-  dark: { outText: "#F6F1FD", outMuted: "#D3C8EA" },
-};
 
 /** Sent-bubble gradients the user can pick from. The key is what gets saved. */
 export const chatColors = {
+  theme: { label: "Match accent" }, // same gradient as the buttons
   lavender: {
     label: "Lavender",
     light: ["#D3C8EC", "#C8BBE6"],
@@ -63,18 +41,14 @@ export const chatColors = {
   },
 };
 
-/** Pattern colours: `line` for thin strokes, `fill` for solid shapes. */
-const patternInk = {
-  light: { line: "rgba(94,74,155,0.28)", fill: "rgba(94,74,155,0.10)" },
-  dark: { line: "rgba(226,184,216,0.20)", fill: "rgba(226,184,216,0.07)" },
-};
-
-/** Builds both modes of a pattern from one CSS recipe. */
-const pattern = (label, build) => ({
-  label,
-  light: build(patternInk.light),
-  dark: build(patternInk.dark),
+/** Pattern colours: `line` for thin strokes, `fill` for solid shapes. Tinted with the accent. */
+const getPatternInk = ({ mode, accent }) => ({
+  line: `${accent}${mode === "dark" ? "33" : "47"}`,
+  fill: `${accent}${mode === "dark" ? "12" : "1A"}`,
 });
+
+/** A wallpaper drawn from one CSS recipe. */
+const pattern = (label, build) => ({ label, build });
 
 const dot = (color, radius, position, tile) =>
   `radial-gradient(circle, ${color} ${radius}px, transparent ${radius + 0.5}px) ${position} / ${tile}px ${tile}px`;
@@ -84,9 +58,19 @@ const stripes = (angle, color, gap) =>
   `repeating-linear-gradient(${angle}deg, ${color} 0 1px, transparent 1px ${gap}px)`;
 const gradient = (from, to) => `linear-gradient(160deg, ${from}, ${to})`;
 
-/** Chat backgrounds, as CSS `background` values. The key is what gets saved. */
+/** Background of pages and panes, from a theme's `gradient`. */
+const baseGradient = (stops) => `linear-gradient(160deg, ${stops.join(", ")})`;
+
+/** The conversation area: two soft lights over the theme's gradient. `scale` fits it into small samples. */
+export const chatGlow = ({ glow, gradient }, scale = 1) => {
+  const light = (width, height, position, color) =>
+    `radial-gradient(${width * scale}px ${height * scale}px at ${position}, ${color}, transparent 70%)`;
+  return [light(620, 460, "100% 0%", glow[0]), light(560, 420, "0% 100%", glow[1]), baseGradient(gradient)].join(", ");
+};
+
+/** Chat backgrounds. Read them with `getWallpaper`. The key is what gets saved. */
 export const wallpapers = {
-  default: { label: "Default", light: "transparent", dark: "transparent" },
+  default: { label: "Default", build: (_ink, tokens) => chatGlow(tokens) },
   dots: pattern("Dots", ({ line }) => dot(line, 1.2, "0 0", 20)),
   polka: pattern("Polka", ({ fill }) =>
     [dot(fill, 5, "0 0", 36), dot(fill, 5, "18px 18px", 36)].join(", "),
@@ -153,6 +137,9 @@ export const wallpapers = {
 /** Corner radius (px) of every box in the app. In sx, `borderRadius: 1` gives this value. */
 export const radius = 14;
 
+/** Message bubbles: rounder than boxes, except for the corner that points to the sender. */
+export const bubbleRadius = { in: "18px 18px 18px 6px", out: "18px 18px 6px 18px" };
+
 /**
  * The app's spacing scale, in sx spacing units (1 = 8px).
  * Use it in sx as `px: (theme) => theme.space.edge`.
@@ -161,86 +148,93 @@ export const space = {
   row: 0.5, // between rows of a list
   item: 1, // between controls, tiles and bars
   edge: 1.5, // around panes, and between sections of a page
+  page: 3, // inside full pages
 };
 
 /** Shared sizes in px, available in sx as `(theme) => theme.sizes.control`. */
 export const sizes = {
   rail: 64,
   sidebar: 340,
+  panel: 360, // contact info
+  livePreview: 400,
   header: 60,
   control: 44, // buttons and inputs
   navPill: { width: 56, height: 28 },
   tabMin: 64,
   avatar: { sm: 40, md: 44, form: 64, lg: 112 },
   tile: { minWidth: 104, height: 64 },
-  preview: 160,
+  themeSwatch: 84,
+  preview: 480,
 };
 
-/** Translucent layers over the gradient, shared by all palettes of a mode. */
+/** Colours that are the same in every theme of a mode. */
 const lightSurfaces = {
-  panel: "rgba(255,255,255,0.42)",
-  chatBg: "rgba(255,255,255,0.18)",
-  surface: "rgba(255,255,255,0.62)",
-  strong: "rgba(255,255,255,0.75)",
-  hover: "rgba(255,255,255,0.50)",
-  avatarBg: "rgba(255,255,255,0.70)",
-  line: "rgba(36,29,56,0.10)",
-  inputHover: "rgba(255,255,255,0.75)",
-  inputFocus: "rgba(255,255,255,0.90)",
-  inputDisabled: "rgba(255,255,255,0.30)",
+  line: "rgba(16,16,24,0.08)",
   error: "#B3261E",
   onError: "#FFFFFF",
   success: "#1E7A46",
   warning: "#9A5B00",
-  shadow: (opacity) => `rgba(36,29,56,${opacity})`,
+  inBubbleShadow: "0 1px 2px rgba(16,16,24,0.06), 0 0 0 1px rgba(16,16,24,0.04)",
+  shadow: (opacity) => `rgba(16,16,24,${opacity})`,
 };
 
 const darkSurfaces = {
-  panel: "rgba(0,0,0,0.22)",
-  chatBg: "rgba(0,0,0,0.12)",
-  surface: "rgba(255,255,255,0.06)",
-  strong: "rgba(255,255,255,0.09)",
-  hover: "rgba(255,255,255,0.05)",
-  avatarBg: "rgba(255,255,255,0.08)",
-  line: "rgba(255,255,255,0.08)",
-  inputHover: "rgba(255,255,255,0.09)",
-  inputFocus: "rgba(255,255,255,0.11)",
-  inputDisabled: "rgba(255,255,255,0.03)",
+  line: "rgba(255,255,255,0.07)",
   error: "#FFB4AB",
   onError: "#3B0907",
   success: "#8BDDA9",
   warning: "#FFCC80",
+  inBubbleShadow: "none",
   // Shadows need more weight to show on a dark background
   shadow: (opacity) => `rgba(0,0,0,${Math.min(1, opacity * 2)})`,
 };
 
-const palettes = { light: lavenderMist, dark: royalAmethyst };
+/** Text on the fixed chat colours. "Match accent" brings its own. */
+const chatColorText = {
+  light: { outText: "#17171D", outMuted: "#3F3F4A" },
+  dark: { outText: "#F5F5F7", outMuted: "#DADADF" },
+};
 
-/** Falls back when a saved name no longer exists. */
-const pick = (options, key, fallback) =>
-  Object.hasOwn(options, key) ? options[key] : options[fallback];
+const CHOICES = { theme: themes, accent: accents, chatColor: chatColors, wallpaper: wallpapers };
+
+/** Replaces saved names that no longer exist with those of `defaults`. */
+export const keepKnownChoices = (appearance, defaults) => {
+  const known = { ...appearance };
+  for (const [field, options] of Object.entries(CHOICES)) {
+    if (!Object.hasOwn(options, known[field])) known[field] = defaults[field];
+  }
+  return known;
+};
+
+/** CSS `background` of a wallpaper. */
+export const getWallpaper = (key, tokens) =>
+  wallpapers[key].build?.(getPatternInk(tokens), tokens) ?? wallpapers[key][tokens.mode];
 
 /** Every colour for one combination of appearance settings. `mode` is "light" or "dark". */
-export const createTokens = ({ mode, chatColor, wallpaper }) => {
-  const palette = palettes[mode];
-  const surfaces = mode === "dark" ? darkSurfaces : lightSurfaces;
-  const softAlpha = mode === "dark" ? "26" : "1F";
+export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
+  const isDark = mode === "dark";
+  const surfaces = isDark ? darkSurfaces : lightSurfaces;
+  const palette = { ...themes[theme][mode], ...accents[accent][mode] };
+  const chosenBubble = chatColors[chatColor][mode];
+  const softAlpha = isDark ? "26" : "1F";
   return {
     mode,
     ...surfaces,
     ...palette,
-    ...outBubbleText[mode],
-    outBubble: pick(chatColors, chatColor, "lavender")[mode],
-    wallpaper: pick(wallpapers, wallpaper, "default")[mode],
-    paper: palette.inBubble, // opaque surface for menus, dialogs and popovers
+    bg: palette.gradient[0],
+    base: baseGradient(palette.gradient),
+    bar: `color-mix(in srgb, ${palette.panel} 70%, transparent)`, // headers and bars over `base`
+    surface: isDark ? palette.field : palette.panel, // cards, tiles and chips
+    paper: palette.inBubble, // menus, dialogs and popovers
+    outBubble: chosenBubble ?? palette.fill,
+    ...(chosenBubble ? chatColorText[mode] : { outText: palette.onFill, outMuted: palette.onFillMuted }),
+    wallpaper: getWallpaper(wallpaper, { ...palette, mode }),
     accentSoft: `${palette.accent}${softAlpha}`,
     accentLine: `${palette.accent}55`,
     errorSoft: `${surfaces.error}${softAlpha}`,
   };
 };
 
-export const backgroundGradient = (t) =>
-  `linear-gradient(135deg, ${t.gradient[0]} 0%, ${t.gradient[1]} 52%, ${t.gradient[2]} 100%)`;
-
-export const bubbleGradient = ([from, to]) =>
+/** Gradient of sent messages and main buttons, from two colours. */
+export const fillGradient = ([from, to]) =>
   `linear-gradient(135deg, ${from}, ${to})`;

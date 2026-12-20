@@ -48,7 +48,9 @@ export default function MessageList({ messages, loading, currentUserId, emptyTex
         )}
         {messages.map((message, index) => {
           const day = formatDay(message.createdAt);
-          const showDay = index === 0 || day !== formatDay(messages[index - 1].createdAt);
+          const previous = messages[index - 1];
+          const showDay = !previous || day !== formatDay(previous.createdAt);
+          const grouped = !showDay && previous.sender === message.sender;
           return (
             <Fragment key={message._id}>
               {showDay && (
@@ -56,7 +58,7 @@ export default function MessageList({ messages, loading, currentUserId, emptyTex
                   <Chip label={day.toUpperCase()} size="small" sx={{ height: 26, px: 0.5, fontSize: 11.5, bgcolor: "background.paper" }} />
                 </Box>
               )}
-              <MessageBubble message={message} fromSelf={message.sender === currentUserId} />
+              <MessageBubble message={message} fromSelf={message.sender === currentUserId} grouped={grouped} />
             </Fragment>
           );
         })}

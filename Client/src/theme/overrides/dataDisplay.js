@@ -7,7 +7,7 @@ const dataDisplay = (t) => ({
       root: {
         borderRadius: radius,
         padding: "8px 12px",
-        "&.Mui-selected, &.Mui-selected:hover": { backgroundColor: t.strong },
+        "&.Mui-selected, &.Mui-selected:hover": { backgroundColor: t.active },
       },
     },
   },
@@ -28,7 +28,7 @@ const dataDisplay = (t) => ({
   MuiAvatar: {
     styleOverrides: {
       root: {
-        backgroundColor: t.avatarBg,
+        backgroundColor: t.field,
         color: t.text,
         fontWeight: 800,
         border: `1px solid ${t.line}`,

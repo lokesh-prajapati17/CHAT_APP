@@ -15,7 +15,13 @@ export default function ActivePill({ group, sx }) {
       transition={transitions.spring}
       // Set here, not in sx, so motion can correct it while the pill moves
       style={{ borderRadius: radius }}
-      sx={{ position: "absolute", inset: 0, boxSizing: "border-box", pointerEvents: "none", ...sx }}
+      sx={{
+        position: "absolute",
+        inset: 0,
+        boxSizing: "border-box",
+        pointerEvents: "none",
+        ...sx,
+      }}
     />
   );
 }

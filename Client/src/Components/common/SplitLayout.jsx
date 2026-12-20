@@ -6,15 +6,30 @@ import NavRail, { BottomNav } from "./NavRail";
 /**
  * Navigation, a list and the open item side by side. Phones show one pane at
  * a time: the list, or the item when `showDetail` is true.
+ * Leave out `sidebar` to give the item the full width.
  * A new `sidebarKey` or `detailKey` starts that pane fresh and animates it in.
  */
-export default function SplitLayout({ sidebar, sidebarKey, sidebarFrom = "left", showDetail, detailKey, children }) {
+export default function SplitLayout({
+  sidebar,
+  sidebarKey,
+  sidebarFrom = "left",
+  showDetail,
+  detailKey,
+  children,
+}) {
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
 
   return (
-    <Box sx={{ display: "flex", height: "100%", overflow: "hidden", bgcolor: "chat.panel" }}>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        overflow: "clip",
+        bgcolor: "chat.panel",
+      }}
+    >
       {!isMobile && <NavRail />}
-      {(!isMobile || !showDetail) && (
+      {sidebar && (!isMobile || !showDetail) && (
         <Box
           component="aside"
           sx={{
@@ -30,7 +45,12 @@ export default function SplitLayout({ sidebar, sidebarKey, sidebarFrom = "left",
           <Reveal
             key={sidebarKey}
             from={sidebarFrom}
-            sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              display: "flex",
+              flexDirection: "column",
+            }}
           >
             {sidebar}
           </Reveal>
@@ -38,8 +58,15 @@ export default function SplitLayout({ sidebar, sidebarKey, sidebarFrom = "left",
         </Box>
       )}
       {(!isMobile || showDetail) && (
-        <Box component="section" sx={{ flex: 1, minWidth: 0, overflow: "clip" }}>
-          <Reveal key={detailKey} from={isMobile ? "right" : "fade"} sx={{ height: "100%" }}>
+        <Box
+          component="section"
+          sx={{ flex: 1, minWidth: 0, overflow: "clip" }}
+        >
+          <Reveal
+            key={detailKey}
+            from={isMobile ? "right" : "fade"}
+            sx={{ height: "100%" }}
+          >
             {children}
           </Reveal>
         </Box>

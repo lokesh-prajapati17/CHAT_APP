@@ -1,24 +1,31 @@
-import { DeviceIcon, MoonIcon, SunIcon } from "@/Components/atoms/Icons";
-import { backgroundGradient, bubbleGradient, chatColors, wallpapers } from "@/theme/tokens";
+import { accents, themes } from "@/theme/palettes";
+import { chatColors, fillGradient, getWallpaper, wallpapers } from "@/theme/tokens";
 
-/** Each function takes the theme's colour tokens and returns options for OptionPicker. */
+/** Choices for each field of settings.appearance. `tokens` are the colours of the look being edited. */
 
-export const getModeOptions = () => [
-  { key: "system", label: "System", Icon: DeviceIcon },
-  { key: "light", label: "Light", Icon: SunIcon },
-  { key: "dark", label: "Dark", Icon: MoonIcon },
+export const MODE_OPTIONS = [
+  { key: "dark", label: "Dark" },
+  { key: "light", label: "Light" },
+  { key: "system", label: "Match system" },
 ];
 
-export const getChatColorOptions = ({ mode }) =>
+/** Every theme, in its "light" or "dark" version. */
+export const getThemeOptions = ({ mode }) =>
+  Object.entries(themes).map(([key, theme]) => ({ key, label: theme.label, ...theme[mode] }));
+
+export const getAccentOptions = ({ mode }, { theme }) =>
+  Object.entries(accents).map(([key, accent]) => ({
+    key,
+    label: accent.label,
+    background: fillGradient((accent[mode] ?? themes[theme][mode]).fill),
+  }));
+
+export const getChatColorOptions = ({ mode, fill }) =>
   Object.entries(chatColors).map(([key, color]) => ({
     key,
     label: color.label,
-    background: bubbleGradient(color[mode]),
+    background: fillGradient(color[mode] ?? fill),
   }));
 
 export const getWallpaperOptions = (tokens) =>
-  Object.entries(wallpapers).map(([key, wallpaper]) => ({
-    key,
-    label: wallpaper.label,
-    background: key === "default" ? backgroundGradient(tokens) : wallpaper[tokens.mode],
-  }));
+  Object.entries(wallpapers).map(([key, { label }]) => ({ key, label, background: getWallpaper(key, tokens) }));

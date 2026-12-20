@@ -14,9 +14,9 @@ export default function Settings() {
     <SplitLayout
       showDetail={Boolean(openSection)}
       detailKey={section.key}
-      sidebar={<SettingsMenu sections={SETTINGS_SECTIONS} activeKey={section.key} />}
+      sidebar={!section.fullPage && <SettingsMenu sections={SETTINGS_SECTIONS} activeKey={section.key} />}
     >
-      <SettingsPanel section={section} />
+      {section.fullPage ? <section.Component /> : <SettingsPanel section={section} />}
     </SplitLayout>
   );
 }

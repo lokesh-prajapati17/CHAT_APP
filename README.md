@@ -72,7 +72,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/auth/username-available`   | `?username=`                       |
 | PUT    | `/api/users/me`                  | `{ fullName?, username?, email? }` |
 | PUT    | `/api/users/me/avatar`           | multipart, field `image`           |
-| PUT    | `/api/users/me/settings`         | `{ appearance: { mode?, chatColor?, wallpaper? } }` |
+| PUT    | `/api/users/me/settings`         | `{ appearance: { mode?, theme?, accent?, chatColor?, wallpaper? } }` |
 | GET    | `/api/users/me/chats`            | people already chatted with        |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=`                      |
@@ -126,6 +126,7 @@ Client/src/
 
 Settings are stored on the user as `settings.<group>.<name>`. Change them with `updateSettings({ appearance: { mode: "dark" } })` from `useSettings()`.
 
+- **New theme or accent:** add an entry to `themes` in `theme/palettes.js`, with a dark and a light version, then to `accents` to offer its accent in every theme.
 - **New chat color or wallpaper:** add an entry to `chatColors` or `wallpapers` in `theme/tokens.js`.
 - **New setting:** add the field and default in the server's `User/model.js` and in `utils/settings.js`, then its section in `Pages/Settings/utils/sections.js`.
 

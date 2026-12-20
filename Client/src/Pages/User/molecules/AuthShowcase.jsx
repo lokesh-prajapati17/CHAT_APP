@@ -22,7 +22,7 @@ export default function AuthShowcase({ animated }) {
         p: 4,
         borderRight: 1,
         borderColor: "divider",
-        bgcolor: "chat.accentSoft",
+        background: (theme) => theme.palette.chat.wallpaper,
       }}
     >
       <Logo />

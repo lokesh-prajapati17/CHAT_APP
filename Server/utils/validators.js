@@ -8,4 +8,5 @@ export const assertObjectId = (id, label = "id") => {
 };
 
 /** Makes user input safe to use inside a regular expression. */
-export const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escapeRegex = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

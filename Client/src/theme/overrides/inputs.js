@@ -37,7 +37,7 @@ const inputs = (t) => {
       styleOverrides: {
         root: {
           borderRadius: radius,
-          backgroundColor: t.surface,
+          backgroundColor: t.field,
           transition: "background-color .2s, box-shadow .2s",
           [outline]: { borderColor: t.line },
 
@@ -49,10 +49,8 @@ const inputs = (t) => {
           },
 
           // Order matters: focus, error and disabled must win over hover
-          "&:hover": { backgroundColor: t.inputHover },
           [`&:hover ${outline.slice(2)}`]: { borderColor: t.accentLine },
           "&.Mui-focused": {
-            backgroundColor: t.inputFocus,
             boxShadow: focusRing,
           },
           [`&.Mui-focused ${outline.slice(2)}`]: {
@@ -61,7 +59,6 @@ const inputs = (t) => {
           },
           [`&.Mui-error ${outline.slice(2)}`]: { borderColor: t.error },
           "&.Mui-error.Mui-focused": { boxShadow: errorRing },
-          "&.Mui-disabled": { backgroundColor: t.inputDisabled },
           [`&.Mui-disabled ${outline.slice(2)}`]: { borderColor: t.line },
         },
       },

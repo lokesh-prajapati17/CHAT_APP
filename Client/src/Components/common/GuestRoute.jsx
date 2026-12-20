@@ -12,7 +12,12 @@ export default function GuestRoute() {
 
   if (isAuthenticated) {
     // Return to the page ProtectedRoute bounced the user from, if any.
-    return <Navigate to={location.state?.from?.pathname || CHAT_PATHS.HOME} replace />;
+    return (
+      <Navigate
+        to={location.state?.from?.pathname || CHAT_PATHS.HOME}
+        replace
+      />
+    );
   }
   return <Outlet />;
 }

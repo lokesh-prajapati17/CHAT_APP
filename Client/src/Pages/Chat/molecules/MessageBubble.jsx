@@ -5,7 +5,7 @@ import { Reveal } from "@/Components/atoms";
 import { DoubleTickIcon } from "@/Components/atoms/Icons";
 import { formatTime } from "@/utils/helpers";
 import { transitions } from "@/theme/motion";
-import { bubbleGradient } from "@/theme/tokens";
+import { bubbleRadius, fillGradient } from "@/theme/tokens";
 
 const ENTER = { from: "small", transition: transitions.spring };
 
@@ -13,19 +13,19 @@ const bubbleStyles = {
   in: {
     bgcolor: "chat.inBubble",
     color: "text.primary",
-    border: 1,
-    borderColor: "divider",
-    borderRadius: 1,
+    borderRadius: bubbleRadius.in,
+    boxShadow: (theme) => theme.palette.chat.inBubbleShadow,
   },
   out: {
-    background: (theme) => bubbleGradient(theme.palette.chat.outBubble),
+    background: (theme) => fillGradient(theme.palette.chat.outBubble),
     color: "chat.outText",
-    borderRadius: 1,
-    boxShadow: (theme) => `0 6px 18px ${theme.palette.chat.shadow(0.1)}`,
+    borderRadius: bubbleRadius.out,
+    boxShadow: (theme) => `0 6px 18px ${theme.palette.chat.glow[0]}`,
   },
 };
 
-function MessageBubble({ message, fromSelf }) {
+/** `grouped` moves the bubble closer to the one above, from the same sender. */
+function MessageBubble({ message, fromSelf, grouped = false }) {
   // Loaded history uses a plain Box: animating every row would be slow.
   const Row = message.isNew ? Reveal : Box;
 
@@ -36,12 +36,12 @@ function MessageBubble({ message, fromSelf }) {
         display: "flex",
         transformOrigin: fromSelf ? "right bottom" : "left bottom",
         justifyContent: fromSelf ? "flex-end" : "flex-start",
-        mb: (theme) => theme.space.row,
+        mt: (theme) => (grouped ? 0.25 : theme.space.item),
       }}
     >
       <Box
         sx={{
-          maxWidth: { xs: "85%", md: "64%" },
+          maxWidth: { xs: "85%", md: "min(64%, 560px)" },
           px: 1.5,
           py: 0.75,
           ...bubbleStyles[fromSelf ? "out" : "in"],
@@ -75,9 +75,9 @@ function MessageBubble({ message, fromSelf }) {
             <DoubleTickIcon
               titleAccess={message.readAt ? "Read" : "Sent"}
               sx={{
-                transition: "color .3s, opacity .3s",
-                color: message.readAt ? "primary.main" : "chat.outMuted",
-                opacity: message.readAt ? 1 : 0.55,
+                transition: "opacity .3s",
+                color: "chat.outMuted",
+                opacity: message.readAt ? 1 : 0.5,
               }}
             />
           )}

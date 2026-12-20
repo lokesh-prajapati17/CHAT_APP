@@ -10,7 +10,9 @@ export default function ProtectedRoute() {
 
   if (checking) return <Loader />;
   if (!isAuthenticated) {
-    return <Navigate to={USER_PATHS.LOGIN} replace state={{ from: location }} />;
+    return (
+      <Navigate to={USER_PATHS.LOGIN} replace state={{ from: location }} />
+    );
   }
   return <Outlet />;
 }

@@ -20,7 +20,7 @@ export default function ChatFilters({ value, onChange }) {
               borderRadius: 1,
               border: 1,
               borderColor: selected ? "transparent" : "divider",
-              color: selected ? "primary.main" : "text.secondary",
+              color: selected ? "chat.bg" : "text.secondary",
               fontFamily: "inherit",
               fontSize: 13,
               fontWeight: selected ? 700 : 600,
@@ -29,7 +29,7 @@ export default function ChatFilters({ value, onChange }) {
             {selected && (
               <ActivePill
                 group="chat-filters"
-                sx={{ inset: -1, border: 1, borderColor: "chat.accentLine", bgcolor: "chat.accentSoft" }}
+                sx={{ inset: -1, bgcolor: "text.primary" }}
               />
             )}
             <Box component="span" sx={{ position: "relative" }}>

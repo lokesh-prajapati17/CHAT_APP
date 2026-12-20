@@ -34,7 +34,6 @@ export default function AuthCard({ title, subtitle, children }) {
           overflow: "hidden",
           borderRadius: 1,
           bgcolor: "chat.panel",
-          backdropFilter: "blur(16px)",
           border: 1,
           borderColor: "divider",
           boxShadow: (theme) => `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,

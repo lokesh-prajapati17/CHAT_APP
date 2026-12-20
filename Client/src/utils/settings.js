@@ -1,6 +1,12 @@
 /** Same groups and defaults as the server's User model. */
 export const DEFAULT_SETTINGS = {
-  appearance: { mode: "system", chatColor: "lavender", wallpaper: "default" },
+  appearance: {
+    mode: "system",
+    theme: "violet",
+    accent: "theme",
+    chatColor: "theme",
+    wallpaper: "default",
+  },
 };
 
 /** Applies a partial change such as { appearance: { mode: "dark" } }. */

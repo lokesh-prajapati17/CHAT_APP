@@ -28,7 +28,10 @@ export const getChats = async (req, res) => {
     .select(CHAT_FIELDS)
     .lean();
 
-  const data = users.map((user) => ({ ...user, ...summaries.get(String(user._id)) }));
+  const data = users.map((user) => ({
+    ...user,
+    ...summaries.get(String(user._id)),
+  }));
   sendResponse(res, { data });
 };
 
@@ -52,9 +55,12 @@ export const getUsers = async (req, res) => {
 
 // PUT /api/users/me   { fullName?, username?, email? }
 export const updateUser = async (req, res) => {
-  const fields = ["fullName", "username", "email"].filter((field) => req.body?.[field] !== undefined);
+  const fields = ["fullName", "username", "email"].filter(
+    (field) => req.body?.[field] !== undefined,
+  );
   const updates = validateUserFields(req.body, fields);
-  if (!Object.keys(updates).length) throw ApiError.badRequest("Nothing to update");
+  if (!Object.keys(updates).length)
+    throw ApiError.badRequest("Nothing to update");
 
   const user = await User.findByIdAndUpdate(req.userId, updates, {
     returnDocument: "after",
@@ -69,10 +75,12 @@ export const updateUser = async (req, res) => {
 const toSettingsPaths = (body) => {
   const updates = {};
   for (const [group, values] of Object.entries(body ?? {})) {
-    if (!values || typeof values !== "object") throw ApiError.badRequest(`Invalid settings: ${group}`);
+    if (!values || typeof values !== "object")
+      throw ApiError.badRequest(`Invalid settings: ${group}`);
     for (const [key, value] of Object.entries(values)) {
       const settingPath = `settings.${group}.${key}`;
-      if (!User.schema.path(settingPath)) throw ApiError.badRequest(`Unknown setting: ${group}.${key}`);
+      if (!User.schema.path(settingPath))
+        throw ApiError.badRequest(`Unknown setting: ${group}.${key}`);
       if (value === null) throw ApiError.badRequest(`Invalid ${group}.${key}`);
       updates[settingPath] = value;
     }
@@ -80,11 +88,12 @@ const toSettingsPaths = (body) => {
   return updates;
 };
 
-// PUT /api/users/me/settings   { appearance: { mode?, chatColor?, wallpaper? } }
+// PUT /api/users/me/settings   { appearance: { mode?, theme?, accent?, chatColor?, wallpaper? } }
 // Only the settings that are sent change.
 export const updateSettings = async (req, res) => {
   const updates = toSettingsPaths(req.body);
-  if (!Object.keys(updates).length) throw ApiError.badRequest("Nothing to update");
+  if (!Object.keys(updates).length)
+    throw ApiError.badRequest("Nothing to update");
 
   const user = await User.findByIdAndUpdate(req.userId, updates, {
     returnDocument: "after",
