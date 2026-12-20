@@ -2,7 +2,7 @@ import { AnimatePresence } from "motion/react";
 import { useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { CharacterCount } from "@tiptap/extensions";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import { useTheme } from "@mui/material/styles";
@@ -51,8 +51,11 @@ const toItem = (file) => ({
   preview: IMAGE_TYPES.includes(file.type) && URL.createObjectURL(file),
 });
 
-/** A new `replyToId` moves the cursor here, ready to type the answer. */
-export default function ChatInput({ onSend, replyToId }) {
+/**
+ * A new `replyToId` moves the cursor here, ready to type the answer.
+ * `ref` gets { addFiles }, for files dropped on the chat.
+ */
+export default function ChatInput({ ref, onSend, replyToId }) {
   const tokens = useTheme().palette.chat;
   const [{ items, sending, emojiAnchor }, setState] = useState({
     items: [], // files to send
@@ -76,9 +79,11 @@ export default function ChatInput({ onSend, replyToId }) {
 
   const canSend = hasText || items.length > 0;
 
-  const addFiles = (event) => {
-    const chosen = [...event.target.files];
-    event.target.value = ""; // lets the same file be picked again
+  const addFiles = (chosen) => {
+    if (sending) {
+      toastService.info("Wait until the current files are sent");
+      return;
+    }
     const allowed = chosen.filter(({ size }) => size <= MAX_ATTACHMENT_MB * 1024 * 1024);
     if (allowed.length < chosen.length)
       toastService.error(`Files must be smaller than ${MAX_ATTACHMENT_MB} MB`);
@@ -87,6 +92,14 @@ export default function ChatInput({ onSend, replyToId }) {
       toastService.error(`You can send up to ${MAX_ATTACHMENTS} files at once`);
     updateState({ items: [...items, ...allowed.slice(0, free).map(toItem)] });
     editor.commands.focus();
+  };
+
+  useImperativeHandle(ref, () => ({ addFiles }));
+
+  const pickFiles = ({ target }) => {
+    const chosen = [...target.files];
+    target.value = ""; // lets the same file be picked again
+    addFiles(chosen);
   };
 
   const removeItem = (removed) =>
@@ -145,7 +158,7 @@ export default function ChatInput({ onSend, replyToId }) {
         >
           <AttachIcon sx={{ fontSize: 21 }} />
         </IconButton>
-        <input ref={fileRef} type="file" multiple hidden onChange={addFiles} />
+        <input ref={fileRef} type="file" multiple hidden onChange={pickFiles} />
         <MessageEditor
           editor={editor}
           isEmpty={isEmpty}

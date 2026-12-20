@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
@@ -9,10 +9,13 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { Expand } from "@/Components/atoms";
 import { CloseIcon } from "@/Components/atoms/Icons";
+import useFileDrop from "@/hooks/useFileDrop";
 import useOverlay from "@/hooks/useOverlay";
+import toastService from "@/services/toastService";
 import ChatHeader from "./ChatHeader";
 import ContactInfo from "./ContactInfo";
 import DeleteDialog from "./DeleteDialog";
+import DropOverlay from "./DropOverlay";
 import ForwardDialog from "./ForwardDialog";
 import MessageList from "./MessageList";
 import MessageMenu from "./MessageMenu";
@@ -78,6 +81,13 @@ export default function ChatWindow({
     [isWide, reduceMotion, accentSoft],
   );
 
+  const chatRef = useRef(null);
+  const inputRef = useRef(null);
+  const isDropping = useFileDrop(chatRef, ({ files, skipped }) => {
+    if (skipped) toastService.error("Folders cannot be sent. Drop the files in them.");
+    if (files.length) inputRef.current?.addFiles(files);
+  });
+
   const send = async (content) => {
     const sent = await onSend({ ...content, replyTo: replyTo?._id });
     if (sent) setReplyToId(null);
@@ -93,8 +103,10 @@ export default function ChatWindow({
   return (
     <Box sx={{ position: "relative", display: "flex", height: "100%" }}>
       <Box
+        ref={chatRef}
         inert={infoOpen && !isWide}
         sx={{
+          position: "relative",
           flex: 1,
           minWidth: 0,
           display: "flex",
@@ -179,8 +191,9 @@ export default function ChatWindow({
             </Box>
           }
         >
-          <ChatInput onSend={send} replyToId={replyTo?._id} />
+          <ChatInput ref={inputRef} onSend={send} replyToId={replyTo?._id} />
         </Suspense>
+        <DropOverlay open={isDropping} />
       </Box>
       {menu.value && (
         <MessageMenu
