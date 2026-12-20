@@ -54,7 +54,7 @@ function FileDetails({ name, size }) {
 }
 
 /** The photo, video or file sent with a message. Clicking it opens the preview. */
-export default function MessageAttachment({ attachment }) {
+export default function MessageAttachment({ attachment, sx }) {
   const [open, setOpen] = useState(false);
   const { kind, name, size } = attachment;
   const url = getAssetUrl(attachment.url);
@@ -77,6 +77,7 @@ export default function MessageAttachment({ attachment }) {
           ...(kind === "file"
             ? { gap: 1.25, p: 1 }
             : { aspectRatio: "4 / 3" }), // fixed, so the chat does not move when the media loads
+          ...sx,
         }}
       >
         {kind === "image" && (

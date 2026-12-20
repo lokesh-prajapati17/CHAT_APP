@@ -1,8 +1,9 @@
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
+import Skeleton from "@mui/material/Skeleton";
 import TextField from "@mui/material/TextField";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
@@ -15,7 +16,10 @@ import ForwardDialog from "./ForwardDialog";
 import MessageList from "./MessageList";
 import MessageMenu from "./MessageMenu";
 import QuotedMessage from "./QuotedMessage";
-import ChatInput from "./ChatInput";
+
+// The editor is large: it downloads in the background, so the chat list does not wait for it.
+const chatInput = import("./ChatInput");
+const ChatInput = lazy(() => chatInput);
 
 export default function ChatWindow({
   contact,
@@ -73,8 +77,8 @@ export default function ChatWindow({
     [isWide, reduceMotion, accentSoft],
   );
 
-  const send = async (text, file) => {
-    const sent = await onSend(text, replyTo?._id, file);
+  const send = async (content) => {
+    const sent = await onSend({ ...content, replyTo: replyTo?._id });
     if (sent) setReplyToId(null);
     return sent;
   };
@@ -167,7 +171,15 @@ export default function ChatWindow({
             </IconButton>
           </Box>
         </Expand>
-        <ChatInput onSend={send} replyToId={replyTo?._id} />
+        <Suspense
+          fallback={
+            <Box sx={{ p: 1.5, bgcolor: "chat.bar" }}>
+              <Skeleton variant="rounded" sx={{ height: (theme) => theme.sizes.control }} />
+            </Box>
+          }
+        >
+          <ChatInput onSend={send} replyToId={replyTo?._id} />
+        </Suspense>
       </Box>
       {menu && (
         <MessageMenu
@@ -201,7 +213,7 @@ export default function ChatWindow({
             key={isWide ? "beside" : "over"}
             contact={contact}
             overlay={!isWide}
-            starred={messages.filter((message) => message.starred)}
+            messages={messages}
             onJump={jumpTo}
             onSearch={searchFromInfo}
             onClose={() => setInfoOpen(false)}

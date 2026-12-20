@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -8,20 +8,20 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { Expand, MotionBox, UserAvatar } from "@/Components/atoms";
 import {
+  BackIcon,
   ChevronIcon,
   CloseIcon,
-  FileIcon,
-  ImageIcon,
-  LinkIcon,
   SearchIcon,
   StarIcon,
   TimerIcon,
 } from "@/Components/atoms/Icons";
 import { PaneHeader } from "@/Components/common";
 import { entrances, SHOWN } from "@/theme/motion";
-import { fillGradient } from "@/theme/tokens";
 import { comingSoon } from "@/utils/comingSoon";
 import { formatDay, formatListTime, getDisplayName, getMessageText } from "@/utils/helpers";
+import { getSharedContent } from "../utils/messageText";
+import MessageAttachment from "./MessageAttachment";
+import SharedContent from "./SharedContent";
 
 const cardSx = {
   border: 1,
@@ -42,8 +42,6 @@ const rowSx = {
   "&:hover": { bgcolor: "action.hover" },
 };
 const labelSx = { flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 600 };
-
-const MEDIA_ICONS = [ImageIcon, LinkIcon, FileIcon];
 
 function ActionTile({ Icon, label, onClick }) {
   return (
@@ -93,12 +91,17 @@ function InfoRow({ Icon, label, value, ...props }) {
 export default function ContactInfo({
   contact,
   overlay,
-  starred,
+  messages,
   onJump,
   onSearch,
   onClose,
 }) {
   const [starredOpen, setStarredOpen] = useState(false);
+  const [sharedOpen, setSharedOpen] = useState(false);
+  const shared = useMemo(() => getSharedContent(messages), [messages]);
+  const sharedCount =
+    shared.media.length + shared.links.length + shared.docs.length;
+  const starred = messages.filter((message) => message.starred);
   const { sizes, space } = useTheme();
   const closed = overlay ? entrances.right : { width: 0, opacity: 0 };
 
@@ -134,12 +137,21 @@ export default function ContactInfo({
         }}
       >
         <PaneHeader divider>
+          {sharedOpen && (
+            <IconButton
+              edge="start"
+              aria-label="Back to contact info"
+              onClick={() => setSharedOpen(false)}
+            >
+              <BackIcon />
+            </IconButton>
+          )}
           <Typography
             variant="h6"
             component="h2"
             sx={{ flex: 1, pl: 0.5, fontSize: 17 }}
           >
-            Contact Info
+            {sharedOpen ? "Media, links and docs" : "Contact Info"}
           </Typography>
           <IconButton
             edge="end"
@@ -151,172 +163,177 @@ export default function ContactInfo({
           </IconButton>
         </PaneHeader>
 
-        <Stack
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: "auto",
-            p: 2,
-            gap: 2,
-            "& > *": { flexShrink: 0 },
-          }}
-        >
+        {sharedOpen ? (
+          <SharedContent shared={shared} />
+        ) : (
           <Stack
-            sx={{ alignItems: "center", textAlign: "center", pt: space.item }}
-          >
-            <UserAvatar
-              user={contact}
-              size={sizes.avatar.lg}
-              sx={{
-                mb: space.edge,
-                bgcolor: "chat.accentSoft",
-                borderColor: "chat.accentLine",
-              }}
-            />
-            <Typography
-              variant="h5"
-              component="h3"
-              sx={{ maxWidth: "100%", fontSize: 22, overflowWrap: "anywhere" }}
-            >
-              {getDisplayName(contact)}
-            </Typography>
-            <Typography
-              sx={{
-                maxWidth: "100%",
-                fontSize: 14,
-                color: "text.secondary",
-                overflowWrap: "anywhere",
-              }}
-            >
-              @{contact.username}
-            </Typography>
-          </Stack>
-
-          <Box sx={{ display: "flex", gap: 1.25 }}>
-            <ActionTile Icon={SearchIcon} label="Search" onClick={onSearch} />
-          </Box>
-
-          {/* People found through New chat have no email until a chat exists */}
-          {(contact.email || contact.createdAt) && (
-            <Box sx={{ ...cardSx, p: 2 }}>
-              <Typography
-                sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
-              >
-                About
-              </Typography>
-              {contact.email && (
-                <Typography
-                  sx={{
-                    fontSize: 14.5,
-                    fontWeight: 600,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {contact.email}
-                </Typography>
-              )}
-              {contact.createdAt && (
-                <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
-                  Joined {formatDay(contact.createdAt)}
-                </Typography>
-              )}
-            </Box>
-          )}
-
-          <Box sx={cardSx}>
-            <InfoRow
-              label="Media, links and docs"
-              onClick={comingSoon("Media, links and docs")}
-            />
-            <Box aria-hidden sx={{ display: "flex", gap: 1, px: 2, pb: 2 }}>
-              {MEDIA_ICONS.map((Icon, index) => (
-                <Box
-                  key={index}
-                  sx={{
-                    flex: 1,
-                    aspectRatio: "1",
-                    display: "grid",
-                    placeItems: "center",
-                    borderRadius: 1,
-                    color: "chat.outMuted",
-                    background: (theme) =>
-                      fillGradient(theme.palette.chat.outBubble),
-                  }}
-                >
-                  <Icon />
-                </Box>
-              ))}
-            </Box>
-          </Box>
-
-          <Box
             sx={{
-              ...cardSx,
-              "& > * + *": { borderTop: 1, borderColor: "divider" },
+              flex: 1,
+              minHeight: 0,
+              overflowY: "auto",
+              p: 2,
+              gap: 2,
+              "& > *": { flexShrink: 0 },
             }}
           >
-            <InfoRow
-              Icon={StarIcon}
-              label="Starred messages"
-              value={String(starred.length)}
-              aria-expanded={starredOpen}
-              onClick={() => setStarredOpen(!starredOpen)}
-            />
-            <Expand open={starredOpen}>
-              {starred.length === 0 && (
+            <Stack
+              sx={{ alignItems: "center", textAlign: "center", pt: space.item }}
+            >
+              <UserAvatar
+                user={contact}
+                size={sizes.avatar.lg}
+                sx={{
+                  mb: space.edge,
+                  bgcolor: "chat.accentSoft",
+                  borderColor: "chat.accentLine",
+                }}
+              />
+              <Typography
+                variant="h5"
+                component="h3"
+                sx={{ maxWidth: "100%", fontSize: 22, overflowWrap: "anywhere" }}
+              >
+                {getDisplayName(contact)}
+              </Typography>
+              <Typography
+                sx={{
+                  maxWidth: "100%",
+                  fontSize: 14,
+                  color: "text.secondary",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                @{contact.username}
+              </Typography>
+            </Stack>
+
+            <Box sx={{ display: "flex", gap: 1.25 }}>
+              <ActionTile Icon={SearchIcon} label="Search" onClick={onSearch} />
+            </Box>
+
+            {/* People found through New chat have no email until a chat exists */}
+            {(contact.email || contact.createdAt) && (
+              <Box sx={{ ...cardSx, p: 2 }}>
                 <Typography
-                  sx={{ p: 2, fontSize: 13.5, color: "text.secondary" }}
+                  sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
                 >
-                  No starred messages yet
+                  About
                 </Typography>
-              )}
-              {starred.map((message) => (
-                <ButtonBase
-                  key={message._id}
-                  onClick={() => onJump(message._id)}
-                  sx={{ ...rowSx, minHeight: 44 }}
+                {contact.email && (
+                  <Typography
+                    sx={{
+                      fontSize: 14.5,
+                      fontWeight: 600,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {contact.email}
+                  </Typography>
+                )}
+                {contact.createdAt && (
+                  <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+                    Joined {formatDay(contact.createdAt)}
+                  </Typography>
+                )}
+              </Box>
+            )}
+
+            <Box sx={cardSx}>
+              <InfoRow
+                label="Media, links and docs"
+                value={String(sharedCount)}
+                onClick={() => setSharedOpen(true)}
+              />
+              {shared.media.length > 0 && (
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    gap: 1,
+                    px: 2,
+                    pb: 2,
+                  }}
                 >
-                  <Typography
-                    component="span"
-                    noWrap
-                    sx={{ flex: 1, fontSize: 13.5 }}
-                  >
-                    {getMessageText(message)}
-                  </Typography>
-                  <Typography
-                    component="span"
-                    sx={{ fontSize: 12, color: "text.secondary" }}
-                  >
-                    {formatListTime(message.createdAt)}
-                  </Typography>
-                </ButtonBase>
-              ))}
-            </Expand>
+                  {shared.media.slice(0, 3).map(({ _id, attachment }) => (
+                    <MessageAttachment
+                      key={_id}
+                      attachment={attachment}
+                      sx={{ width: "100%", my: 0, aspectRatio: "1" }}
+                    />
+                  ))}
+                </Box>
+              )}
+            </Box>
+
             <Box
-              component="label"
               sx={{
-                ...rowSx,
-                boxSizing: "border-box",
-                pr: 1,
-                cursor: "pointer",
+                ...cardSx,
+                "& > * + *": { borderTop: 1, borderColor: "divider" },
               }}
             >
-              <Typography component="span" sx={labelSx}>
-                Mute notifications
-              </Typography>
-              <Switch
-                checked={false}
-                onChange={comingSoon("Mute notifications")}
+              <InfoRow
+                Icon={StarIcon}
+                label="Starred messages"
+                value={String(starred.length)}
+                aria-expanded={starredOpen}
+                onClick={() => setStarredOpen(!starredOpen)}
+              />
+              <Expand open={starredOpen}>
+                {starred.length === 0 && (
+                  <Typography
+                    sx={{ p: 2, fontSize: 13.5, color: "text.secondary" }}
+                  >
+                    No starred messages yet
+                  </Typography>
+                )}
+                {starred.map((message) => (
+                  <ButtonBase
+                    key={message._id}
+                    onClick={() => onJump(message._id)}
+                    sx={{ ...rowSx, minHeight: 44 }}
+                  >
+                    <Typography
+                      component="span"
+                      noWrap
+                      sx={{ flex: 1, fontSize: 13.5 }}
+                    >
+                      {getMessageText(message)}
+                    </Typography>
+                    <Typography
+                      component="span"
+                      sx={{ fontSize: 12, color: "text.secondary" }}
+                    >
+                      {formatListTime(message.createdAt)}
+                    </Typography>
+                  </ButtonBase>
+                ))}
+              </Expand>
+              <Box
+                component="label"
+                sx={{
+                  ...rowSx,
+                  boxSizing: "border-box",
+                  pr: 1,
+                  cursor: "pointer",
+                }}
+              >
+                <Typography component="span" sx={labelSx}>
+                  Mute notifications
+                </Typography>
+                <Switch
+                  checked={false}
+                  onChange={comingSoon("Mute notifications")}
+                />
+              </Box>
+              <InfoRow
+                Icon={TimerIcon}
+                label="Disappearing messages"
+                value="Off"
+                onClick={comingSoon("Disappearing messages")}
               />
             </Box>
-            <InfoRow
-              Icon={TimerIcon}
-              label="Disappearing messages"
-              value="Off"
-              onClick={comingSoon("Disappearing messages")}
-            />
-          </Box>
-        </Stack>
+          </Stack>
+        )}
       </Box>
     </MotionBox>
   );

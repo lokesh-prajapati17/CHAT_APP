@@ -123,13 +123,12 @@ export default function useChat() {
   const closeChat = () => dispatch({ type: "chatClosed" });
   const toggleNewChat = (open) => dispatch({ type: "newChatToggled", open });
 
-  const sendMessage = (text, replyTo, file) =>
+  /** `content` is { text, formats, replyTo, file }. */
+  const sendMessage = (content) =>
     attempt("Message not sent", async () => {
       const message = await chatApiServices.sendMessage({
         to: activeContactId,
-        text,
-        replyTo,
-        file,
+        ...content,
       });
       dispatch({ type: "messageSent", message, contact: activeContact });
     });

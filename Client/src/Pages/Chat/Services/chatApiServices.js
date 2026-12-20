@@ -13,7 +13,7 @@ const chatApiServices = {
   getMessages: (contactId, config) =>
     ApiServices.callGet(CHAT_URLS.MESSAGES, { contactId }, config),
 
-  /** `message` is { to, text, replyTo, file }. The last two, an id and a File, are optional. */
+  /** `message` is { to, text, formats, replyTo, file }. `replyTo` is an id. */
   sendMessage: (message) =>
     message.file
       ? ApiServices.callFormdataPost(CHAT_URLS.MESSAGES, message, { timeout: 0 }) // large files can take a while

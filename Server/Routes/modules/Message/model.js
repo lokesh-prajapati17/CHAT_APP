@@ -31,7 +31,18 @@ const messageSchema = new mongoose.Schema(
         "Message text is required",
       ],
       trim: true,
+      // Browsers send form data with "\r\n", which would move the positions in `formats`
+      set: (text) => text?.replaceAll?.("\r\n", "\n"),
     },
+    // How parts of the text look, as positions in it
+    formats: [
+      {
+        _id: false,
+        mark: { type: String, enum: ["bold", "italic", "underline", "strike", "code", "list"], required: true },
+        from: { type: Number, min: 0, required: true },
+        to: { type: Number, min: 0, required: true },
+      },
+    ],
     attachment: {
       type: attachmentSchema,
       default: null,

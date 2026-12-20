@@ -63,11 +63,11 @@ const removeAttachment = async (url) => {
   await fs.unlink(filePath).catch(() => {});
 };
 
-// POST /api/messages   { to, text, replyTo? }
+// POST /api/messages   { to, text, formats?, replyTo? }
 // With a file it is multipart/form-data (field: "file"), and text is optional.
 export const sendMessage = async (req, res) => {
   const from = req.userId;
-  const { to, text = "", replyTo } = req.body ?? {};
+  const { to, text = "", formats, replyTo } = req.body ?? {};
   assertObjectId(to, "receiver id");
   if (replyTo) {
     assertObjectId(replyTo, "reply message id");
@@ -84,6 +84,7 @@ export const sendMessage = async (req, res) => {
     sender: from,
     receiver: to,
     text,
+    formats,
     attachment: req.file && toAttachment(req.file),
     replyTo,
   });
@@ -108,7 +109,7 @@ export const forwardMessage = async (req, res) => {
   receivers.forEach((id) => assertObjectId(id, "receiver id"));
 
   const original = await Message.findOne(usableMessage(messageId, req.userId))
-    .select("text attachment")
+    .select("text formats attachment")
     .lean();
   if (!original) throw ApiError.notFound("Message not found");
 
@@ -117,6 +118,7 @@ export const forwardMessage = async (req, res) => {
       sender: req.userId,
       receiver,
       text: original.text,
+      formats: original.formats,
       attachment: original.attachment,
       forwarded: true,
     })),
@@ -250,6 +252,7 @@ export const deleteMessage = async (req, res) => {
       },
       {
         text: "",
+        formats: [],
         attachment: null,
         deleted: true,
         replyTo: null,

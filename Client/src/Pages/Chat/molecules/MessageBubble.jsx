@@ -13,6 +13,7 @@ import {
 import { formatTime, getMessageText } from "@/utils/helpers";
 import { transitions } from "@/theme/motion";
 import { bubbleRadius, fillGradient } from "@/theme/tokens";
+import FormattedText from "./FormattedText";
 import MessageAttachment from "./MessageAttachment";
 import MessageReactions from "./MessageReactions";
 import QuotedMessage from "./QuotedMessage";
@@ -118,7 +119,10 @@ function MessageBubble({
               }),
             }}
           >
-            {getMessageText(message)}
+            <FormattedText
+              text={getMessageText(message)}
+              formats={message.formats}
+            />
           </Typography>
         )}
         <Typography

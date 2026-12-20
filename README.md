@@ -86,7 +86,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/users/me/chats`            | people already chatted with        |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=`                      |
-| POST   | `/api/messages`                  | `{ to, text, replyTo? }`; to attach a file: multipart, field `file` (up to 50 MB, text optional) |
+| POST   | `/api/messages`                  | `{ to, text, formats?, replyTo? }` (`formats`: `[{ mark, from, to }]`, positions in the text); to attach a file: multipart, field `file` (up to 50 MB, text optional) |
 | POST   | `/api/messages/forward`          | `{ messageId, to: [userId] }` (up to 5) |
 | PUT    | `/api/messages/read`             | `{ contactId }`                    |
 | PUT    | `/api/messages/:id/reaction`     | `{ emoji }` (`null` removes it)    |

@@ -1,8 +1,10 @@
 import { AnimatePresence } from "motion/react";
+import { useEditor, useEditorState } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { CharacterCount } from "@tiptap/extensions";
 import { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
-import TextField from "@mui/material/TextField";
 import { useTheme } from "@mui/material/styles";
 import { MotionBox } from "@/Components/atoms";
 import {
@@ -19,6 +21,30 @@ import { MAX_ATTACHMENT_MB, MAX_ATTACHMENTS, MAX_MESSAGE_LENGTH } from "../Servi
 import { comingSoon } from "@/utils/comingSoon";
 import AttachmentTray from "./AttachmentTray";
 import EmojiPopover from "./EmojiPopover";
+import MessageEditor from "./MessageEditor";
+import { readDocument } from "../utils/messageText";
+
+// Only what a message can store: see readDocument.
+const EDITOR = {
+  extensions: [
+    StarterKit.configure({
+      blockquote: false,
+      codeBlock: false,
+      heading: false,
+      horizontalRule: false,
+      link: false, // links are found when the message is shown
+      trailingNode: false,
+    }),
+    CharacterCount.configure({ limit: MAX_MESSAGE_LENGTH }),
+  ],
+  editorProps: {
+    attributes: {
+      role: "textbox",
+      "aria-multiline": "true",
+      "aria-label": "Message",
+    },
+  },
+};
 
 const toItem = (file) => ({
   file,
@@ -28,21 +54,27 @@ const toItem = (file) => ({
 /** A new `replyToId` moves the cursor here, ready to type the answer. */
 export default function ChatInput({ onSend, replyToId }) {
   const tokens = useTheme().palette.chat;
-  const [{ text, items, sending, emojiAnchor }, setState] = useState({
-    text: "",
+  const [{ items, sending, emojiAnchor }, setState] = useState({
     items: [], // files to send
     sending: false,
     emojiAnchor: null,
   });
   const updateState = (patch) => setState((prev) => ({ ...prev, ...patch }));
-  const inputRef = useRef(null);
+  const editor = useEditor(EDITOR);
+  const { isEmpty, hasText } = useEditorState({
+    editor,
+    selector: () => ({
+      isEmpty: editor.isEmpty,
+      hasText: editor.getText().trim() !== "",
+    }),
+  });
   const fileRef = useRef(null);
 
   useEffect(() => {
-    if (replyToId) inputRef.current.focus();
-  }, [replyToId]);
+    if (replyToId) editor.commands.focus();
+  }, [replyToId, editor]);
 
-  const canSend = text.trim().length > 0 || items.length > 0;
+  const canSend = hasText || items.length > 0;
 
   const addFiles = (event) => {
     const chosen = [...event.target.files];
@@ -54,7 +86,7 @@ export default function ChatInput({ onSend, replyToId }) {
     if (allowed.length > free)
       toastService.error(`You can send up to ${MAX_ATTACHMENTS} files at once`);
     updateState({ items: [...items, ...allowed.slice(0, free).map(toItem)] });
-    inputRef.current.focus();
+    editor.commands.focus();
   };
 
   const removeItem = (removed) =>
@@ -65,19 +97,16 @@ export default function ChatInput({ onSend, replyToId }) {
     if (!canSend || sending) return;
     updateState({ sending: true });
     // Each file is its own message, the first one with the text. Unsent ones stay here.
-    let caption = text.trim();
+    let content = readDocument(editor.state.doc);
     for (const item of items.length ? items : [null]) {
-      if (!(await onSend(caption, item?.file))) break;
-      if (caption) updateState({ text: "" });
-      caption = "";
+      if (!(await onSend({ ...content, file: item?.file }))) break;
+      // The user may have left this chat during a long upload.
+      if (content.text && !editor.isDestroyed) editor.commands.clearContent();
+      content = { text: "" };
       if (item) removeItem(item);
     }
     updateState({ sending: false });
-    inputRef.current?.focus();
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.key === "Enter" && !event.shiftKey) submit(event);
+    if (!editor.isDestroyed) editor.commands.focus();
   };
 
   return (
@@ -107,9 +136,7 @@ export default function ChatInput({ onSend, replyToId }) {
         <EmojiPopover
           anchorEl={emojiAnchor}
           onClose={() => updateState({ emojiAnchor: null })}
-          onPick={(emoji) =>
-            setState((prev) => ({ ...prev, text: prev.text + emoji }))
-          }
+          onPick={(emoji) => editor.commands.insertContent(emoji)}
         />
         <IconButton
           aria-label="Attach files"
@@ -119,15 +146,11 @@ export default function ChatInput({ onSend, replyToId }) {
           <AttachIcon sx={{ fontSize: 21 }} />
         </IconButton>
         <input ref={fileRef} type="file" multiple hidden onChange={addFiles} />
-        <TextField
-          inputRef={inputRef}
+        <MessageEditor
+          editor={editor}
+          isEmpty={isEmpty}
           placeholder={items.length ? "Add a caption" : "Type a message"}
-          multiline
-          maxRows={4}
-          value={text}
-          onChange={(e) => updateState({ text: e.target.value })}
-          onKeyDown={handleKeyDown}
-          slotProps={{ htmlInput: { maxLength: MAX_MESSAGE_LENGTH } }}
+          onEnter={submit}
         />
         <IconButton
           type={canSend ? "submit" : "button"}

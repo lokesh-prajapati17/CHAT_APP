@@ -40,7 +40,11 @@ export default function UserList({
       ) : (
         <List
           disablePadding
-          sx={{ display: "grid", gap: (theme) => theme.space.row }}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr)", // long messages are cut off instead of widening the list
+            gap: (theme) => theme.space.row,
+          }}
         >
           {/* `layout` slides a chat to its new place when a message moves it up */}
           {users.map((user, index) => (
