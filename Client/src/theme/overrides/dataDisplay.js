@@ -25,6 +25,16 @@ const dataDisplay = (t) => ({
       },
     },
   },
+  MuiSkeleton: {
+    defaultProps: { animation: "wave" },
+    styleOverrides: {
+      root: {
+        "@media (prefers-reduced-motion: reduce)": {
+          "&::after": { animation: "none" },
+        },
+      },
+    },
+  },
   MuiAvatar: {
     styleOverrides: {
       root: {

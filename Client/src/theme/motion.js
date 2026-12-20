@@ -19,5 +19,8 @@ export const entrances = {
 
 export const SHOWN = { opacity: 1, x: 0, y: 0, scale: 1 };
 
+/** For loading states: they show up a moment later, so quick loads do not flash. Style for `sx`. */
+export const appearLate = { animation: "appear .2s .15s both" };
+
 /** Delay for item `index` of a list. Capped, so long lists do not keep anyone waiting. */
 export const staggerDelay = (index, step = 0.03) => Math.min(index, 8) * step;

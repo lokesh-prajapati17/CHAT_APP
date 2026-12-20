@@ -2,9 +2,10 @@ import { Fragment, useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
-import { Loader, Reveal } from "@/Components/atoms";
+import { Reveal } from "@/Components/atoms";
 import { formatDay } from "@/utils/helpers";
 import MessageBubble from "./MessageBubble";
+import MessageListSkeleton from "./MessageListSkeleton";
 
 /** Other props, such as `onOpenMenu`, go to every MessageBubble. Keep them stable, so only changed bubbles render. */
 export default function MessageList({
@@ -51,9 +52,13 @@ export default function MessageList({
   if (loading) {
     return (
       <Box
-        sx={{ flex: 1, background: (theme) => theme.palette.chat.wallpaper }}
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          background: (theme) => theme.palette.chat.wallpaper,
+        }}
       >
-        <Loader />
+        <MessageListSkeleton />
       </Box>
     );
   }

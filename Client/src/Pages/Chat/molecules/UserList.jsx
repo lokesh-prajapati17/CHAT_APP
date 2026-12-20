@@ -1,8 +1,9 @@
 import List from "@mui/material/List";
 import Typography from "@mui/material/Typography";
-import { Loader, MotionBox, Reveal } from "@/Components/atoms";
+import { MotionBox, Reveal } from "@/Components/atoms";
 import { staggerDelay, transitions } from "@/theme/motion";
 import ContactItem from "./ContactItem";
+import ContactListSkeleton from "./ContactListSkeleton";
 
 /** Scrolling list of people, with loading and empty states. */
 export default function UserList({
@@ -24,7 +25,7 @@ export default function UserList({
       }}
     >
       {loading ? (
-        <Loader />
+        <ContactListSkeleton />
       ) : users.length === 0 ? (
         <Typography
           variant="body2"

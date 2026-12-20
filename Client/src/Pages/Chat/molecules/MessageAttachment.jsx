@@ -73,12 +73,9 @@ export default function MessageAttachment({ attachment }) {
           borderRadius: "10px",
           overflow: "hidden",
           textAlign: "left",
+          bgcolor: "color-mix(in srgb, currentColor 10%, transparent)", // fills the space while media loads
           ...(kind === "file"
-            ? {
-                gap: 1.25,
-                p: 1,
-                bgcolor: "color-mix(in srgb, currentColor 10%, transparent)",
-              }
+            ? { gap: 1.25, p: 1 }
             : { aspectRatio: "4 / 3" }), // fixed, so the chat does not move when the media loads
         }}
       >

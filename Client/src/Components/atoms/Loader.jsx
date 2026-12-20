@@ -1,10 +1,14 @@
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
+import { appearLate } from "@/theme/motion";
 
 export default function Loader() {
   return (
     <Box
+      role="status"
+      aria-label="Loading"
       sx={{
+        ...appearLate,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
