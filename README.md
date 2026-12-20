@@ -1,4 +1,4 @@
-# E-chat — MERN Chat App
+# Talknest — MERN Chat App
 
 Real-time one-to-one chat built with **MongoDB, Express 5, React 19 (Vite) and Node**, using **MUI** for the UI and **Socket.IO** for live messages.
 
@@ -9,7 +9,7 @@ Requirements: Node 22+ and a running MongoDB.
 ```bash
 # 1. API server  →  http://localhost:8000
 cd Server
-cp .env.example .env      # adjust if needed
+cp .env.example .env      # then set JWT_SECRET (openssl rand -hex 32)
 npm install
 npm run dev
 
@@ -29,6 +29,9 @@ npm run dev
 | `Server/.env` | `PORT`         | `8000`                                |
 |               | `MONGO_URL`    | `mongodb://localhost:27017/chat_app`  |
 |               | `CLIENT_URL`   | `http://localhost:5173` (comma-separated list allowed) |
+|               | `JWT_SECRET`   | required, signs login tokens          |
+|               | `COOKIE_SAME_SITE` | `lax`; use `none` (HTTPS) when client and API are on different sites |
+|               | `TRUST_PROXY`  | `0`; number of reverse proxies in front of the API |
 | `Client/.env` | `VITE_API_URL` | `http://localhost:8000`               |
 
 ## Server structure
@@ -38,14 +41,15 @@ Server/
 ├── server.js               # entry: connects DB, creates HTTP + Socket.IO server
 ├── app.js                  # express app: middleware, /uploads, mounts Routes at /api
 ├── config/                 # env config + MongoDB connection
-├── middlewares/            # errorHandler, upload (multer)
+├── middlewares/            # requireAuth, rateLimiters, errorHandler, upload (multer)
 ├── socket/                 # Socket.IO setup and event names
-├── utils/                  # ApiError, sendResponse, validators
+├── utils/                  # ApiError, sendResponse, tokens, validators
 ├── uploads/                # uploaded avatars (served at /uploads)
 └── Routes/
     ├── index.js            # registers every module router
     └── modules/
-        ├── User/
+        ├── Auth/               # register, login, refresh, logout; Session model
+        ├── User/               # also validation.js: rules for the user's fields
         │   ├── index.js        # exports routes, controller, model
         │   ├── model.js
         │   ├── routes.js
@@ -55,23 +59,34 @@ Server/
 
 **Adding a module:** create `Routes/modules/<Name>/{model,controller,routes,index}.js`, then add one line in `Routes/index.js`.
 
-Every response has the same shape: `{ success, message, data }`. Errors return `{ success: false, message }` with the right status code.
+Every response has the same shape: `{ success, message, data }`. Errors return `{ success: false, message, errors? }` with the right status code; `errors` has one message per invalid form field.
 
 ### API
 
 | Method | Endpoint                         | Body / query                       |
 | ------ | -------------------------------- | ---------------------------------- |
-| POST   | `/api/users/register`            | `{ username, email, password }`    |
-| POST   | `/api/users/login`               | `{ username, password }`           |
-| GET    | `/api/users/:id`                 |                                    |
-| PUT    | `/api/users/:id`                 | `{ username?, email? }`            |
-| PUT    | `/api/users/:id/avatar`          | multipart, field `image`           |
-| GET    | `/api/users/:id/contacts`        | `?search=`                         |
-| GET    | `/api/messages`                  | `?from=&to=`                       |
-| POST   | `/api/messages`                  | `{ from, to, text }`               |
-| PUT    | `/api/messages/read`             | `{ userId, contactId }`            |
+| POST   | `/api/auth/register`             | `{ fullName, username, email, password }` |
+| POST   | `/api/auth/login`                | `{ identifier, password, remember? }` (identifier: username or email) |
+| POST   | `/api/auth/refresh`              | uses the cookie                    |
+| POST   | `/api/auth/logout`               | uses the cookie                    |
+| GET    | `/api/auth/username-available`   | `?username=`                       |
+| PUT    | `/api/users/me`                  | `{ fullName?, username?, email? }` |
+| PUT    | `/api/users/me/avatar`           | multipart, field `image`           |
+| PUT    | `/api/users/me/settings`         | `{ appearance: { mode?, theme?, accent?, chatColor?, wallpaper? } }` |
+| GET    | `/api/users/me/chats`            | people already chatted with        |
+| GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
+| GET    | `/api/messages`                  | `?contactId=`                      |
+| POST   | `/api/messages`                  | `{ to, text }`                     |
+| PUT    | `/api/messages/read`             | `{ contactId }`                    |
 
-Socket.IO: the client connects with `auth: { userId }`, and the server emits `message:new` to the receiver, `messages:read` to the sender when their messages are read, and `users:online` (list of online user ids) to everyone.
+### Authentication
+
+- Login and register return a 15-minute access token and set an httpOnly `refreshToken` cookie. Only the cookie's hash is stored, in `Session`.
+- `/api/users` and `/api/messages` need `Authorization: Bearer <token>`. `requireAuth` sets `req.userId`; never take the user id from the request.
+- The client keeps the access token in memory (`services/session.js`). `ApiServices` adds and renews it; calls made before signing in pass `skipAuth: true`.
+- "Remember me" keeps a login for 30 days after its last use. Without it, the cookie goes when the browser closes, or after 1 day unused.
+
+Socket.IO: the client connects with `auth: { token }` (the access token), and the server emits `message:new` to the receiver, `messages:read` to the sender when their messages are read, and `users:online` (list of online user ids) to everyone.
 
 ## Client structure
 
@@ -79,47 +94,77 @@ Socket.IO: the client connects with `auth: { userId }`, and the server emits `me
 Client/src/
 ├── main.jsx / App.jsx      # theme, auth provider, router, toasts
 ├── config/                 # API base URL, app name
-├── context/ + hooks/       # AuthProvider + useAuth()
+├── context/ + hooks/       # AuthProvider + useAuth(), SettingsProvider + useSettings()
 ├── routes/AppRoutes.jsx    # collects every module's utils/routes.js
 ├── services/
-│   ├── axiosService.js     # configured axios instance + interceptors
 │   ├── ApiServices.js      # callGet, callPost, callPut, callDelete,
 │   │                       # callFormdataPost, callFormdataPut
+│   ├── session.js          # access token and refresh
+│   ├── toastService.js     # success, info, warning, error, apiError
 │   └── socketService.js
 ├── theme/                  # MUI theme
 ├── utils/                  # storage, helpers
 ├── Components/
 │   ├── atoms/              # AppButton, FormTextField, UserAvatar, Loader, Logo
-│   └── common/             # MainLayout, ProtectedRoute, GuestRoute, EmptyState
+│   └── common/             # MainLayout, SplitLayout, NavRail, OptionPicker, ImagePicker, route guards, ...
 └── Pages/
     ├── User/
     │   ├── Login.jsx, Register.jsx         # module pages
-    │   ├── molecules/                      # AuthCard, AvatarPicker, ProfileDialog, ...
+    │   ├── molecules/                      # AuthCard, PhotoField, ...
     │   ├── utils/routes.js                 # this module's routes
     │   └── Services/
     │       ├── constants.js                # paths, validation schemas, defaults
     │       ├── urlHelper.js                # API endpoints of this module
     │       └── userApiServices.js          # API calls (via ApiServices)
-    └── Chat/                               # same layout (Chat.jsx, molecules/, ...)
+    ├── Chat/                               # same layout, plus hooks/useChat.js and utils/chatReducer.js
+    └── Settings/                           # same layout; pages listed in utils/sections.js
 ```
 
 **Adding a page module:** create `Pages/<Name>/` with the layout above, export a route array from `utils/routes.js` (`{ path, Component, access: "guest" | "private" | "public" }`), and add it to `moduleRoutes` in `routes/AppRoutes.jsx`.
+
+### Settings
+
+Settings are stored on the user as `settings.<group>.<name>`. Change them with `updateSettings({ appearance: { mode: "dark" } })` from `useSettings()`.
+
+- **New theme or accent:** add an entry to `themes` in `theme/palettes.js`, with a dark and a light version, then to `accents` to offer its accent in every theme.
+- **New chat color or wallpaper:** add an entry to `chatColors` or `wallpapers` in `theme/tokens.js`.
+- **New setting:** add the field and default in the server's `User/model.js` and in `utils/settings.js`, then its section in `Pages/Settings/utils/sections.js`.
+
+### Animations
+
+Built with [Motion](https://motion.dev) (the new name of Framer Motion). Timings and entrances live in `theme/motion.js`; `App.jsx` applies them and follows the device's "reduce motion" setting. Reuse these from `Components/atoms`:
+
+- `<Reveal from="below">`: animates content in (`fade`, `below`, `left`, `right`, `small`).
+- `<Expand open={...}>`: opens and closes content by height.
+- `<ActivePill group="...">`: highlight that slides to the selected item.
+
+### Toasts
+
+Show toasts only through `services/toastService.js`; `Components/common/ToastHost.jsx` controls how they look.
+
+```js
+toastService.success("Profile updated");
+toastService.warning("You can add it any time in Settings.", { title: "Photo could not be uploaded" });
+toastService.apiError(error, { title: "Message not sent" }); // for failed API calls; skips cancelled ones
+```
+
+Also `info`, `error` and `dismiss(id)`. Options: `title`, `duration` (ms, or `false` to stay) and `id` (same id replaces the toast on screen).
 
 ### ApiServices
 
 Every API call goes through `ApiServices`:
 
-- resolves with the server's `data` payload (pass `{ rawResponse: true }` in the config to get the full axios response)
-- throws an `ApiError` with a readable `message`, plus `status`, `data`, `isCanceled` and `isNetworkError`
-- `callFormdata*` accept a `FormData` or a plain object (files, arrays, values)
+- resolves with the server's `data` payload
+- throws an `ApiError` with a readable `message`, plus `status` and `isCanceled`
+- `callFormdata*` accept a plain object or a `FormData`
 - accepts any axios config, such as `signal` for cancellation or `onUploadProgress`
 
 ```js
-const user = await ApiServices.callPost("/users/login", { username, password });
-const contacts = await ApiServices.callGet(`/users/${id}/contacts`, { search: "bo" });
-await ApiServices.callFormdataPut(`/users/${id}/avatar`, { image: file });
+const user = await ApiServices.callPost("/auth/login", { identifier, password }, { skipAuth: true });
+const users = await ApiServices.callGet("/users/me/contacts", { search: "bo" });
+await ApiServices.callFormdataPut("/users/me/avatar", { image: file });
 ```
 
 ## Notes / next steps
 
-- There is **no token-based auth yet**: the API trusts the user id the client sends. Adding JWT (issued on login, checked by middleware, attached in `axiosService`'s request interceptor) is the main thing to do before deploying.
+- Forgot password and email verification are not built yet; both need an email provider.

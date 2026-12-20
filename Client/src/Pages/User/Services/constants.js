@@ -5,37 +5,62 @@ export const USER_PATHS = {
   REGISTER: "/register",
 };
 
+// Keep these rules in step with the server's User/validation.js.
 export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 16;
-export const MAX_AVATAR_SIZE_MB = 5;
+const PASSWORD_MAX_BYTES = 72;
 
-const usernameRule = yup.string().trim().required("Username is required").min(3, "Username must be at least 3 characters");
+const fullNameRule = yup
+  .string()
+  .trim()
+  .required("Full name is required")
+  .min(2, "Full name must be at least 2 characters")
+  .max(50, "Full name must be at most 50 characters");
+
+export const USERNAME_RULE = yup
+  .string()
+  .trim()
+  .required("Username is required")
+  .matches(/^[A-Za-z0-9_.]{3,20}$/, "Use 3 to 20 letters, numbers, _ or .");
+
 const emailRule = yup.string().trim().required("Email is required").email("Enter a valid email");
+
 const passwordRule = yup
   .string()
   .required("Password is required")
   .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
-  .max(PASSWORD_MAX_LENGTH, `Password must be at most ${PASSWORD_MAX_LENGTH} characters`);
+  .test("max-bytes", "Password is too long", (value = "") => new TextEncoder().encode(value).length <= PASSWORD_MAX_BYTES);
 
 export const LOGIN_SCHEMA = yup.object({
-  username: usernameRule,
+  identifier: yup.string().trim().required("Username or email is required"),
   password: yup.string().required("Password is required"),
+  remember: yup.boolean(),
 });
 
 export const REGISTER_SCHEMA = yup.object({
-  username: usernameRule,
+  avatar: yup.mixed().nullable(),
+  fullName: fullNameRule,
+  username: USERNAME_RULE,
   email: emailRule,
   password: passwordRule,
   confirmPassword: yup
     .string()
-    .oneOf([yup.ref("password")], "Passwords must match")
-    .required("Confirm your password"),
+    .required("Confirm your password")
+    .test("matches", "Passwords must match", (value, { parent }) => !value || value === parent.password),
 });
 
 export const PROFILE_SCHEMA = yup.object({
-  username: usernameRule,
+  avatar: yup.mixed().nullable(),
+  fullName: fullNameRule,
+  username: USERNAME_RULE,
   email: emailRule,
 });
 
-export const LOGIN_DEFAULTS = { username: "", password: "" };
-export const REGISTER_DEFAULTS = { username: "", email: "", password: "", confirmPassword: "" };
+export const LOGIN_DEFAULTS = { identifier: "", password: "", remember: false };
+export const REGISTER_DEFAULTS = {
+  avatar: null,
+  fullName: "",
+  username: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};

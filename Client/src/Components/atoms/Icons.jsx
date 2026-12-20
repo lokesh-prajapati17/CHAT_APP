@@ -83,23 +83,30 @@ export function SunIcon(props) {
   );
 }
 
-export function PencilIcon(props) {
+export function UserIcon(props) {
   return (
     <LineIcon {...props}>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
     </LineIcon>
   );
 }
 
-export function MoreIcon(props) {
+export function ImageIcon(props) {
   return (
     <LineIcon {...props}>
-      <g fill="currentColor" stroke="none">
-        <circle cx="12" cy="5" r="1.6" />
-        <circle cx="12" cy="12" r="1.6" />
-        <circle cx="12" cy="19" r="1.6" />
-      </g>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <circle cx="8.5" cy="9.5" r="1.6" />
+      <path d="M4 17.5l5-4.5 3.5 3 3.5-4 4.5 4.5" />
+    </LineIcon>
+  );
+}
+
+export function LogoutIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10" />
+      <path d="M15 8l4 4-4 4M19 12H9.5" />
     </LineIcon>
   );
 }
@@ -169,9 +176,81 @@ export function BackIcon(props) {
 
 export function DoubleTickIcon({ sx, ...props }) {
   return (
-    <LineIcon viewBox="0 0 17 11" {...props} sx={{ width: 17, height: 11, strokeWidth: 1.7, ...sx }}>
+    <LineIcon
+      viewBox="0 0 17 11"
+      {...props}
+      sx={{ width: 17, height: 11, strokeWidth: 1.7, ...sx }}
+    >
       <path d="M1 6l3 3 6-7.5" />
       <path d="M7.5 8.5l1 .5 6.5-7.5" />
+    </LineIcon>
+  );
+}
+
+export function CloseIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" />
+    </LineIcon>
+  );
+}
+
+export function ChevronIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M9 5l7 7-7 7" />
+    </LineIcon>
+  );
+}
+
+export function CheckIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </LineIcon>
+  );
+}
+
+export function ResetIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M4 4.5V10h5.5" />
+      <path d="M4.6 10A8.2 8.2 0 1 1 4 14.5" />
+    </LineIcon>
+  );
+}
+
+export function StarIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+    </LineIcon>
+  );
+}
+
+export function TimerIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 9.5v4l2.5 1.5M9.5 2.5h5" />
+    </LineIcon>
+  );
+}
+
+export function LinkIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.1-1.1" />
+    </LineIcon>
+  );
+}
+
+export function FileIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z" />
+      <path d="M14 3v5h5" />
     </LineIcon>
   );
 }

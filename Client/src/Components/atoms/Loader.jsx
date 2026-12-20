@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 
-export default function Loader({ fullScreen = false, size = 36 }) {
+export default function Loader() {
   return (
     <Box
       sx={{
@@ -9,11 +9,11 @@ export default function Loader({ fullScreen = false, size = 36 }) {
         alignItems: "center",
         justifyContent: "center",
         width: "100%",
-        height: fullScreen ? "100vh" : "100%",
+        height: "100%",
         minHeight: 120,
       }}
     >
-      <CircularProgress size={size} />
+      <CircularProgress size={36} />
     </Box>
   );
 }

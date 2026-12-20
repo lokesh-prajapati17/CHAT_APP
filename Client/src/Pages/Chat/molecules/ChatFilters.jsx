@@ -1,10 +1,11 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
+import { ActivePill } from "@/Components/atoms";
 import { CHAT_FILTERS } from "../Services/constants";
 
 export default function ChatFilters({ value, onChange }) {
   return (
-    <Box role="group" aria-label="Filter chats" sx={{ display: "flex", flexWrap: "wrap", gap: 1, px: 2, pb: 1.5 }}>
+    <Box role="group" aria-label="Filter chats" sx={{ display: "flex", flexWrap: "wrap", gap: (theme) => theme.space.row, px: (theme) => theme.space.edge, pb: (theme) => theme.space.item }}>
       {Object.values(CHAT_FILTERS).map((filter) => {
         const selected = filter === value;
         return (
@@ -13,19 +14,27 @@ export default function ChatFilters({ value, onChange }) {
             aria-pressed={selected}
             onClick={() => onChange(filter)}
             sx={{
+              position: "relative",
               height: 32,
-              px: 1.75,
-              borderRadius: 99,
+              px: 1.5,
+              borderRadius: 1,
               border: 1,
-              borderColor: selected ? "chat.accentLine" : "divider",
-              bgcolor: selected ? "chat.accentSoft" : "transparent",
-              color: selected ? "primary.main" : "text.secondary",
+              borderColor: selected ? "transparent" : "divider",
+              color: selected ? "chat.bg" : "text.secondary",
               fontFamily: "inherit",
               fontSize: 13,
               fontWeight: selected ? 700 : 600,
             }}
           >
-            {filter}
+            {selected && (
+              <ActivePill
+                group="chat-filters"
+                sx={{ inset: -1, bgcolor: "text.primary" }}
+              />
+            )}
+            <Box component="span" sx={{ position: "relative" }}>
+              {filter}
+            </Box>
           </ButtonBase>
         );
       })}

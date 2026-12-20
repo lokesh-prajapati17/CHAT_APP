@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Talknest">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8E76D6" />
+      <stop offset="1" stop-color="#4A3980" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#tile)" />
+  <!-- Chat bubble -->
+  <path fill="#fff" d="M32 12C20.400 12 11 20.500 11 31c0 5.400 2.500 10.200 6.400 13.700L15.500 52.200c-.3 1.200.9 2.200 2 1.700l8.900-4.700c1.800.5 3.700.8 5.600.8 11.600 0 21-8.500 21-19S43.600 12 32 12Z" />
+  <!-- Two people in a nest -->
+  <circle cx="25" cy="26" r="3.800" fill="#5E4A9B" />
+  <circle cx="39" cy="26" r="3.800" fill="#5E4A9B" />
+  <path fill="none" stroke="#5E4A9B" stroke-width="5" stroke-linecap="round" d="M21.500 34.500c2.400 4.600 6.200 6.800 10.500 6.800s8.100-2.200 10.500-6.800" />
+</svg>

@@ -1,5 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { Reveal } from "@/Components/atoms";
+import { transitions } from "@/theme/motion";
 
 export default function EmptyState({ icon: Icon, title, description }) {
   return (
@@ -11,26 +13,28 @@ export default function EmptyState({ icon: Icon, title, description }) {
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        p: 3,
-        gap: 1,
+        p: (theme) => theme.space.edge,
+        gap: (theme) => theme.space.row,
       }}
     >
       {Icon && (
-        <Box
+        <Reveal
+          from="small"
+          transition={transitions.spring}
           sx={{
-            width: 96,
-            height: 96,
-            mb: 2,
+            width: 80,
+            height: 80,
+            mb: (theme) => theme.space.item,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: "28px",
+            borderRadius: 1,
             bgcolor: "chat.accentSoft",
             color: "primary.main",
           }}
         >
-          <Icon sx={{ fontSize: 46 }} />
-        </Box>
+          <Icon sx={{ fontSize: 38 }} />
+        </Reveal>
       )}
       {title && <Typography variant="h5">{title}</Typography>}
       {description && (

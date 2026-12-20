@@ -18,7 +18,11 @@ export const formatDay = (date) => {
 
   if (day.toDateString() === today.toDateString()) return "Today";
   if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return day.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  return day.toLocaleDateString([], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 };
 
 /** Short label for the chat list: "10:18", "Yesterday", "Thu" or "12 Dec". */
@@ -35,6 +39,9 @@ export const formatListTime = (date) => {
     ? day.toLocaleDateString([], { weekday: "short" })
     : day.toLocaleDateString([], { day: "numeric", month: "short" });
 };
+
+/** Full name, or the username for accounts that have not set one. */
+export const getDisplayName = (user) => user?.fullName || user?.username || "";
 
 /** "Riya Sharma" -> "RS", "Mummy" -> "M" */
 export const getInitials = (name = "") =>

@@ -3,8 +3,8 @@ import * as messageController from "./controller.js";
 
 const router = Router();
 
-router.get("/", messageController.getConversation);
+router.get("/", messageController.getMessages);
 router.post("/", messageController.sendMessage);
-router.put("/read", messageController.markConversationRead);
+router.put("/read", messageController.readMessages);
 
 export default router;

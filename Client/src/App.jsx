@@ -1,15 +1,19 @@
-import { ToastContainer } from "react-toastify";
+import { MotionConfig } from "motion/react";
+import { ToastHost } from "@/Components/common";
 import AuthProvider from "@/context/AuthProvider";
-import ColorModeProvider from "@/context/ColorModeProvider";
+import SettingsProvider from "@/context/SettingsProvider";
 import AppRoutes from "@/routes/AppRoutes";
+import { transitions } from "@/theme/motion";
 
 export default function App() {
   return (
-    <ColorModeProvider>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-      <ToastContainer position="top-center" autoClose={3000} newestOnTop pauseOnFocusLoss={false} />
-    </ColorModeProvider>
+    <AuthProvider>
+      <SettingsProvider>
+        <MotionConfig reducedMotion="user" transition={transitions.smooth}>
+          <AppRoutes />
+        </MotionConfig>
+        <ToastHost />
+      </SettingsProvider>
+    </AuthProvider>
   );
 }

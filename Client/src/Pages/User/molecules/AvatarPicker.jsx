@@ -1,49 +1,38 @@
-import { useEffect, useMemo, useRef } from "react";
-import { toast } from "react-toastify";
 import Badge from "@mui/material/Badge";
 import IconButton from "@mui/material/IconButton";
 import PhotoCamera from "@mui/icons-material/PhotoCamera";
+import { useTheme } from "@mui/material/styles";
 import { UserAvatar } from "@/Components/atoms";
-import { MAX_AVATAR_SIZE_MB } from "../Services/constants";
+import { ImagePicker } from "@/Components/common";
+import useObjectUrl from "@/hooks/useObjectUrl";
 
 /** Large avatar with a camera button; previews the picked file before upload. */
-export default function AvatarPicker({ user, file, onChange, size = 140 }) {
-  const inputRef = useRef(null);
-  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : undefined), [file]);
-
-  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
-
-  const handleFileChange = (event) => {
-    const picked = event.target.files?.[0];
-    event.target.value = "";
-    if (!picked) return;
-    if (!picked.type.startsWith("image/")) {
-      toast.error("Please choose an image file");
-      return;
-    }
-    if (picked.size > MAX_AVATAR_SIZE_MB * 1024 * 1024) {
-      toast.error(`Image must be smaller than ${MAX_AVATAR_SIZE_MB} MB`);
-      return;
-    }
-    onChange(picked);
-  };
+export default function AvatarPicker({ user, file, onChange }) {
+  const { sizes } = useTheme();
+  const previewUrl = useObjectUrl(file);
 
   return (
     <Badge
       overlap="circular"
       anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       badgeContent={
-        <IconButton
+        <ImagePicker
+          Trigger={IconButton}
+          onPick={onChange}
           aria-label="Choose profile picture"
-          onClick={() => inputRef.current?.click()}
-          sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" } }}
+          sx={{
+            width: 36,
+            height: 36,
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            "&:hover": { bgcolor: "primary.dark" },
+          }}
         >
           <PhotoCamera fontSize="small" />
-        </IconButton>
+        </ImagePicker>
       }
     >
-      <UserAvatar user={user} src={previewUrl} size={size} />
-      <input ref={inputRef} type="file" accept="image/*" hidden onChange={handleFileChange} />
+      <UserAvatar user={user} src={previewUrl} size={sizes.avatar.lg} />
     </Badge>
   );
 }

@@ -1,10 +1,15 @@
+import { useNavigationType } from "react-router";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { Logo } from "@/Components/atoms";
+import { Logo, Reveal } from "@/Components/atoms";
+import AuthShowcase from "./AuthShowcase";
 
-/** Centered card shared by the login and register screens. */
+/** Frame of the login and register screens. Below "md" only the form shows. */
 export default function AuthCard({ title, subtitle, children }) {
+  // Between login and register the card stays put; only the form moves.
+  const isSwitching = useNavigationType() === "PUSH";
+
   return (
     <Box
       sx={{
@@ -12,36 +17,40 @@ export default function AuthCard({ title, subtitle, children }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        p: 2,
+        p: { xs: 1.5, sm: 3 },
       }}
     >
-      <Paper
+      <Reveal
+        component={Paper}
         elevation={0}
+        from="below"
+        disabled={isSwitching}
         sx={{
           width: "100%",
-          maxWidth: 420,
-          p: { xs: 3, sm: 4 },
-          borderRadius: "22px",
+          maxWidth: { xs: 560, md: 1000 },
+          minHeight: { md: 620 },
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 5fr) minmax(0, 7fr)" },
+          overflow: "hidden",
+          borderRadius: 1,
           bgcolor: "chat.panel",
-          backdropFilter: "blur(16px)",
           border: 1,
           borderColor: "divider",
           boxShadow: (theme) => `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
         }}
       >
-        <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
-          <Logo size={44} onDark />
-        </Box>
-        <Typography variant="h5" sx={{ textAlign: "center" }}>
-          {title}
-        </Typography>
-        {subtitle && (
-          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5, textAlign: "center" }}>
-            {subtitle}
+        <AuthShowcase animated={!isSwitching} />
+        <Reveal from="right" sx={{ alignSelf: "center", p: { xs: 2.5, sm: 4, md: 5 } }}>
+          <Box sx={{ display: { md: "none" }, mb: 3 }}>
+            <Logo />
+          </Box>
+          <Typography variant="h5" component="h1" sx={{ fontSize: 28 }}>
+            {title}
           </Typography>
-        )}
-        <Box sx={{ mt: 3 }}>{children}</Box>
-      </Paper>
+          <Typography sx={{ color: "text.secondary", mt: 0.5, mb: 3 }}>{subtitle}</Typography>
+          {children}
+        </Reveal>
+      </Reveal>
     </Box>
   );
 }

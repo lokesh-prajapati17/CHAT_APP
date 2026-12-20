@@ -1,5 +1,10 @@
+export { default as ActivePill } from "./ActivePill";
 export { default as AppButton } from "./AppButton";
+export { default as Expand } from "./Expand";
 export { default as FormTextField } from "./FormTextField";
 export { default as Loader } from "./Loader";
 export { default as Logo } from "./Logo";
+export { default as MotionBox } from "./MotionBox";
+export { default as Reveal } from "./Reveal";
+export { default as SearchField } from "./SearchField";
 export { default as UserAvatar } from "./UserAvatar";

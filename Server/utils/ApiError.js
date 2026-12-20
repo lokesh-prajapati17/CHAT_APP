@@ -1,11 +1,13 @@
 export default class ApiError extends Error {
-  constructor(statusCode, message) {
+  /** `errors` holds one message per form field, e.g. { username: "Already taken" }. */
+  constructor(statusCode, message, errors) {
     super(message);
     this.statusCode = statusCode;
+    this.errors = errors;
   }
 
-  static badRequest(message = "Bad request") {
-    return new ApiError(400, message);
+  static badRequest(message = "Bad request", errors) {
+    return new ApiError(400, message, errors);
   }
 
   static notFound(message = "Not found") {
@@ -18,5 +20,9 @@ export default class ApiError extends Error {
 
   static unauthorized(message = "Unauthorized") {
     return new ApiError(401, message);
+  }
+
+  static tooManyRequests(message = "Too many requests") {
+    return new ApiError(429, message);
   }
 }

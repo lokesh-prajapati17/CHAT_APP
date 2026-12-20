@@ -1,5 +1,6 @@
 import { Server } from "socket.io";
 import config from "../config/index.js";
+import { verifyAccessToken } from "../utils/tokens.js";
 
 export const SOCKET_EVENTS = {
   NEW_MESSAGE: "message:new",
@@ -8,8 +9,8 @@ export const SOCKET_EVENTS = {
 };
 
 /**
- * Each connected client passes its userId in the handshake (`auth.userId`)
- * and joins a room named after it, so the server can emit to a user with
+ * Each connected client passes its access token in the handshake (`auth.token`)
+ * and joins a room named after its user id, so the server can emit to a user with
  * `io.to(userId).emit(...)`. The list of online user ids is broadcast
  * whenever someone comes online or goes offline.
  */
@@ -22,10 +23,17 @@ export const initSocket = (httpServer) => {
   const connections = new Map();
   const onlineUserIds = () => [...connections.keys()];
 
+  io.use((socket, next) => {
+    try {
+      socket.data.userId = verifyAccessToken(socket.handshake.auth?.token);
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+
   io.on("connection", (socket) => {
-    const { userId: rawUserId } = socket.handshake.auth || {};
-    if (!rawUserId) return;
-    const userId = String(rawUserId);
+    const { userId } = socket.data;
 
     socket.join(userId);
     const open = connections.get(userId) || 0;

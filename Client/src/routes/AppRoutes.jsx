@@ -2,9 +2,10 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { GuestRoute, MainLayout, ProtectedRoute } from "@/Components/common";
 import userRoutes from "@/Pages/User/utils/routes";
 import chatRoutes from "@/Pages/Chat/utils/routes";
+import settingsRoutes from "@/Pages/Settings/utils/routes";
 
 // Register every module's routes here.
-const moduleRoutes = [...userRoutes, ...chatRoutes];
+const moduleRoutes = [...userRoutes, ...chatRoutes, ...settingsRoutes];
 
 const byAccess = (access) =>
   moduleRoutes

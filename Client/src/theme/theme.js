@@ -1,22 +1,31 @@
 import { createTheme } from "@mui/material/styles";
 import componentOverrides from "./overrides";
-import { palettes } from "./tokens";
+import { createTokens, radius, sizes, space } from "./tokens";
 
-const createAppTheme = (t) =>
-  createTheme({
+/** Builds the MUI theme for one set of appearance settings. */
+const createAppTheme = (appearance) => {
+  const t = createTokens(appearance);
+  return createTheme({
+    sizes,
+    space,
     palette: {
       mode: t.mode,
-      primary: { main: t.accent, dark: t.accentHover, contrastText: t.onAccent },
-      secondary: { main: t.muted, contrastText: t.gradient[0] },
+      primary: {
+        main: t.accent,
+        contrastText: t.onAccent,
+      },
+      secondary: { main: t.muted, contrastText: t.bg },
       error: { main: t.error, contrastText: t.onError },
+      success: { main: t.success },
+      warning: { main: t.warning },
       text: { primary: t.text, secondary: t.muted },
       divider: t.line,
-      background: { default: t.gradient[1], paper: t.paper },
-      action: { selected: t.strong, hover: t.hover },
+      background: { default: t.bg, paper: t.paper },
+      action: { selected: t.active, hover: t.active },
       // Custom tokens, usable in sx as e.g. bgcolor: "chat.surface"
       chat: t,
     },
-    shape: { borderRadius: 14 },
+    shape: { borderRadius: radius },
     typography: {
       fontFamily: '"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif',
       h5: { fontWeight: 800, letterSpacing: "-0.01em" },
@@ -25,10 +34,6 @@ const createAppTheme = (t) =>
     },
     components: componentOverrides(t),
   });
-
-const themes = {
-  light: createAppTheme(palettes.light),
-  dark: createAppTheme(palettes.dark),
 };
 
-export default themes;
+export default createAppTheme;

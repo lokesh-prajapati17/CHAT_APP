@@ -1,27 +1,41 @@
+import { memo } from "react";
 import Box from "@mui/material/Box";
 import ListItemButton from "@mui/material/ListItemButton";
 import Typography from "@mui/material/Typography";
-import { UserAvatar } from "@/Components/atoms";
-import { formatListTime } from "@/utils/helpers";
+import { useTheme } from "@mui/material/styles";
+import { Reveal, UserAvatar } from "@/Components/atoms";
+import { transitions } from "@/theme/motion";
+import { formatListTime, getDisplayName } from "@/utils/helpers";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
-export default function ContactItem({ contact, selected, onSelect }) {
-  const { lastMessage, unreadCount = 0 } = contact;
+function ContactItem({ contact, selected, onSelect }) {
+  const { sizes } = useTheme();
+  const { lastMessage, unreadCount } = contact;
   const sentByMe = lastMessage && lastMessage.sender !== contact._id;
-  const preview = lastMessage ? `${sentByMe ? "You: " : ""}${lastMessage.text}` : "Tap to start a chat";
+  const preview = lastMessage
+    ? `${sentByMe ? "You: " : ""}${lastMessage.text}`
+    : `@${contact.username}`;
 
   return (
     <ListItemButton
       selected={selected}
       onClick={() => onSelect(contact)}
-      sx={{ gap: 1.5, px: 1.5, py: 1.25, mb: 0.25 }}
+      sx={{ gap: (theme) => theme.space.edge }}
     >
-      <UserAvatar user={contact} size={50} />
-      <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "3px" }}>
+      <UserAvatar user={contact} size={sizes.avatar.md} />
+      <Box
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.25,
+        }}
+      >
         <Box sx={{ ...rowSx, alignItems: "baseline" }}>
           <Typography noWrap sx={{ fontSize: 15, fontWeight: 700 }}>
-            {contact.username}
+            {getDisplayName(contact)}
           </Typography>
           {lastMessage && (
             <Typography
@@ -41,7 +55,10 @@ export default function ContactItem({ contact, selected, onSelect }) {
             {preview}
           </Typography>
           {unreadCount > 0 && (
-            <Box
+            <Reveal
+              key={unreadCount} // pops again for every new message
+              from="small"
+              transition={transitions.spring}
               component="span"
               role="img"
               aria-label={`${unreadCount} unread`}
@@ -51,7 +68,7 @@ export default function ContactItem({ contact, selected, onSelect }) {
                 height: 20,
                 px: 0.75,
                 boxSizing: "border-box",
-                borderRadius: 99,
+                borderRadius: 1,
                 bgcolor: "primary.main",
                 color: "primary.contrastText",
                 fontSize: 11.5,
@@ -62,10 +79,12 @@ export default function ContactItem({ contact, selected, onSelect }) {
               }}
             >
               {unreadCount > 99 ? "99+" : unreadCount}
-            </Box>
+            </Reveal>
           )}
         </Box>
       </Box>
     </ListItemButton>
   );
 }
+
+export default memo(ContactItem);

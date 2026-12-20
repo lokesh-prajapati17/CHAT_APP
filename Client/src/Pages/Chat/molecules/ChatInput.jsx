@@ -1,32 +1,46 @@
-import { useRef, useState } from "react";
-import EmojiPicker from "emoji-picker-react";
+import { AnimatePresence } from "motion/react";
+import { lazy, Suspense, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Popover from "@mui/material/Popover";
 import TextField from "@mui/material/TextField";
 import { useTheme } from "@mui/material/styles";
-import { AttachIcon, EmojiIcon, MicIcon, SendIcon } from "@/Components/atoms/Icons";
+import { Loader, MotionBox } from "@/Components/atoms";
+import {
+  AttachIcon,
+  EmojiIcon,
+  MicIcon,
+  SendIcon,
+} from "@/Components/atoms/Icons";
+import { entrances, SHOWN, transitions } from "@/theme/motion";
 import emojiPickerStyle from "@/theme/overrides/emojiPicker";
+import { fillGradient } from "@/theme/tokens";
 import { MAX_MESSAGE_LENGTH } from "../Services/constants";
-import { comingSoon } from "../utils/comingSoon";
+import { comingSoon } from "@/utils/comingSoon";
+
+const PICKER_SIZE = { width: 350, height: 450 };
+
+// Large package: downloaded the first time the picker opens.
+const EmojiPicker = lazy(() => import("emoji-picker-react"));
 
 export default function ChatInput({ onSend }) {
   const tokens = useTheme().palette.chat;
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [emojiAnchor, setEmojiAnchor] = useState(null);
+  const [{ text, sending, emojiAnchor }, setState] = useState({
+    text: "",
+    sending: false,
+    emojiAnchor: null,
+  });
+  const updateState = (patch) => setState((prev) => ({ ...prev, ...patch }));
   const inputRef = useRef(null);
 
   const hasText = text.trim().length > 0;
-  const canSend = hasText && !sending;
 
   const submit = async (event) => {
-    event?.preventDefault();
-    if (!canSend) return;
-    setSending(true);
+    event.preventDefault();
+    if (!hasText || sending) return;
+    updateState({ sending: true });
     const sent = await onSend(text.trim());
-    setSending(false);
-    if (sent) setText("");
+    updateState({ sending: false, ...(sent && { text: "" }) });
     inputRef.current?.focus();
   };
 
@@ -38,26 +52,45 @@ export default function ChatInput({ onSend }) {
     <Box
       component="form"
       onSubmit={submit}
-      sx={{ display: "flex", alignItems: "flex-end", gap: 1, px: 2, py: 1.5, borderTop: 1, borderColor: "divider", bgcolor: "chat.panel" }}
+      sx={{
+        display: "flex",
+        alignItems: "flex-end",
+        gap: (theme) => theme.space.row,
+        px: (theme) => theme.space.edge,
+        py: (theme) => theme.space.item,
+        borderTop: 1,
+        borderColor: "divider",
+        bgcolor: "chat.bar",
+      }}
     >
-      <IconButton aria-label="Insert emoji" sx={{ width: 44, height: 44, mb: 0.25 }} onClick={(e) => setEmojiAnchor(e.currentTarget)}>
+      <IconButton
+        aria-label="Insert emoji"
+        onClick={(e) => updateState({ emojiAnchor: e.currentTarget })}
+      >
         <EmojiIcon />
       </IconButton>
       <Popover
         open={Boolean(emojiAnchor)}
         anchorEl={emojiAnchor}
-        onClose={() => setEmojiAnchor(null)}
+        onClose={() => updateState({ emojiAnchor: null })}
         anchorOrigin={{ vertical: "top", horizontal: "left" }}
         transformOrigin={{ vertical: "bottom", horizontal: "left" }}
       >
-        <EmojiPicker
-          theme={tokens.mode}
-          style={emojiPickerStyle(tokens)}
-          onEmojiClick={(emoji) => setText((prev) => prev + emoji.emoji)}
-          lazyLoadEmojis
-        />
+        <Box sx={{ width: PICKER_SIZE.width, height: PICKER_SIZE.height }}>
+          <Suspense fallback={<Loader />}>
+            <EmojiPicker
+              {...PICKER_SIZE}
+              theme={tokens.mode}
+              style={emojiPickerStyle(tokens)}
+              onEmojiClick={({ emoji }) =>
+                setState((prev) => ({ ...prev, text: prev.text + emoji }))
+              }
+              lazyLoadEmojis
+            />
+          </Suspense>
+        </Box>
       </Popover>
-      <IconButton aria-label="Attach file" sx={{ width: 44, height: 44, mb: 0.25 }} onClick={comingSoon("Attachments")}>
+      <IconButton aria-label="Attach file" onClick={comingSoon("Attachments")}>
         <AttachIcon sx={{ fontSize: 21 }} />
       </IconButton>
       <TextField
@@ -66,7 +99,7 @@ export default function ChatInput({ onSend }) {
         multiline
         maxRows={4}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => updateState({ text: e.target.value })}
         onKeyDown={handleKeyDown}
         slotProps={{ htmlInput: { maxLength: MAX_MESSAGE_LENGTH } }}
       />
@@ -76,17 +109,33 @@ export default function ChatInput({ onSend }) {
         onClick={hasText ? undefined : comingSoon("Voice messages")}
         disabled={sending}
         sx={{
-          flex: "0 0 48px",
-          height: 48,
+          flexShrink: 0,
           borderRadius: "50%",
-          bgcolor: "primary.main",
-          color: "primary.contrastText",
-          boxShadow: (theme) => `0 8px 20px ${theme.palette.chat.shadow(0.25)}`,
-          "&:hover": { bgcolor: "primary.dark" },
-          "&.Mui-disabled": { bgcolor: "chat.accentSoft", color: "chat.onAccent", boxShadow: "none" },
+          ml: (theme) => theme.space.row,
+          background: fillGradient(tokens.fill),
+          color: "chat.onFill",
+          boxShadow: `0 6px 18px ${tokens.glow[0]}`,
+          "&:hover": { background: fillGradient(tokens.fill), filter: "brightness(1.08)" },
+          "&.Mui-disabled": {
+            background: tokens.accentSoft,
+            color: "text.secondary",
+            boxShadow: "none",
+          },
         }}
       >
-        {hasText ? <SendIcon sx={{ fontSize: 20 }} /> : <MicIcon sx={{ fontSize: 20 }} />}
+        <AnimatePresence mode="wait" initial={false}>
+          <MotionBox
+            key={hasText ? "send" : "mic"}
+            component="span"
+            initial={entrances.small}
+            animate={SHOWN}
+            exit={entrances.small}
+            transition={transitions.quick}
+            sx={{ display: "flex" }}
+          >
+            {hasText ? <SendIcon sx={{ fontSize: 20 }} /> : <MicIcon sx={{ fontSize: 20 }} />}
+          </MotionBox>
+        </AnimatePresence>
       </IconButton>
     </Box>
   );
