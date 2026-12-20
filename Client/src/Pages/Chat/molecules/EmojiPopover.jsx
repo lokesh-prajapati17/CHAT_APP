@@ -11,7 +11,7 @@ const PICKER_SIZE = { width: 350, height: 450 };
 const EmojiPicker = lazy(() => import("emoji-picker-react"));
 
 /** All emojis, opened above `anchorEl`. Closed while `anchorEl` is null. */
-export default function EmojiPopover({ anchorEl, onClose, onPick }) {
+export default function EmojiPopover({ anchorEl, onClose, onExited, onPick }) {
   const tokens = useTheme().palette.chat;
 
   return (
@@ -19,6 +19,7 @@ export default function EmojiPopover({ anchorEl, onClose, onPick }) {
       open={Boolean(anchorEl)}
       anchorEl={anchorEl}
       onClose={onClose}
+      slotProps={{ transition: { onExited } }}
       anchorOrigin={{ vertical: "top", horizontal: "left" }}
       transformOrigin={{ vertical: "bottom", horizontal: "left" }}
     >

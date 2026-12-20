@@ -7,4 +7,5 @@ export { default as Logo } from "./Logo";
 export { default as MotionBox } from "./MotionBox";
 export { default as Reveal } from "./Reveal";
 export { default as SearchField } from "./SearchField";
+export { default as SwapPane } from "./SwapPane";
 export { default as UserAvatar } from "./UserAvatar";

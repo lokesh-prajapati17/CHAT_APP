@@ -1,13 +1,13 @@
 import Box from "@mui/material/Box";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { Reveal } from "@/Components/atoms";
+import { SwapPane } from "@/Components/atoms";
 import NavRail, { BottomNav } from "./NavRail";
 
 /**
  * Navigation, a list and the open item side by side. Phones show one pane at
  * a time: the list, or the item when `showDetail` is true.
  * Leave out `sidebar` to give the item the full width.
- * A new `sidebarKey` or `detailKey` starts that pane fresh and animates it in.
+ * A new `sidebarKey` or `detailKey` starts that pane fresh and animates the change.
  */
 export default function SplitLayout({
   sidebar,
@@ -42,18 +42,9 @@ export default function SplitLayout({
             overflow: "clip", // unlike "hidden", focusing a field cannot scroll it
           }}
         >
-          <Reveal
-            key={sidebarKey}
-            from={sidebarFrom}
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
+          <SwapPane appear paneKey={sidebarKey} from={sidebarFrom}>
             {sidebar}
-          </Reveal>
+          </SwapPane>
           {isMobile && <BottomNav />}
         </Box>
       )}
@@ -62,13 +53,14 @@ export default function SplitLayout({
           component="section"
           sx={{ flex: 1, minWidth: 0, overflow: "clip" }}
         >
-          <Reveal
-            key={detailKey}
+          <SwapPane
+            appear
+            paneKey={detailKey}
             from={isMobile ? "right" : "fade"}
             sx={{ height: "100%" }}
           >
             {children}
-          </Reveal>
+          </SwapPane>
         </Box>
       )}
     </Box>

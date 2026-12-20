@@ -5,8 +5,8 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
 import { DELETE_FOR_EVERYONE_MS } from "../Services/constants";
 
-/** Asks who to delete `message` for. Mount it while open. The server checks the time limit too. */
-export default function DeleteDialog({ message, fromSelf, onDelete, onClose }) {
+/** Asks who to delete `message` for. The server checks the time limit too. */
+export default function DeleteDialog({ message, fromSelf, open, onDelete, onClose, onExited }) {
   const [canDeleteForEveryone] = useState(
     () =>
       fromSelf &&
@@ -21,13 +21,15 @@ export default function DeleteDialog({ message, fromSelf, onDelete, onClose }) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       fullWidth
       maxWidth="xs"
       aria-labelledby="delete-title"
       slotProps={{
+        transition: { onExited },
         paper: {
+          inert: !open, // no second click while it closes
           sx: { maxWidth: 340, borderRadius: 1, bgcolor: "chat.panel" },
         },
       }}

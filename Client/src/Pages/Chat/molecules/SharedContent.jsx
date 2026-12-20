@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { FileIcon, ImageIcon, LinkIcon } from "@/Components/atoms/Icons";
+import { SwapPane } from "@/Components/atoms";
 import { EmptyState, SegmentedControl } from "@/Components/common";
 import { formatListTime } from "@/utils/helpers";
 import MessageAttachment from "./MessageAttachment";
@@ -49,23 +50,31 @@ function LinkRow({ href, createdAt }) {
 
 /** Everything shared in a chat. `shared` comes from getSharedContent. */
 export default function SharedContent({ shared }) {
-  const [tab, setTab] = useState("media");
+  const [{ tab, from }, setState] = useState({ tab: "media", from: "right" });
   const { label, Icon } = TABS.find(({ key }) => key === tab);
   const items = shared[tab];
 
+  // The new tab comes from the side its button is on
+  const changeTab = (key) => {
+    const indexOf = (wanted) => TABS.findIndex((item) => item.key === wanted);
+    setState({ tab: key, from: indexOf(key) > indexOf(tab) ? "right" : "left" });
+  };
+
   return (
     <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 2, p: 2 }}>
-      <SegmentedControl label="Kind" options={TABS} value={tab} onChange={setTab} />
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-        {items.length === 0 && <EmptyState icon={Icon} description={`No ${label.toLowerCase()} in this chat yet`} />}
-        <Box sx={{ display: "grid", gap: 1, gridTemplateColumns: tab === "media" ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)" }}>
-          {tab === "links"
-            ? items.map(({ key, ...link }) => <LinkRow key={key} {...link} />)
-            : items.map(({ _id, attachment }) => (
-                <MessageAttachment key={_id} attachment={attachment} sx={tab === "media" ? { ...fullSx, aspectRatio: "1" } : fullSx} />
-              ))}
+      <SegmentedControl label="Kind" options={TABS} value={tab} onChange={changeTab} />
+      <SwapPane paneKey={tab} from={from}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+          {items.length === 0 && <EmptyState icon={Icon} description={`No ${label.toLowerCase()} in this chat yet`} />}
+          <Box sx={{ display: "grid", gap: 1, gridTemplateColumns: tab === "media" ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)" }}>
+            {tab === "links"
+              ? items.map(({ key, ...link }) => <LinkRow key={key} {...link} />)
+              : items.map(({ _id, attachment }) => (
+                  <MessageAttachment key={_id} attachment={attachment} sx={tab === "media" ? { ...fullSx, aspectRatio: "1" } : fullSx} />
+                ))}
+          </Box>
         </Box>
-      </Box>
+      </SwapPane>
     </Box>
   );
 }

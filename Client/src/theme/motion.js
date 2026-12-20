@@ -17,6 +17,13 @@ export const entrances = {
   small: { opacity: 0, scale: 0.8 },
 };
 
+/** Where it goes when something from that side takes its place. Used by <SwapPane from="...">. */
+export const exits = {
+  fade: entrances.fade,
+  left: entrances.right,
+  right: entrances.left,
+};
+
 export const SHOWN = { opacity: 1, x: 0, y: 0, scale: 1 };
 
 /** For loading states: they show up a moment later, so quick loads do not flash. Style for `sx`. */

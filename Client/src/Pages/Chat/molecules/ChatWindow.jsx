@@ -9,6 +9,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { Expand } from "@/Components/atoms";
 import { CloseIcon } from "@/Components/atoms/Icons";
+import useOverlay from "@/hooks/useOverlay";
 import ChatHeader from "./ChatHeader";
 import ContactInfo from "./ContactInfo";
 import DeleteDialog from "./DeleteDialog";
@@ -36,10 +37,10 @@ export default function ChatWindow({
 }) {
   const [search, setSearch] = useState(null); // null while the search bar is closed
   const [infoOpen, setInfoOpen] = useState(false);
-  const [menu, setMenu] = useState(null); // { message, anchorEl } while open
+  const menu = useOverlay(); // of { message, anchorEl }
   const [replyToId, setReplyToId] = useState(null);
-  const [forwarding, setForwarding] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  const forwarding = useOverlay(); // of a message
+  const deleting = useOverlay(); // of a message
   // Looked up, so the reply ends if that message is deleted
   const replyTo = messages.find(
     ({ _id, deleted }) => _id === replyToId && !deleted,
@@ -142,7 +143,7 @@ export default function ChatWindow({
           messages={visibleMessages}
           loading={loading}
           {...people}
-          onOpenMenu={setMenu}
+          onOpenMenu={menu.show}
           onReact={onReact}
           onJump={jumpTo}
           emptyText={
@@ -181,30 +182,30 @@ export default function ChatWindow({
           <ChatInput onSend={send} replyToId={replyTo?._id} />
         </Suspense>
       </Box>
-      {menu && (
+      {menu.value && (
         <MessageMenu
-          {...menu}
+          {...menu.value}
+          {...menu.props}
           currentUserId={currentUserId}
-          onClose={() => setMenu(null)}
           onReact={onReact}
           onReply={({ _id }) => setReplyToId(_id)}
-          onForward={setForwarding}
+          onForward={forwarding.show}
           onToggleStar={onToggleStar}
-          onDelete={setDeleting}
+          onDelete={deleting.show}
         />
       )}
-      {forwarding && (
+      {forwarding.value && (
         <ForwardDialog
-          onForward={(users) => onForward(forwarding._id, users)}
-          onClose={() => setForwarding(null)}
+          onForward={(users) => onForward(forwarding.value._id, users)}
+          {...forwarding.props}
         />
       )}
-      {deleting && (
+      {deleting.value && (
         <DeleteDialog
-          message={deleting}
-          fromSelf={deleting.sender === currentUserId}
+          message={deleting.value}
+          fromSelf={deleting.value.sender === currentUserId}
           onDelete={onDelete}
-          onClose={() => setDeleting(null)}
+          {...deleting.props}
         />
       )}
       <AnimatePresence initial={false}>

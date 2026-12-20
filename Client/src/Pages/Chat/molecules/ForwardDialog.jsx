@@ -12,7 +12,7 @@ import { MAX_FORWARD_CHATS } from "../Services/constants";
 import UserList from "./UserList";
 
 /** Chooses who gets a copy of a message. `onForward(users)` resolves to true when sent. */
-export default function ForwardDialog({ onForward, onClose }) {
+export default function ForwardDialog({ open, onForward, onClose, onExited }) {
   const { search, setSearch, results } = useUserSearch();
   const [chosen, setChosen] = useState([]); // whole users, so they survive a new search
   const [sending, setSending] = useState(false);
@@ -32,12 +32,16 @@ export default function ForwardDialog({ onForward, onClose }) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       fullWidth
       maxWidth="xs"
       slotProps={{
-        paper: { sx: { height: 560, borderRadius: 1, bgcolor: "chat.panel" } },
+        transition: { onExited },
+        paper: {
+          inert: !open, // no second click while it closes
+          sx: { height: 560, borderRadius: 1, bgcolor: "chat.panel" },
+        },
       }}
     >
       <DialogTitle sx={{ pb: 1 }}>Forward to</DialogTitle>

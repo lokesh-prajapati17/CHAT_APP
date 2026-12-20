@@ -1,8 +1,13 @@
+import { useId } from "react";
+import Box from "@mui/material/Box";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import { ActivePill } from "@/Components/atoms";
 
 /** A row of short choices: `options` is [{ key, label }]. */
 export default function SegmentedControl({ label, options, value, onChange }) {
+  const group = useId();
+
   return (
     <ToggleButtonGroup
       exclusive
@@ -25,6 +30,7 @@ export default function SegmentedControl({ label, options, value, onChange }) {
           value={key}
           sx={{
             "&&": { border: 0, borderRadius: 1, m: 0 },
+            "&&.Mui-selected": { bgcolor: "transparent" }, // the pill shows it
             px: 2,
             py: 1,
             bgcolor: "transparent",
@@ -33,7 +39,12 @@ export default function SegmentedControl({ label, options, value, onChange }) {
             fontWeight: 700,
           }}
         >
-          {text}
+          {key === value && (
+            <ActivePill group={group} sx={{ bgcolor: "chat.accentSoft" }} />
+          )}
+          <Box component="span" sx={{ position: "relative" }}>
+            {text}
+          </Box>
         </ToggleButton>
       ))}
     </ToggleButtonGroup>

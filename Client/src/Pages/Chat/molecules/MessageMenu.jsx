@@ -42,12 +42,14 @@ const copyText = async ({ text }) => {
   }
 };
 
-/** Reactions and actions for `message`. Mount it while open; `anchorEl` is the button that opened it. */
+/** Reactions and actions for `message`. `anchorEl` is the button that opened it. */
 export default function MessageMenu({
   message,
   anchorEl,
   currentUserId,
+  open,
   onClose,
+  onExited,
   onReact,
   onReply,
   onForward,
@@ -72,8 +74,9 @@ export default function MessageMenu({
   if (pickerOpen) {
     return (
       <EmojiPopover
-        anchorEl={anchorEl}
+        anchorEl={open ? anchorEl : null}
         onClose={onClose}
+        onExited={onExited}
         onPick={(emoji) => run(onReact, emoji)()}
       />
     );
@@ -103,13 +106,15 @@ export default function MessageMenu({
 
   return (
     <Popover
-      open
+      open={open}
       anchorEl={anchorEl}
       onClose={onClose}
       anchorOrigin={{ vertical: "bottom", horizontal: side }}
       transformOrigin={{ vertical: "top", horizontal: side }}
       slotProps={{
+        transition: { onExited },
         paper: {
+          inert: !open, // no second click while it closes
           sx: {
             display: "flex",
             flexDirection: "column",
