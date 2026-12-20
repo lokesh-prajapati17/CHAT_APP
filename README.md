@@ -80,8 +80,9 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | POST   | `/api/auth/refresh`              | uses the cookie                    |
 | POST   | `/api/auth/logout`               | uses the cookie                    |
 | GET    | `/api/auth/username-available`   | `?username=`                       |
-| PUT    | `/api/users/me`                  | `{ fullName?, username?, email? }` |
+| PUT    | `/api/users/me`                  | `{ fullName?, username?, email?, about?, phone? }` (empty `about` or `phone` clears it) |
 | PUT    | `/api/users/me/avatar`           | multipart, field `image`           |
+| DELETE | `/api/users/me/avatar`           | removes the photo                  |
 | PUT    | `/api/users/me/settings`         | `{ appearance: { mode?, theme?, accent?, chatColor?, wallpaper? } }` |
 | GET    | `/api/users/me/chats`            | `?search=&filter=` (`all`, `unread`, `favourites`, `groups`): people already chatted with, newest first |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |

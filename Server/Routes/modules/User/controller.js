@@ -8,9 +8,10 @@ import sendResponse from "../../../utils/sendResponse.js";
 import { escapeRegex } from "../../../utils/validators.js";
 import { validateUserFields } from "./validation.js";
 
-// Emails are shown only to people who already have a chat together.
-const SEARCH_FIELDS = "fullName username avatarImage createdAt";
-const CHAT_FIELDS = `${SEARCH_FIELDS} email`;
+// Emails and phone numbers are shown only to people who already have a chat together.
+const SEARCH_FIELDS = "fullName username avatarImage about createdAt";
+const CHAT_FIELDS = `${SEARCH_FIELDS} email phone`;
+const PROFILE_FIELDS = ["fullName", "username", "email", "about", "phone"];
 const UPLOADS_URL_PREFIX = "/uploads/";
 const USER_SEARCH_LIMIT = 20;
 const CHAT_FILTERS = ["all", "unread", "favourites", "groups"];
@@ -70,9 +71,9 @@ export const getUsers = async (req, res) => {
   sendResponse(res, { data: users });
 };
 
-// PUT /api/users/me   { fullName?, username?, email? }
+// PUT /api/users/me   { fullName?, username?, email?, about?, phone? }
 export const updateUser = async (req, res) => {
-  const fields = ["fullName", "username", "email"].filter(
+  const fields = PROFILE_FIELDS.filter(
     (field) => req.body?.[field] !== undefined,
   );
   const updates = validateUserFields(req.body, fields);
@@ -134,4 +135,14 @@ export const updateAvatar = async (req, res) => {
   await removeUploadedFile(previousAvatar);
 
   sendResponse(res, { message: "Avatar updated", data: user });
+};
+
+// DELETE /api/users/me/avatar
+export const removeAvatar = async (req, res) => {
+  const previous = await User.findByIdAndUpdate(req.userId, { avatarImage: "" });
+  if (!previous) throw ApiError.notFound("User not found");
+  await removeUploadedFile(previous.avatarImage);
+
+  const user = await User.findById(req.userId);
+  sendResponse(res, { message: "Avatar removed", data: user });
 };

@@ -226,25 +226,29 @@ export default function ContactInfo({
                 <ActionTile Icon={SearchIcon} label="Search" onClick={onSearch} />
               </Box>
 
-              {/* People found through New chat have no email until a chat exists */}
-              {(contact.email || contact.createdAt) && (
+              {/* People found through New chat have no email or phone until a chat exists */}
+              {(contact.about || contact.email || contact.createdAt) && (
                 <Box sx={{ ...cardSx, p: 2 }}>
                   <Typography
                     sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
                   >
                     About
                   </Typography>
-                  {contact.email && (
-                    <Typography
-                      sx={{
-                        fontSize: 14.5,
-                        fontWeight: 600,
-                        overflowWrap: "anywhere",
-                      }}
-                    >
-                      {contact.email}
-                    </Typography>
-                  )}
+                  {[contact.about, contact.email, contact.phone]
+                    .filter(Boolean)
+                    .map((detail) => (
+                      <Typography
+                        key={detail}
+                        sx={{
+                          mb: 0.5,
+                          fontSize: 14.5,
+                          fontWeight: 600,
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {detail}
+                      </Typography>
+                    ))}
                   {contact.createdAt && (
                     <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
                       Joined {formatDay(contact.createdAt)}

@@ -1,8 +1,6 @@
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import CheckCircle from "@mui/icons-material/CheckCircle";
 import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import { AppButton, FormTextField } from "@/Components/atoms";
 import { APP_NAME } from "@/config";
@@ -13,7 +11,7 @@ import AuthFooterLink from "./molecules/AuthFooterLink";
 import FormAlert from "./molecules/FormAlert";
 import PasswordStrength from "./molecules/PasswordStrength";
 import PhotoField from "./molecules/PhotoField";
-import useUsernameStatus from "./hooks/useUsernameStatus";
+import UsernameField from "./molecules/UsernameField";
 import userApiServices from "./Services/userApiServices";
 import {
   REGISTER_DEFAULTS,
@@ -23,19 +21,6 @@ import {
 import { showFieldErrors } from "./utils/formErrors";
 
 const SERVER_FIELDS = ["fullName", "username", "email", "password"];
-
-const USERNAME_HINTS = {
-  checking: "Checking availability…",
-  available: "Username is available",
-};
-const USERNAME_ICONS = {
-  checking: <CircularProgress size={18} color="inherit" />,
-  available: (
-    <Box component="span" sx={{ display: "flex", color: "success.main" }}>
-      <CheckCircle fontSize="small" />
-    </Box>
-  ),
-};
 
 /** Two fields side by side, stacked on phones. */
 const pairSx = {
@@ -56,11 +41,10 @@ export default function Register() {
     resolver: yupResolver(REGISTER_SCHEMA),
     defaultValues: REGISTER_DEFAULTS,
   });
-  const [fullName, username, password] = useWatch({
+  const [fullName, password] = useWatch({
     control,
-    name: ["fullName", "username", "password"],
+    name: ["fullName", "password"],
   });
-  const usernameStatus = useUsernameStatus(username);
 
   // Runs after the account exists, so a failed photo never blocks signing up.
   const uploadAvatar = async (file) => {
@@ -113,22 +97,7 @@ export default function Register() {
               autoComplete="name"
               autoFocus
             />
-            <FormTextField
-              name="username"
-              control={control}
-              label="Username"
-              autoComplete="username"
-              helperText={
-                USERNAME_HINTS[usernameStatus] ??
-                "3 to 20 letters, numbers, _ or ."
-              }
-              errorText={
-                usernameStatus === "taken"
-                  ? "This username is already in use"
-                  : undefined
-              }
-              endAdornment={USERNAME_ICONS[usernameStatus]}
-            />
+            <UsernameField control={control} />
           </Box>
           <FormTextField
             name="email"

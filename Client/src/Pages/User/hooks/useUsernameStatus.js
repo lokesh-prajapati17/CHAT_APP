@@ -5,15 +5,21 @@ import { USERNAME_RULE } from "../Services/constants";
 
 const CHECK_DELAY_MS = 400;
 
-/** "checking", "available" or "taken" while typing; null when there is nothing to say. */
-export default function useUsernameStatus(input) {
+const isSame = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * "checking", "available" or "taken" while typing; null when there is nothing to say,
+ * as for `ownUsername`, the one the user already has.
+ */
+export default function useUsernameStatus(input, ownUsername = "") {
   const username = input.trim();
   const settled = useDebounce(username, CHECK_DELAY_MS);
   const [result, setResult] = useState({ username: "", status: null });
   const isValid = USERNAME_RULE.isValidSync(username);
 
   useEffect(() => {
-    if (!USERNAME_RULE.isValidSync(settled)) return undefined;
+    if (!USERNAME_RULE.isValidSync(settled) || isSame(settled, ownUsername))
+      return undefined;
     const controller = new AbortController();
     userApiServices
       .isUsernameAvailable(settled, { signal: controller.signal })
@@ -29,8 +35,8 @@ export default function useUsernameStatus(input) {
           !error.isCanceled && setResult({ username: settled, status: null }),
       );
     return () => controller.abort();
-  }, [settled]);
+  }, [settled, ownUsername]);
 
-  if (!isValid) return null;
+  if (!isValid || isSame(username, ownUsername)) return null;
   return result.username === username ? result.status : "checking";
 }

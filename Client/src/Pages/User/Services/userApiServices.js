@@ -34,6 +34,8 @@ const userApiServices = {
   updateAvatar: (imageFile) =>
     ApiServices.callFormdataPut(USER_URLS.AVATAR, { image: imageFile }),
 
+  removeAvatar: () => ApiServices.callDelete(USER_URLS.AVATAR),
+
   /** `patch` holds only what changed, e.g. { appearance: { mode: "dark" } }. */
   updateSettings: (patch) => ApiServices.callPut(USER_URLS.SETTINGS, patch),
 };

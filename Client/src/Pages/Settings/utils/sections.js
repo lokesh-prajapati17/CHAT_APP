@@ -10,7 +10,7 @@ export const SETTINGS_SECTIONS = [
   {
     key: "profile",
     label: "Profile",
-    description: "Photo, name, username, email",
+    description: "Photo, name, about, contact details",
     Icon: UserIcon,
     Component: ProfileSection,
   },

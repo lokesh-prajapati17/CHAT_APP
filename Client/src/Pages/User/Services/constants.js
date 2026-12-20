@@ -7,6 +7,7 @@ export const USER_PATHS = {
 
 // Keep these rules in step with the server's User/validation.js.
 export const PASSWORD_MIN_LENGTH = 8;
+export const ABOUT_MAX_LENGTH = 140;
 const PASSWORD_MAX_BYTES = 72;
 
 const fullNameRule = yup
@@ -27,6 +28,19 @@ const emailRule = yup
   .trim()
   .required("Email is required")
   .email("Enter a valid email");
+
+const aboutRule = yup
+  .string()
+  .trim()
+  .max(ABOUT_MAX_LENGTH, `About must be at most ${ABOUT_MAX_LENGTH} characters`);
+
+const phoneRule = yup
+  .string()
+  .test(
+    "phone",
+    "Enter a valid phone number",
+    (value = "") => /^(\+?\d{7,15})?$/.test(value.replace(/[\s()-]/g, "")),
+  );
 
 const passwordRule = yup
   .string()
@@ -64,11 +78,16 @@ export const REGISTER_SCHEMA = yup.object({
     ),
 });
 
+/** Value of the profile form's `avatar` when the saved photo should go. */
+export const PHOTO_REMOVED = "removed";
+
 export const PROFILE_SCHEMA = yup.object({
   avatar: yup.mixed().nullable(),
   fullName: fullNameRule,
   username: USERNAME_RULE,
   email: emailRule,
+  about: aboutRule,
+  phone: phoneRule,
 });
 
 export const LOGIN_DEFAULTS = { identifier: "", password: "", remember: false };
