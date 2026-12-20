@@ -13,17 +13,15 @@ import {
   FileIcon,
   ImageIcon,
   LinkIcon,
-  PhoneIcon,
   SearchIcon,
   StarIcon,
   TimerIcon,
-  VideoIcon,
 } from "@/Components/atoms/Icons";
 import { PaneHeader } from "@/Components/common";
 import { entrances, SHOWN } from "@/theme/motion";
 import { fillGradient } from "@/theme/tokens";
 import { comingSoon } from "@/utils/comingSoon";
-import { formatDay, formatListTime, getDisplayName } from "@/utils/helpers";
+import { formatDay, formatListTime, getDisplayName, getMessageText } from "@/utils/helpers";
 
 const cardSx = {
   border: 1,
@@ -283,7 +281,7 @@ export default function ContactInfo({
                     noWrap
                     sx={{ flex: 1, fontSize: 13.5 }}
                   >
-                    {message.text}
+                    {getMessageText(message)}
                   </Typography>
                   <Typography
                     component="span"

@@ -8,7 +8,10 @@ export default function PasswordStrength({ password }) {
   const { label, color, level } = getPasswordStrength(password);
 
   return (
-    <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+    <Box
+      component="span"
+      sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+    >
       {SEGMENTS.map((segment) => (
         <Box
           key={segment}

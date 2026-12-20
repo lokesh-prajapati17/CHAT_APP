@@ -3,7 +3,13 @@ import Typography from "@mui/material/Typography";
 import { getDisplayName, getMessageText } from "@/utils/helpers";
 
 /** Short version of the message being replied to. Its colours follow the text around it. */
-export default function QuotedMessage({ message, currentUserId, contact, sx, ...props }) {
+export default function QuotedMessage({
+  message,
+  currentUserId,
+  contact,
+  sx,
+  ...props
+}) {
   return (
     <Box
       {...props}
@@ -19,10 +25,18 @@ export default function QuotedMessage({ message, currentUserId, contact, sx, ...
         ...sx,
       }}
     >
-      <Typography component="span" noWrap sx={{ display: "block", fontSize: 12.5, fontWeight: 800 }}>
+      <Typography
+        component="span"
+        noWrap
+        sx={{ display: "block", fontSize: 12.5, fontWeight: 800 }}
+      >
         {message.sender === currentUserId ? "You" : getDisplayName(contact)}
       </Typography>
-      <Typography component="span" noWrap sx={{ display: "block", fontSize: 13 }}>
+      <Typography
+        component="span"
+        noWrap
+        sx={{ display: "block", fontSize: 13 }}
+      >
         {getMessageText(message)}
       </Typography>
     </Box>

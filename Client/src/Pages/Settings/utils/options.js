@@ -1,5 +1,10 @@
 import { accents, themes } from "@/theme/palettes";
-import { chatColors, fillGradient, getWallpaper, wallpapers } from "@/theme/tokens";
+import {
+  chatColors,
+  fillGradient,
+  getWallpaper,
+  wallpapers,
+} from "@/theme/tokens";
 
 /** Choices for each field of settings.appearance. `tokens` are the colours of the look being edited. */
 
@@ -11,7 +16,11 @@ export const MODE_OPTIONS = [
 
 /** Every theme, in its "light" or "dark" version. */
 export const getThemeOptions = ({ mode }) =>
-  Object.entries(themes).map(([key, theme]) => ({ key, label: theme.label, ...theme[mode] }));
+  Object.entries(themes).map(([key, theme]) => ({
+    key,
+    label: theme.label,
+    ...theme[mode],
+  }));
 
 export const getAccentOptions = ({ mode }, { theme }) =>
   Object.entries(accents).map(([key, accent]) => ({
@@ -28,4 +37,8 @@ export const getChatColorOptions = ({ mode, fill }) =>
   }));
 
 export const getWallpaperOptions = (tokens) =>
-  Object.entries(wallpapers).map(([key, { label }]) => ({ key, label, background: getWallpaper(key, tokens) }));
+  Object.entries(wallpapers).map(([key, { label }]) => ({
+    key,
+    label,
+    background: getWallpaper(key, tokens),
+  }));

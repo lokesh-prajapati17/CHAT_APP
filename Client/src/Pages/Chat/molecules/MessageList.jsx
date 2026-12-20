@@ -7,7 +7,13 @@ import { formatDay } from "@/utils/helpers";
 import MessageBubble from "./MessageBubble";
 
 /** Other props, such as `onOpenMenu`, go to every MessageBubble. Keep them stable, so only changed bubbles render. */
-export default function MessageList({ messages, loading, currentUserId, emptyText, ...bubbleProps }) {
+export default function MessageList({
+  messages,
+  loading,
+  currentUserId,
+  emptyText,
+  ...bubbleProps
+}) {
   const scrollRef = useRef(null);
   const atBottom = useRef(true);
   const shownMessageId = useRef(null); // the last message at the previous scroll
@@ -19,7 +25,8 @@ export default function MessageList({ messages, loading, currentUserId, emptyTex
     if (loading) return;
     const isNew = lastMessageId !== shownMessageId.current;
     if (!isNew && !atBottom.current) return;
-    const behavior = shownMessageId.current && !reduceMotion ? "smooth" : "instant";
+    const behavior =
+      shownMessageId.current && !reduceMotion ? "smooth" : "instant";
     const list = scrollRef.current;
     list.scrollTo({ top: list.scrollHeight, behavior });
     shownMessageId.current = lastMessageId;
@@ -37,19 +44,28 @@ export default function MessageList({ messages, loading, currentUserId, emptyTex
   }, [loading]);
 
   const handleScroll = ({ currentTarget: list }) => {
-    atBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    atBottom.current =
+      list.scrollHeight - list.scrollTop - list.clientHeight < 40;
   };
 
   if (loading) {
     return (
-      <Box sx={{ flex: 1, background: (theme) => theme.palette.chat.wallpaper }}>
+      <Box
+        sx={{ flex: 1, background: (theme) => theme.palette.chat.wallpaper }}
+      >
         <Loader />
       </Box>
     );
   }
 
   return (
-    <Box sx={{ flex: 1, minHeight: 0, background: (theme) => theme.palette.chat.wallpaper }}>
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        background: (theme) => theme.palette.chat.wallpaper,
+      }}
+    >
       <Reveal
         ref={scrollRef}
         onScroll={handleScroll}
@@ -65,7 +81,10 @@ export default function MessageList({ messages, loading, currentUserId, emptyTex
         {/* Pushes short conversations to the bottom, next to the input */}
         <Box sx={{ mt: "auto" }} />
         {messages.length === 0 && (
-          <Chip label={emptyText} sx={{ my: "auto", mx: "auto", bgcolor: "background.paper" }} />
+          <Chip
+            label={emptyText}
+            sx={{ my: "auto", mx: "auto", bgcolor: "background.paper" }}
+          />
         )}
         {messages.map((message, index) => {
           const day = formatDay(message.createdAt);
@@ -75,8 +94,23 @@ export default function MessageList({ messages, loading, currentUserId, emptyTex
           return (
             <Fragment key={message._id}>
               {showDay && (
-                <Box sx={{ display: "flex", justifyContent: "center", my: (theme) => theme.space.item }}>
-                  <Chip label={day.toUpperCase()} size="small" sx={{ height: 26, px: 0.5, fontSize: 11.5, bgcolor: "background.paper" }} />
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    my: (theme) => theme.space.item,
+                  }}
+                >
+                  <Chip
+                    label={day.toUpperCase()}
+                    size="small"
+                    sx={{
+                      height: 26,
+                      px: 0.5,
+                      fontSize: 11.5,
+                      bgcolor: "background.paper",
+                    }}
+                  />
                 </Box>
               )}
               <MessageBubble

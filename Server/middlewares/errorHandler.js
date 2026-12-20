@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import multer from "multer";
 import ApiError from "../utils/ApiError.js";
 import config from "../config/index.js";
@@ -8,7 +9,10 @@ export const notFound = (req, _res, next) => {
 
 // Express 5 forwards rejected promises from async handlers here automatically.
 // eslint-disable-next-line no-unused-vars
-export const errorHandler = (err, _req, res, _next) => {
+export const errorHandler = (err, req, res, _next) => {
+  // The request failed, so nothing uses the file it uploaded.
+  if (req.file) fs.unlink(req.file.path, () => {});
+
   let statusCode = err.statusCode || 500;
   let message = err.message || "Internal server error";
   let errors = err instanceof ApiError ? err.errors : undefined;

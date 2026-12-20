@@ -13,11 +13,19 @@ export default function ThemePicker({ label, options, value, onChange }) {
       sx={{
         display: "grid",
         gap: (theme) => theme.space.edge,
-        gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(3, minmax(0, 1fr))" },
+        gridTemplateColumns: {
+          xs: "repeat(2, minmax(0, 1fr))",
+          sm: "repeat(3, minmax(0, 1fr))",
+        },
       }}
     >
       {options.map(({ key, ...theme }) => (
-        <ThemeCard key={key} theme={theme} selected={key === value} onClick={() => onChange(key)} />
+        <ThemeCard
+          key={key}
+          theme={theme}
+          selected={key === value}
+          onClick={() => onChange(key)}
+        />
       ))}
     </Box>
   );
@@ -37,7 +45,9 @@ function ThemeCard({ theme, selected, onClick }) {
         borderColor: selected ? "primary.main" : "divider",
         borderRadius: 1,
         bgcolor: "chat.surface",
-        "&:hover, &.Mui-focusVisible": { borderColor: selected ? "primary.main" : "chat.accentLine" },
+        "&:hover, &.Mui-focusVisible": {
+          borderColor: selected ? "primary.main" : "chat.accentLine",
+        },
       }}
     >
       <Box
@@ -52,7 +62,14 @@ function ThemeCard({ theme, selected, onClick }) {
           background: chatGlow(theme, 0.5),
         }}
       >
-        <Box sx={{ width: "62%", height: 14, borderRadius: bubbleRadius.in, bgcolor: theme.inBubble }} />
+        <Box
+          sx={{
+            width: "62%",
+            height: 14,
+            borderRadius: bubbleRadius.in,
+            bgcolor: theme.inBubble,
+          }}
+        />
         <Box
           sx={{
             alignSelf: "flex-end",
@@ -63,7 +80,15 @@ function ThemeCard({ theme, selected, onClick }) {
           }}
         />
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minHeight: 44, px: 1.5 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          minHeight: 44,
+          px: 1.5,
+        }}
+      >
         <Typography noWrap sx={{ flex: 1, fontSize: 14, fontWeight: 700 }}>
           {theme.label}
         </Typography>

@@ -51,6 +51,7 @@ export const refreshSession = () => {
 
 /** A token that is valid right now, refreshed first when it is about to expire. */
 export const getAccessToken = async () => {
-  if (session && session.expiresAt - Date.now() > RENEW_BEFORE_MS) return session.accessToken;
+  if (session && session.expiresAt - Date.now() > RENEW_BEFORE_MS)
+    return session.accessToken;
   return (await refreshSession()).accessToken;
 };

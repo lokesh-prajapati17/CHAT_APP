@@ -22,7 +22,9 @@ const matchesFilter = (contact, filter) => {
 };
 
 const matchesSearch = (contact, term) =>
-  [getDisplayName(contact), contact.username].some((name) => name.toLowerCase().includes(term));
+  [getDisplayName(contact), contact.username].some((name) =>
+    name.toLowerCase().includes(term),
+  );
 
 /** People the user has already chatted with, most recent first. */
 export default function ContactList({

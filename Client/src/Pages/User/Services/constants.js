@@ -22,13 +22,25 @@ export const USERNAME_RULE = yup
   .required("Username is required")
   .matches(/^[A-Za-z0-9_.]{3,20}$/, "Use 3 to 20 letters, numbers, _ or .");
 
-const emailRule = yup.string().trim().required("Email is required").email("Enter a valid email");
+const emailRule = yup
+  .string()
+  .trim()
+  .required("Email is required")
+  .email("Enter a valid email");
 
 const passwordRule = yup
   .string()
   .required("Password is required")
-  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
-  .test("max-bytes", "Password is too long", (value = "") => new TextEncoder().encode(value).length <= PASSWORD_MAX_BYTES);
+  .min(
+    PASSWORD_MIN_LENGTH,
+    `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+  )
+  .test(
+    "max-bytes",
+    "Password is too long",
+    (value = "") =>
+      new TextEncoder().encode(value).length <= PASSWORD_MAX_BYTES,
+  );
 
 export const LOGIN_SCHEMA = yup.object({
   identifier: yup.string().trim().required("Username or email is required"),
@@ -45,7 +57,11 @@ export const REGISTER_SCHEMA = yup.object({
   confirmPassword: yup
     .string()
     .required("Confirm your password")
-    .test("matches", "Passwords must match", (value, { parent }) => !value || value === parent.password),
+    .test(
+      "matches",
+      "Passwords must match",
+      (value, { parent }) => !value || value === parent.password,
+    ),
 });
 
 export const PROFILE_SCHEMA = yup.object({

@@ -24,14 +24,22 @@ export default function PhotoField({ name, file, onChange }) {
         borderRadius: 1,
       }}
     >
-      <UserAvatar user={{ fullName: name }} src={previewUrl} size={sizes.avatar.form} />
+      <UserAvatar
+        user={{ fullName: name }}
+        src={previewUrl}
+        size={sizes.avatar.form}
+      />
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography sx={{ fontSize: 15, fontWeight: 700 }}>Profile photo</Typography>
+        <Typography sx={{ fontSize: 15, fontWeight: 700 }}>
+          Profile photo
+        </Typography>
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {file ? "Ready to upload" : "Optional"}
         </Typography>
       </Box>
-      <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end" }}>
+      <Box
+        sx={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end" }}
+      >
         {file && (
           <Button color="error" onClick={() => onChange(null)}>
             Remove

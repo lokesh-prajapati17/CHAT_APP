@@ -5,10 +5,24 @@ import ToastContent from "@/Components/atoms/ToastContent";
 const DURATIONS = { success: 3000, info: 4000, warning: 5000, error: 6000 };
 
 /** Problems interrupt a screen reader; the rest waits its turn. */
-const ROLES = { success: "status", info: "status", warning: "alert", error: "alert" };
+const ROLES = {
+  success: "status",
+  info: "status",
+  warning: "alert",
+  error: "alert",
+};
 
-const show = (type, message, { title, id = `${type}:${message}`, duration = DURATIONS[type] } = {}) => {
-  const options = { type, role: ROLES[type], data: { title, message }, autoClose: duration };
+const show = (
+  type,
+  message,
+  { title, id = `${type}:${message}`, duration = DURATIONS[type] } = {},
+) => {
+  const options = {
+    type,
+    role: ROLES[type],
+    data: { title, message },
+    autoClose: duration,
+  };
   // The same toast again: keep the one on screen instead of stacking copies.
   if (toast.isActive(id)) toast.update(id, options);
   else toast(ToastContent, { ...options, toastId: id });

@@ -15,6 +15,7 @@ export const getPasswordStrength = (password) => {
     /[a-z]/.test(password) && /[A-Z]/.test(password),
     /\d/.test(password) && /[^A-Za-z0-9]/.test(password),
   ].filter(Boolean).length;
-  const score = password.length < PASSWORD_MIN_LENGTH || isRepetitive ? 0 : points;
+  const score =
+    password.length < PASSWORD_MIN_LENGTH || isRepetitive ? 0 : points;
   return { ...LEVELS[score], level: score + 1 };
 };

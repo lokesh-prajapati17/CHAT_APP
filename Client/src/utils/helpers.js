@@ -52,5 +52,21 @@ export const getInitials = (name = "") =>
     .map((word) => word[0].toUpperCase())
     .join("");
 
-export const getMessageText = ({ text, deleted }) =>
-  deleted ? "This message was deleted" : text;
+/** "Plan 2026.PDF" -> "pdf" */
+export const getExtension = (name) =>
+  name.includes(".") ? name.split(".").pop().toLowerCase() : "";
+
+/** "1.4 MB" */
+export const formatFileSize = (bytes) =>
+  bytes < 1024 * 1024
+    ? `${Math.ceil(bytes / 1024)} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+const ATTACHMENT_LABELS = { image: "📷 Photo", video: "🎥 Video" };
+
+/** The message in one line. An attachment without text gets a label. */
+export const getMessageText = ({ text, deleted, attachment }) => {
+  if (deleted) return "This message was deleted";
+  if (text || !attachment) return text;
+  return ATTACHMENT_LABELS[attachment.kind] ?? `📄 ${attachment.name}`;
+};

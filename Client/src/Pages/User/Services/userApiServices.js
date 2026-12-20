@@ -7,21 +7,32 @@ const GUEST = { skipAuth: true };
 const userApiServices = {
   /** register and login resolve to { user, accessToken, expiresIn }. */
   register: ({ fullName, username, email, password }) =>
-    ApiServices.callPost(USER_URLS.REGISTER, { fullName, username, email, password }, GUEST),
+    ApiServices.callPost(
+      USER_URLS.REGISTER,
+      { fullName, username, email, password },
+      GUEST,
+    ),
 
   login: ({ identifier, password, remember }) =>
-    ApiServices.callPost(USER_URLS.LOGIN, { identifier, password, remember }, GUEST),
+    ApiServices.callPost(
+      USER_URLS.LOGIN,
+      { identifier, password, remember },
+      GUEST,
+    ),
 
   logout: () => ApiServices.callPost(USER_URLS.LOGOUT, undefined, GUEST),
 
   isUsernameAvailable: (username, config) =>
-    ApiServices.callGet(USER_URLS.USERNAME_AVAILABLE, { username }, { ...config, ...GUEST }).then(
-      ({ available }) => available,
-    ),
+    ApiServices.callGet(
+      USER_URLS.USERNAME_AVAILABLE,
+      { username },
+      { ...config, ...GUEST },
+    ).then(({ available }) => available),
 
   updateUser: (payload) => ApiServices.callPut(USER_URLS.ME, payload),
 
-  updateAvatar: (imageFile) => ApiServices.callFormdataPut(USER_URLS.AVATAR, { image: imageFile }),
+  updateAvatar: (imageFile) =>
+    ApiServices.callFormdataPut(USER_URLS.AVATAR, { image: imageFile }),
 
   /** `patch` holds only what changed, e.g. { appearance: { mode: "dark" } }. */
   updateSettings: (patch) => ApiServices.callPut(USER_URLS.SETTINGS, patch),

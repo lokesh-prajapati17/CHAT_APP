@@ -5,7 +5,17 @@ import { CHAT_FILTERS } from "../Services/constants";
 
 export default function ChatFilters({ value, onChange }) {
   return (
-    <Box role="group" aria-label="Filter chats" sx={{ display: "flex", flexWrap: "wrap", gap: (theme) => theme.space.row, px: (theme) => theme.space.edge, pb: (theme) => theme.space.item }}>
+    <Box
+      role="group"
+      aria-label="Filter chats"
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: (theme) => theme.space.row,
+        px: (theme) => theme.space.edge,
+        pb: (theme) => theme.space.item,
+      }}
+    >
       {Object.values(CHAT_FILTERS).map((filter) => {
         const selected = filter === value;
         return (

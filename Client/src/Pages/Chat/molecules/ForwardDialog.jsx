@@ -19,7 +19,8 @@ export default function ForwardDialog({ onForward, onClose }) {
 
   const toggle = (user) =>
     setChosen((prev) => {
-      if (prev.some(({ _id }) => _id === user._id)) return prev.filter(({ _id }) => _id !== user._id);
+      if (prev.some(({ _id }) => _id === user._id))
+        return prev.filter(({ _id }) => _id !== user._id);
       return prev.length < MAX_FORWARD_CHATS ? [...prev, user] : prev;
     });
 
@@ -35,16 +36,43 @@ export default function ForwardDialog({ onForward, onClose }) {
       onClose={onClose}
       fullWidth
       maxWidth="xs"
-      slotProps={{ paper: { sx: { height: 560, borderRadius: 1, bgcolor: "chat.panel" } } }}
+      slotProps={{
+        paper: { sx: { height: 560, borderRadius: 1, bgcolor: "chat.panel" } },
+      }}
     >
       <DialogTitle sx={{ pb: 1 }}>Forward to</DialogTitle>
-      <Box sx={{ px: (theme) => theme.space.edge, pb: (theme) => theme.space.item }}>
-        <SearchField autoFocus label="Search by name or username" value={search} onChange={setSearch} />
+      <Box
+        sx={{
+          px: (theme) => theme.space.edge,
+          pb: (theme) => theme.space.item,
+        }}
+      >
+        <SearchField
+          autoFocus
+          label="Search by name or username"
+          value={search}
+          onChange={setSearch}
+        />
       </Box>
-      <UserList {...results} selectedIds={chosen.map(({ _id }) => _id)} onSelect={toggle} />
-      <DialogActions sx={{ p: (theme) => theme.space.edge, borderTop: 1, borderColor: "divider" }}>
-        <Typography noWrap variant="body2" sx={{ flex: 1, color: "text.secondary" }}>
-          {chosen.map(getDisplayName).join(", ") || `Choose up to ${MAX_FORWARD_CHATS} people`}
+      <UserList
+        {...results}
+        selectedIds={chosen.map(({ _id }) => _id)}
+        onSelect={toggle}
+      />
+      <DialogActions
+        sx={{
+          p: (theme) => theme.space.edge,
+          borderTop: 1,
+          borderColor: "divider",
+        }}
+      >
+        <Typography
+          noWrap
+          variant="body2"
+          sx={{ flex: 1, color: "text.secondary" }}
+        >
+          {chosen.map(getDisplayName).join(", ") ||
+            `Choose up to ${MAX_FORWARD_CHATS} people`}
         </Typography>
         <Button onClick={onClose}>Cancel</Button>
         <AppButton loading={sending} disabled={!chosen.length} onClick={submit}>

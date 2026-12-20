@@ -73,8 +73,8 @@ export default function ChatWindow({
     [isWide, reduceMotion, accentSoft],
   );
 
-  const send = async (text) => {
-    const sent = await onSend(text, replyTo?._id);
+  const send = async (text, file) => {
+    const sent = await onSend(text, replyTo?._id, file);
     if (sent) setReplyToId(null);
     return sent;
   };
@@ -82,7 +82,7 @@ export default function ChatWindow({
   const people = { currentUserId, contact };
   const term = search?.trim().toLowerCase();
   const visibleMessages = term
-    ? messages.filter((m) => m.text.toLowerCase().includes(term))
+    ? messages.filter((m) => `${m.text} ${m.attachment?.name ?? ""}`.toLowerCase().includes(term))
     : messages;
 
   return (

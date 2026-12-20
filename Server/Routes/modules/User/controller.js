@@ -16,7 +16,7 @@ const USER_SEARCH_LIMIT = 20;
 
 const removeUploadedFile = async (publicUrl) => {
   if (!publicUrl?.startsWith(UPLOADS_URL_PREFIX)) return;
-  const filePath = path.join(config.uploadsDir, path.basename(publicUrl));
+  const filePath = path.join(config.profilesDir, path.basename(publicUrl));
   await fs.unlink(filePath).catch(() => {});
 };
 
@@ -109,10 +109,7 @@ export const updateAvatar = async (req, res) => {
   if (!req.file) throw ApiError.badRequest("No image uploaded");
 
   const user = await User.findById(req.userId);
-  if (!user) {
-    await fs.unlink(req.file.path).catch(() => {});
-    throw ApiError.notFound("User not found");
-  }
+  if (!user) throw ApiError.notFound("User not found");
 
   const previousAvatar = user.avatarImage;
   user.avatarImage = `${UPLOADS_URL_PREFIX}${req.file.filename}`;

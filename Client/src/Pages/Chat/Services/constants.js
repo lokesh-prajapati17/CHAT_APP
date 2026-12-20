@@ -12,6 +12,8 @@ export const SOCKET_EVENTS = {
 };
 
 export const MAX_MESSAGE_LENGTH = 2000;
+export const MAX_ATTACHMENTS = 10; // sent at once, one message each
+export const MAX_ATTACHMENT_MB = 50; // must match the server's maxAttachmentSize
 export const MAX_FORWARD_CHATS = 5; // must match the server's Message/controller.js
 export const DELETE_FOR_EVERYONE_MS = 5 * 60 * 1000; // must match the server's Message/controller.js
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];

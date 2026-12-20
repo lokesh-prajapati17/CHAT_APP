@@ -30,24 +30,33 @@ export default function AuthCard({ title, subtitle, children }) {
           maxWidth: { xs: 560, md: 1000 },
           minHeight: { md: 620 },
           display: "grid",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 5fr) minmax(0, 7fr)" },
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "minmax(0, 5fr) minmax(0, 7fr)",
+          },
           overflow: "hidden",
           borderRadius: 1,
           bgcolor: "chat.panel",
           border: 1,
           borderColor: "divider",
-          boxShadow: (theme) => `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
+          boxShadow: (theme) =>
+            `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
         }}
       >
         <AuthShowcase animated={!isSwitching} />
-        <Reveal from="right" sx={{ alignSelf: "center", p: { xs: 2.5, sm: 4, md: 5 } }}>
+        <Reveal
+          from="right"
+          sx={{ alignSelf: "center", p: { xs: 2.5, sm: 4, md: 5 } }}
+        >
           <Box sx={{ display: { md: "none" }, mb: 3 }}>
             <Logo />
           </Box>
           <Typography variant="h5" component="h1" sx={{ fontSize: 28 }}>
             {title}
           </Typography>
-          <Typography sx={{ color: "text.secondary", mt: 0.5, mb: 3 }}>{subtitle}</Typography>
+          <Typography sx={{ color: "text.secondary", mt: 0.5, mb: 3 }}>
+            {subtitle}
+          </Typography>
           {children}
         </Reveal>
       </Reveal>

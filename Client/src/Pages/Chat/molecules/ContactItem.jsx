@@ -5,7 +5,11 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { Reveal, UserAvatar } from "@/Components/atoms";
 import { transitions } from "@/theme/motion";
-import { formatListTime, getDisplayName, getMessageText } from "@/utils/helpers";
+import {
+  formatListTime,
+  getDisplayName,
+  getMessageText,
+} from "@/utils/helpers";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 

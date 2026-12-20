@@ -46,7 +46,14 @@ export default function SettingsMenu({ sections, activeKey }) {
           pb: (theme) => theme.space.edge,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: (theme) => theme.space.edge, pb: (theme) => theme.space.edge }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: (theme) => theme.space.edge,
+            pb: (theme) => theme.space.edge,
+          }}
+        >
           <UserAvatar user={user} size={sizes.avatar.md} />
           <Box sx={{ minWidth: 0 }}>
             <Typography noWrap variant="subtitle1" sx={{ fontWeight: 700 }}>
@@ -57,7 +64,10 @@ export default function SettingsMenu({ sections, activeKey }) {
             </Typography>
           </Box>
         </Box>
-        <List disablePadding sx={{ display: "grid", gap: (theme) => theme.space.row }}>
+        <List
+          disablePadding
+          sx={{ display: "grid", gap: (theme) => theme.space.row }}
+        >
           {sections.map(({ key, label, description, Icon }) => {
             const selected = isDesktop && key === activeKey;
             return (

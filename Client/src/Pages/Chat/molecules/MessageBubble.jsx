@@ -4,10 +4,16 @@ import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { Reveal } from "@/Components/atoms";
-import { ChevronIcon, DoubleTickIcon, ForwardIcon, StarIcon } from "@/Components/atoms/Icons";
+import {
+  ChevronIcon,
+  DoubleTickIcon,
+  ForwardIcon,
+  StarIcon,
+} from "@/Components/atoms/Icons";
 import { formatTime, getMessageText } from "@/utils/helpers";
 import { transitions } from "@/theme/motion";
 import { bubbleRadius, fillGradient } from "@/theme/tokens";
+import MessageAttachment from "./MessageAttachment";
 import MessageReactions from "./MessageReactions";
 import QuotedMessage from "./QuotedMessage";
 
@@ -32,8 +38,17 @@ const bubbleStyles = {
  * `grouped` moves the bubble closer to the one above, from the same sender.
  * Without `onOpenMenu` the bubble is only for show, as in previews.
  */
-function MessageBubble({ message, fromSelf, grouped = false, currentUserId, contact, onOpenMenu, onReact, onJump }) {
-  const { replyTo, reactions = [] } = message;
+function MessageBubble({
+  message,
+  fromSelf,
+  grouped = false,
+  currentUserId,
+  contact,
+  onOpenMenu,
+  onReact,
+  onJump,
+}) {
+  const { replyTo, attachment, reactions = [] } = message;
   // Loaded history uses a plain Box: animating every row would be slow.
   const Row = message.isNew ? Reveal : Box;
   const mutedColor = fromSelf ? "chat.outMuted" : "text.secondary";
@@ -65,7 +80,16 @@ function MessageBubble({ message, fromSelf, grouped = false, currentUserId, cont
         }}
       >
         {message.forwarded && (
-          <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, fontSize: 11.5, fontStyle: "italic", color: mutedColor }}>
+          <Typography
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.5,
+              fontSize: 11.5,
+              fontStyle: "italic",
+              color: mutedColor,
+            }}
+          >
             <ForwardIcon sx={{ fontSize: 13 }} />
             Forwarded
           </Typography>
@@ -80,17 +104,23 @@ function MessageBubble({ message, fromSelf, grouped = false, currentUserId, cont
             sx={{ width: "100%", mb: 0.5 }}
           />
         )}
-        <Typography
-          sx={{
-            fontSize: 14.5,
-            lineHeight: 1.45,
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-word",
-            ...(message.deleted && { fontStyle: "italic", color: mutedColor }),
-          }}
-        >
-          {getMessageText(message)}
-        </Typography>
+        {attachment && <MessageAttachment attachment={attachment} />}
+        {(message.text || message.deleted) && (
+          <Typography
+            sx={{
+              fontSize: 14.5,
+              lineHeight: 1.45,
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+              ...(message.deleted && {
+                fontStyle: "italic",
+                color: mutedColor,
+              }),
+            }}
+          >
+            {getMessageText(message)}
+          </Typography>
+        )}
         <Typography
           component="p"
           sx={{
@@ -104,7 +134,12 @@ function MessageBubble({ message, fromSelf, grouped = false, currentUserId, cont
             color: mutedColor,
           }}
         >
-          {message.starred && <StarIcon titleAccess="Starred" sx={{ fontSize: 12, fill: "currentColor" }} />}
+          {message.starred && (
+            <StarIcon
+              titleAccess="Starred"
+              sx={{ fontSize: 12, fill: "currentColor" }}
+            />
+          )}
           {formatTime(message.createdAt)}
           {fromSelf && (
             <DoubleTickIcon
@@ -123,7 +158,11 @@ function MessageBubble({ message, fromSelf, grouped = false, currentUserId, cont
             side={fromSelf ? "right" : "left"}
             contact={contact}
             onReact={(emoji) => onReact(message, emoji)}
-            sx={{ position: "absolute", top: "calc(100% - 8px)", [fromSelf ? "right" : "left"]: 8 }}
+            sx={{
+              position: "absolute",
+              top: "calc(100% - 8px)",
+              [fromSelf ? "right" : "left"]: 8,
+            }}
           />
         )}
       </Box>
@@ -132,8 +171,15 @@ function MessageBubble({ message, fromSelf, grouped = false, currentUserId, cont
           className="message-menu"
           aria-label="Message options"
           aria-haspopup="true"
-          onClick={(event) => onOpenMenu({ message, anchorEl: event.currentTarget })}
-          sx={{ flexShrink: 0, width: 32, height: 32, "@media (hover: hover)": { opacity: 0 } }}
+          onClick={(event) =>
+            onOpenMenu({ message, anchorEl: event.currentTarget })
+          }
+          sx={{
+            flexShrink: 0,
+            width: 32,
+            height: 32,
+            "@media (hover: hover)": { opacity: 0 },
+          }}
         >
           <ChevronIcon sx={{ fontSize: 16, rotate: "90deg" }} />
         </IconButton>

@@ -65,7 +65,11 @@ const baseGradient = (stops) => `linear-gradient(160deg, ${stops.join(", ")})`;
 export const chatGlow = ({ glow, gradient }, scale = 1) => {
   const light = (width, height, position, color) =>
     `radial-gradient(${width * scale}px ${height * scale}px at ${position}, ${color}, transparent 70%)`;
-  return [light(620, 460, "100% 0%", glow[0]), light(560, 420, "0% 100%", glow[1]), baseGradient(gradient)].join(", ");
+  return [
+    light(620, 460, "100% 0%", glow[0]),
+    light(560, 420, "0% 100%", glow[1]),
+    baseGradient(gradient),
+  ].join(", ");
 };
 
 /** Chat backgrounds. Read them with `getWallpaper`. The key is what gets saved. */
@@ -138,7 +142,10 @@ export const wallpapers = {
 export const radius = 14;
 
 /** Message bubbles: rounder than boxes, except for the corner that points to the sender. */
-export const bubbleRadius = { in: "18px 18px 18px 6px", out: "18px 18px 6px 18px" };
+export const bubbleRadius = {
+  in: "18px 18px 18px 6px",
+  out: "18px 18px 6px 18px",
+};
 
 /**
  * The app's spacing scale, in sx spacing units (1 = 8px).
@@ -174,7 +181,8 @@ const lightSurfaces = {
   onError: "#FFFFFF",
   success: "#1E7A46",
   warning: "#9A5B00",
-  inBubbleShadow: "0 1px 2px rgba(16,16,24,0.06), 0 0 0 1px rgba(16,16,24,0.04)",
+  inBubbleShadow:
+    "0 1px 2px rgba(16,16,24,0.06), 0 0 0 1px rgba(16,16,24,0.04)",
   shadow: (opacity) => `rgba(16,16,24,${opacity})`,
 };
 
@@ -195,7 +203,12 @@ const chatColorText = {
   dark: { outText: "#F5F5F7", outMuted: "#DADADF" },
 };
 
-const CHOICES = { theme: themes, accent: accents, chatColor: chatColors, wallpaper: wallpapers };
+const CHOICES = {
+  theme: themes,
+  accent: accents,
+  chatColor: chatColors,
+  wallpaper: wallpapers,
+};
 
 /** Replaces saved names that no longer exist with those of `defaults`. */
 export const keepKnownChoices = (appearance, defaults) => {
@@ -208,7 +221,8 @@ export const keepKnownChoices = (appearance, defaults) => {
 
 /** CSS `background` of a wallpaper. */
 export const getWallpaper = (key, tokens) =>
-  wallpapers[key].build?.(getPatternInk(tokens), tokens) ?? wallpapers[key][tokens.mode];
+  wallpapers[key].build?.(getPatternInk(tokens), tokens) ??
+  wallpapers[key][tokens.mode];
 
 /** Every colour for one combination of appearance settings. `mode` is "light" or "dark". */
 export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
@@ -227,7 +241,9 @@ export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
     surface: isDark ? palette.field : palette.panel, // cards, tiles and chips
     paper: palette.inBubble, // menus, dialogs and popovers
     outBubble: chosenBubble ?? palette.fill,
-    ...(chosenBubble ? chatColorText[mode] : { outText: palette.onFill, outMuted: palette.onFillMuted }),
+    ...(chosenBubble
+      ? chatColorText[mode]
+      : { outText: palette.onFill, outMuted: palette.onFillMuted }),
     wallpaper: getWallpaper(wallpaper, { ...palette, mode }),
     accentSoft: `${palette.accent}${softAlpha}`,
     accentLine: `${palette.accent}55`,

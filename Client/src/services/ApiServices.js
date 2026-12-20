@@ -2,7 +2,11 @@ import axios from "axios";
 import { API_BASE_URL } from "@/config";
 import { clearSession, getAccessToken } from "./session";
 
-const api = axios.create({ baseURL: `${API_BASE_URL}/api`, timeout: 20000, withCredentials: true });
+const api = axios.create({
+  baseURL: `${API_BASE_URL}/api`,
+  timeout: 20000,
+  withCredentials: true,
+});
 
 /** Every failed call throws this, so `error.message` is always readable. */
 class ApiError extends Error {
@@ -22,7 +26,8 @@ class ApiError extends Error {
 
 // Calls made before signing in pass `skipAuth: true`.
 api.interceptors.request.use(async (config) => {
-  if (!config.skipAuth) config.headers.Authorization = `Bearer ${await getAccessToken()}`;
+  if (!config.skipAuth)
+    config.headers.Authorization = `Bearer ${await getAccessToken()}`;
   return config;
 });
 
@@ -32,7 +37,12 @@ api.interceptors.response.use(
   (error) => {
     const { config, response } = error;
     // The token was rejected: try once more with a new one.
-    if (response?.status === 401 && config && !config.skipAuth && !config.retried) {
+    if (
+      response?.status === 401 &&
+      config &&
+      !config.skipAuth &&
+      !config.retried
+    ) {
       clearSession();
       return api({ ...config, retried: true });
     }

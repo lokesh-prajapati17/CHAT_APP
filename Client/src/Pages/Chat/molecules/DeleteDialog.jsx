@@ -26,7 +26,11 @@ export default function DeleteDialog({ message, fromSelf, onDelete, onClose }) {
       fullWidth
       maxWidth="xs"
       aria-labelledby="delete-title"
-      slotProps={{ paper: { sx: { maxWidth: 340, borderRadius: 1, bgcolor: "chat.panel" } } }}
+      slotProps={{
+        paper: {
+          sx: { maxWidth: 340, borderRadius: 1, bgcolor: "chat.panel" },
+        },
+      }}
     >
       <DialogTitle id="delete-title">Delete message?</DialogTitle>
       <Stack sx={{ gap: 1, px: 3, pb: 3 }}>

@@ -15,7 +15,11 @@ import PasswordStrength from "./molecules/PasswordStrength";
 import PhotoField from "./molecules/PhotoField";
 import useUsernameStatus from "./hooks/useUsernameStatus";
 import userApiServices from "./Services/userApiServices";
-import { REGISTER_DEFAULTS, REGISTER_SCHEMA, USER_PATHS } from "./Services/constants";
+import {
+  REGISTER_DEFAULTS,
+  REGISTER_SCHEMA,
+  USER_PATHS,
+} from "./Services/constants";
 import { showFieldErrors } from "./utils/formErrors";
 
 const SERVER_FIELDS = ["fullName", "username", "email", "password"];
@@ -34,7 +38,12 @@ const USERNAME_ICONS = {
 };
 
 /** Two fields side by side, stacked on phones. */
-const pairSx = { display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { sm: "repeat(2, minmax(0, 1fr))" } };
+const pairSx = {
+  display: "grid",
+  gap: 2,
+  alignItems: "start",
+  gridTemplateColumns: { sm: "repeat(2, minmax(0, 1fr))" },
+};
 
 export default function Register() {
   const { login, updateUser } = useAuth();
@@ -43,8 +52,14 @@ export default function Register() {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: yupResolver(REGISTER_SCHEMA), defaultValues: REGISTER_DEFAULTS });
-  const [fullName, username, password] = useWatch({ control, name: ["fullName", "username", "password"] });
+  } = useForm({
+    resolver: yupResolver(REGISTER_SCHEMA),
+    defaultValues: REGISTER_DEFAULTS,
+  });
+  const [fullName, username, password] = useWatch({
+    control,
+    name: ["fullName", "username", "password"],
+  });
   const usernameStatus = useUsernameStatus(username);
 
   // Runs after the account exists, so a failed photo never blocks signing up.
@@ -53,7 +68,9 @@ export default function Register() {
       const { avatarImage } = await userApiServices.updateAvatar(file);
       updateUser((prev) => prev && { ...prev, avatarImage });
     } catch {
-      toastService.warning("You can add it any time in Settings.", { title: "Photo could not be uploaded" });
+      toastService.warning("You can add it any time in Settings.", {
+        title: "Photo could not be uploaded",
+      });
     }
   };
 
@@ -63,34 +80,63 @@ export default function Register() {
       login(session); // GuestRoute opens the chat page once the user is set
       toastService.success(`Welcome, ${session.user.fullName}!`);
     } catch (error) {
-      if (!showFieldErrors(error, setError, SERVER_FIELDS)) setError("root", { message: error.message });
+      if (!showFieldErrors(error, setError, SERVER_FIELDS))
+        setError("root", { message: error.message });
       return;
     }
     if (avatar) uploadAvatar(avatar);
   };
 
   return (
-    <AuthCard title="Create your account" subtitle={`Join ${APP_NAME} in a few seconds`}>
+    <AuthCard
+      title="Create your account"
+      subtitle={`Join ${APP_NAME} in a few seconds`}
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <Stack spacing={2}>
           <Controller
             name="avatar"
             control={control}
-            render={({ field }) => <PhotoField name={fullName} file={field.value} onChange={field.onChange} />}
+            render={({ field }) => (
+              <PhotoField
+                name={fullName}
+                file={field.value}
+                onChange={field.onChange}
+              />
+            )}
           />
           <Box sx={pairSx}>
-            <FormTextField name="fullName" control={control} label="Full name" autoComplete="name" autoFocus />
+            <FormTextField
+              name="fullName"
+              control={control}
+              label="Full name"
+              autoComplete="name"
+              autoFocus
+            />
             <FormTextField
               name="username"
               control={control}
               label="Username"
               autoComplete="username"
-              helperText={USERNAME_HINTS[usernameStatus] ?? "3 to 20 letters, numbers, _ or ."}
-              errorText={usernameStatus === "taken" ? "This username is already in use" : undefined}
+              helperText={
+                USERNAME_HINTS[usernameStatus] ??
+                "3 to 20 letters, numbers, _ or ."
+              }
+              errorText={
+                usernameStatus === "taken"
+                  ? "This username is already in use"
+                  : undefined
+              }
               endAdornment={USERNAME_ICONS[usernameStatus]}
             />
           </Box>
-          <FormTextField name="email" control={control} label="Email" type="email" autoComplete="email" />
+          <FormTextField
+            name="email"
+            control={control}
+            label="Email"
+            type="email"
+            autoComplete="email"
+          />
           <Box sx={pairSx}>
             <FormTextField
               name="password"
@@ -98,7 +144,13 @@ export default function Register() {
               label="Password"
               type="password"
               autoComplete="new-password"
-              helperText={password ? <PasswordStrength password={password} /> : "At least 8 characters"}
+              helperText={
+                password ? (
+                  <PasswordStrength password={password} />
+                ) : (
+                  "At least 8 characters"
+                )
+              }
             />
             <FormTextField
               name="confirmPassword"
@@ -110,13 +162,22 @@ export default function Register() {
           </Box>
           <div>
             <FormAlert message={errors.root?.message} />
-            <AppButton type="submit" size="large" fullWidth loading={isSubmitting}>
+            <AppButton
+              type="submit"
+              size="large"
+              fullWidth
+              loading={isSubmitting}
+            >
               Create account
             </AppButton>
           </div>
         </Stack>
       </form>
-      <AuthFooterLink text="Already have an account?" linkText="Login" to={USER_PATHS.LOGIN} />
+      <AuthFooterLink
+        text="Already have an account?"
+        linkText="Login"
+        to={USER_PATHS.LOGIN}
+      />
     </AuthCard>
   );
 }

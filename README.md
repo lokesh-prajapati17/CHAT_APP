@@ -44,7 +44,6 @@ Server/
 ├── middlewares/            # requireAuth, rateLimiters, errorHandler, upload (multer)
 ├── socket/                 # Socket.IO setup and event names
 ├── utils/                  # ApiError, sendResponse, tokens, validators
-├── uploads/                # uploaded avatars (served at /uploads)
 └── Routes/
     ├── index.js            # registers every module router
     └── modules/
@@ -55,6 +54,17 @@ Server/
         │   ├── routes.js
         │   └── controller.js
         └── Message/            # same layout
+```
+
+Uploads are saved next to `Server/`. The folders are created on start and are not committed:
+
+```
+Uploads-Images/
+├── profiles/               # avatars, served at /uploads
+└── chats/                  # served at /uploads/chats
+    ├── images/             # JPG, PNG, WebP, GIF
+    ├── videos/             # MP4, WebM, MOV
+    └── files/              # everything else, always sent as a download
 ```
 
 **Adding a module:** create `Routes/modules/<Name>/{model,controller,routes,index}.js`, then add one line in `Routes/index.js`.
@@ -76,7 +86,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/users/me/chats`            | people already chatted with        |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=`                      |
-| POST   | `/api/messages`                  | `{ to, text, replyTo? }`           |
+| POST   | `/api/messages`                  | `{ to, text, replyTo? }`; to attach a file: multipart, field `file` (up to 50 MB, text optional) |
 | POST   | `/api/messages/forward`          | `{ messageId, to: [userId] }` (up to 5) |
 | PUT    | `/api/messages/read`             | `{ contactId }`                    |
 | PUT    | `/api/messages/:id/reaction`     | `{ emoji }` (`null` removes it)    |

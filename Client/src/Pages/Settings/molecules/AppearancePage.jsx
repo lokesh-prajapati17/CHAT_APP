@@ -14,12 +14,19 @@ import createAppTheme from "@/theme/theme";
 import { themes } from "@/theme/palettes";
 import { DEFAULT_SETTINGS } from "@/utils/settings";
 import { SETTINGS_PATHS } from "../Services/constants";
-import { getAccentOptions, getChatColorOptions, getThemeOptions, getWallpaperOptions, MODE_OPTIONS } from "../utils/options";
+import {
+  getAccentOptions,
+  getChatColorOptions,
+  getThemeOptions,
+  getWallpaperOptions,
+  MODE_OPTIONS,
+} from "../utils/options";
 import LivePreview from "./LivePreview";
 import ThemePicker from "./ThemePicker";
 
 const DEFAULTS = DEFAULT_SETTINGS.appearance;
-const isSame = (a, b) => Object.keys(DEFAULTS).every((key) => a[key] === b[key]);
+const isSame = (a, b) =>
+  Object.keys(DEFAULTS).every((key) => a[key] === b[key]);
 
 function Group({ title, description, children }) {
   return (
@@ -27,7 +34,10 @@ function Group({ title, description, children }) {
       <Typography component="h3" sx={{ fontSize: 16, fontWeight: 800 }}>
         {title}
       </Typography>
-      <Typography variant="body2" sx={{ color: "text.secondary", mb: (theme) => theme.space.edge }}>
+      <Typography
+        variant="body2"
+        sx={{ color: "text.secondary", mb: (theme) => theme.space.edge }}
+      >
         {description}
       </Typography>
       {children}
@@ -45,12 +55,16 @@ export default function AppearancePage() {
   const saved = settings.appearance;
   const draft = useMemo(() => ({ ...saved, ...changes }), [saved, changes]);
   const mode = draft.mode === "system" ? deviceMode : draft.mode;
-  const theme = useMemo(() => createAppTheme({ ...draft, mode }), [draft, mode]);
+  const theme = useMemo(
+    () => createAppTheme({ ...draft, mode }),
+    [draft, mode],
+  );
   const tokens = theme.palette.chat;
 
   const change = (patch) => setChanges((prev) => ({ ...prev, ...patch }));
   // A theme brings its own colours; they can be changed again below it.
-  const changeTheme = (key) => change({ theme: key, accent: "theme", chatColor: "theme" });
+  const changeTheme = (key) =>
+    change({ theme: key, accent: "theme", chatColor: "theme" });
 
   const save = async () => {
     setSaving(true);
@@ -61,11 +75,21 @@ export default function AppearancePage() {
     toastService.success("Appearance updated");
   };
 
-  const preview = <LivePreview theme={theme} themeName={themes[draft.theme].label} />;
+  const preview = (
+    <LivePreview theme={theme} themeName={themes[draft.theme].label} />
+  );
 
   return (
-    <Box sx={{ display: "flex", height: "100%", background: (t) => t.palette.chat.base }}>
-      <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        background: (t) => t.palette.chat.base,
+      }}
+    >
+      <Box
+        sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}
+      >
         <Stack
           inert={saving}
           sx={{
@@ -83,29 +107,64 @@ export default function AppearancePage() {
               component={Link}
               to={SETTINGS_PATHS.HOME}
               startIcon={<BackIcon />}
-              sx={{ color: "text.secondary", ml: -1, "& .MuiButton-startIcon": { mr: 0.5 }, "& .MuiSvgIcon-root": { fontSize: 18 } }}
+              sx={{
+                color: "text.secondary",
+                ml: -1,
+                "& .MuiButton-startIcon": { mr: 0.5 },
+                "& .MuiSvgIcon-root": { fontSize: 18 },
+              }}
             >
               Settings
             </Button>
-            <Typography component="h2" sx={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", mt: 1 }}>
+            <Typography
+              component="h2"
+              sx={{
+                fontSize: 28,
+                fontWeight: 800,
+                letterSpacing: "-0.02em",
+                mt: 1,
+              }}
+            >
               Appearance
             </Typography>
             <Typography sx={{ fontSize: 15, color: "text.secondary" }}>
-              Make the app feel like yours. Every change shows live in the preview.
+              Make the app feel like yours. Every change shows live in the
+              preview.
             </Typography>
           </Box>
 
-          {!isWide && <Box sx={{ height: (t) => t.sizes.preview }}>{preview}</Box>}
+          {!isWide && (
+            <Box sx={{ height: (t) => t.sizes.preview }}>{preview}</Box>
+          )}
 
-          <Group title="Mode" description="Match system follows your device’s dark or light setting">
-            <SegmentedControl label="Mode" options={MODE_OPTIONS} value={draft.mode} onChange={(key) => change({ mode: key })} />
+          <Group
+            title="Mode"
+            description="Match system follows your device’s dark or light setting"
+          >
+            <SegmentedControl
+              label="Mode"
+              options={MODE_OPTIONS}
+              value={draft.mode}
+              onChange={(key) => change({ mode: key })}
+            />
           </Group>
 
-          <Group title="Theme" description="Each theme has a matching light and dark version">
-            <ThemePicker label="Theme" options={getThemeOptions(tokens)} value={draft.theme} onChange={changeTheme} />
+          <Group
+            title="Theme"
+            description="Each theme has a matching light and dark version"
+          >
+            <ThemePicker
+              label="Theme"
+              options={getThemeOptions(tokens)}
+              value={draft.theme}
+              onChange={changeTheme}
+            />
           </Group>
 
-          <Group title="Accent colour" description="Used for the send button, unread badges, ticks and links">
+          <Group
+            title="Accent colour"
+            description="Used for the send button, unread badges, ticks and links"
+          >
             <OptionPicker
               label="Accent colour"
               options={getAccentOptions(tokens, draft)}
@@ -114,7 +173,10 @@ export default function AppearancePage() {
             />
           </Group>
 
-          <Group title="Chat colour" description="Colour of the messages you send">
+          <Group
+            title="Chat colour"
+            description="Colour of the messages you send"
+          >
             <OptionPicker
               label="Chat colour"
               options={getChatColorOptions(tokens)}
@@ -150,11 +212,21 @@ export default function AppearancePage() {
             startIcon={<ResetIcon sx={{ fontSize: 18 }} />}
             disabled={saving || isSame(draft, DEFAULTS)}
             onClick={() => setChanges(DEFAULTS)}
-            sx={{ px: 2.5, color: "text.primary", borderColor: "divider", bgcolor: "chat.surface" }}
+            sx={{
+              px: 2.5,
+              color: "text.primary",
+              borderColor: "divider",
+              bgcolor: "chat.surface",
+            }}
           >
             Reset
           </Button>
-          <AppButton loading={saving} disabled={isSame(draft, saved)} onClick={save} sx={{ px: 3 }}>
+          <AppButton
+            loading={saving}
+            disabled={isSame(draft, saved)}
+            onClick={save}
+            sx={{ px: 3 }}
+          >
             Save changes
           </AppButton>
         </Box>

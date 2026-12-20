@@ -1,14 +1,19 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import mongoose from "mongoose";
 import Message from "./model.js";
+import config from "../../../config/index.js";
+import { getFileKind } from "../../../middlewares/upload.js";
 import ApiError from "../../../utils/ApiError.js";
 import sendResponse from "../../../utils/sendResponse.js";
 import { assertObjectId } from "../../../utils/validators.js";
 import { SOCKET_EVENTS } from "../../../socket/index.js";
 
 const MAX_FORWARD_CHATS = 5;
+const CHATS_URL_PREFIX = "/uploads/chats/";
 const DELETE_FOR_EVERYONE_MINUTES = 5;
 const EMOJI = /^\p{RGI_Emoji}$/v;
-const QUOTE = { path: "replyTo", select: "sender text deleted" };
+const QUOTE = { path: "replyTo", select: "sender text attachment deleted" };
 
 /** Pushes to a user in real time (no-op if they are offline). */
 const emitTo = (req, userId, event, payload) =>
@@ -40,13 +45,30 @@ const usableMessage = (id, userId) => ({
   ...notDeleted(userId),
 });
 
+/** What a message stores about its uploaded file. */
+const toAttachment = (file) => {
+  const kind = getFileKind(file);
+  return {
+    kind,
+    url: `${CHATS_URL_PREFIX}${kind}s/${file.filename}`,
+    name: file.originalname,
+    size: file.size,
+  };
+};
+
+/** Deletes the file, unless a forwarded copy of the message still uses it. */
+const removeAttachment = async (url) => {
+  if (await Message.exists({ "attachment.url": url })) return;
+  const filePath = path.join(config.chatsDir, url.slice(CHATS_URL_PREFIX.length));
+  await fs.unlink(filePath).catch(() => {});
+};
+
 // POST /api/messages   { to, text, replyTo? }
+// With a file it is multipart/form-data (field: "file"), and text is optional.
 export const sendMessage = async (req, res) => {
   const from = req.userId;
-  const { to, text, replyTo } = req.body ?? {};
+  const { to, text = "", replyTo } = req.body ?? {};
   assertObjectId(to, "receiver id");
-  if (typeof text !== "string" || !text.trim())
-    throw ApiError.badRequest("Message text is required");
   if (replyTo) {
     assertObjectId(replyTo, "reply message id");
     const inThisChat = await Message.exists({
@@ -62,6 +84,7 @@ export const sendMessage = async (req, res) => {
     sender: from,
     receiver: to,
     text,
+    attachment: req.file && toAttachment(req.file),
     replyTo,
   });
   await message.populate(QUOTE);
@@ -85,7 +108,7 @@ export const forwardMessage = async (req, res) => {
   receivers.forEach((id) => assertObjectId(id, "receiver id"));
 
   const original = await Message.findOne(usableMessage(messageId, req.userId))
-    .select("text")
+    .select("text attachment")
     .lean();
   if (!original) throw ApiError.notFound("Message not found");
 
@@ -94,6 +117,7 @@ export const forwardMessage = async (req, res) => {
       sender: req.userId,
       receiver,
       text: original.text,
+      attachment: original.attachment,
       forwarded: true,
     })),
   );
@@ -214,20 +238,19 @@ export const starMessage = async (req, res) => {
 export const deleteMessage = async (req, res) => {
   const { userId } = req;
   const { id } = req.params;
-  const own = ownMessage(id, userId);
 
   if (req.query.everyone === "true") {
     const message = await Message.findOneAndUpdate(
       {
-        _id: id,
+        ...usableMessage(id, userId),
         sender: userId,
-        ...notDeleted(userId),
         createdAt: {
           $gte: new Date(Date.now() - DELETE_FOR_EVERYONE_MINUTES * 60 * 1000),
         },
       },
       {
         text: "",
+        attachment: null,
         deleted: true,
         replyTo: null,
         forwarded: false,
@@ -239,11 +262,12 @@ export const deleteMessage = async (req, res) => {
       throw ApiError.badRequest(
         `Only your own messages can be deleted for everyone, within ${DELETE_FOR_EVERYONE_MINUTES} minutes of sending`,
       );
+    if (message.attachment) await removeAttachment(message.attachment.url);
     emitTo(req, message.receiver, SOCKET_EVENTS.MESSAGE_DELETED, {
       messageId: id,
     });
   } else {
-    const { matchedCount } = await Message.updateOne(own, {
+    const { matchedCount } = await Message.updateOne(ownMessage(id, userId), {
       $addToSet: { deletedFor: userId },
     });
     if (!matchedCount) throw ApiError.notFound("Message not found");

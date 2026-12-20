@@ -4,6 +4,7 @@ const asNew = (message) => ({ ...message, isNew: true });
 /** What is left of a message that was deleted for everyone. */
 const DELETED = {
   text: "",
+  attachment: null,
   deleted: true,
   replyTo: null,
   forwarded: false,

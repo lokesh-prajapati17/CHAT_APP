@@ -18,7 +18,10 @@ export default function Login() {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: yupResolver(LOGIN_SCHEMA), defaultValues: LOGIN_DEFAULTS });
+  } = useForm({
+    resolver: yupResolver(LOGIN_SCHEMA),
+    defaultValues: LOGIN_DEFAULTS,
+  });
 
   const onSubmit = async (values) => {
     try {
@@ -50,18 +53,30 @@ export default function Login() {
             name="remember"
             control={control}
             render={({ field: { value, ...field } }) => (
-              <FormControlLabel control={<Checkbox {...field} checked={value} />} label="Remember me" />
+              <FormControlLabel
+                control={<Checkbox {...field} checked={value} />}
+                label="Remember me"
+              />
             )}
           />
           <div>
             <FormAlert message={errors.root?.message} />
-            <AppButton type="submit" size="large" fullWidth loading={isSubmitting}>
+            <AppButton
+              type="submit"
+              size="large"
+              fullWidth
+              loading={isSubmitting}
+            >
               Login
             </AppButton>
           </div>
         </Stack>
       </form>
-      <AuthFooterLink text="Don't have an account?" linkText="Register" to={USER_PATHS.REGISTER} />
+      <AuthFooterLink
+        text="Don't have an account?"
+        linkText="Register"
+        to={USER_PATHS.REGISTER}
+      />
     </AuthCard>
   );
 }

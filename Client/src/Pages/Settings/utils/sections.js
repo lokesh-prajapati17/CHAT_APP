@@ -7,7 +7,13 @@ import ProfileSection from "../molecules/ProfileSection";
  * A `fullPage` section replaces the menu and draws its own header.
  */
 export const SETTINGS_SECTIONS = [
-  { key: "profile", label: "Profile", description: "Photo, name, username, email", Icon: UserIcon, Component: ProfileSection },
+  {
+    key: "profile",
+    label: "Profile",
+    description: "Photo, name, username, email",
+    Icon: UserIcon,
+    Component: ProfileSection,
+  },
   {
     key: "appearance",
     label: "Appearance",

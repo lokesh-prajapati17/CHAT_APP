@@ -19,8 +19,7 @@ coverage/
 .vite/
 
 # ── Server uploads (user content) ────────────
-Server/uploads/*
-!Server/uploads/.gitkeep
+Uploads-Images/
 
 # ── Logs ─────────────────────────────────────
 logs/

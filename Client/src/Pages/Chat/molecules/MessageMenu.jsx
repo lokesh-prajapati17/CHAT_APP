@@ -6,7 +6,13 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import MenuItem from "@mui/material/MenuItem";
 import MenuList from "@mui/material/MenuList";
 import Popover from "@mui/material/Popover";
-import { CopyIcon, ForwardIcon, ReplyIcon, StarIcon, TrashIcon } from "@/Components/atoms/Icons";
+import {
+  CopyIcon,
+  ForwardIcon,
+  ReplyIcon,
+  StarIcon,
+  TrashIcon,
+} from "@/Components/atoms/Icons";
 import toastService from "@/services/toastService";
 import { QUICK_REACTIONS } from "../Services/constants";
 import EmojiPopover from "./EmojiPopover";
@@ -37,29 +43,63 @@ const copyText = async ({ text }) => {
 };
 
 /** Reactions and actions for `message`. Mount it while open; `anchorEl` is the button that opened it. */
-export default function MessageMenu({ message, anchorEl, currentUserId, onClose, onReact, onReply, onForward, onToggleStar, onDelete }) {
+export default function MessageMenu({
+  message,
+  anchorEl,
+  currentUserId,
+  onClose,
+  onReact,
+  onReply,
+  onForward,
+  onToggleStar,
+  onDelete,
+}) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const myEmoji = message.reactions?.find(({ user }) => user === currentUserId)?.emoji;
+  const myEmoji = message.reactions?.find(
+    ({ user }) => user === currentUserId,
+  )?.emoji;
   // Opens towards the middle of the chat, from the side the message is on
   const fromSelf = message.sender === currentUserId;
   const side = fromSelf ? "right" : "left";
 
-  const run = (action, ...args) => () => {
-    onClose();
-    action(message, ...args);
-  };
+  const run =
+    (action, ...args) =>
+    () => {
+      onClose();
+      action(message, ...args);
+    };
 
   if (pickerOpen) {
-    return <EmojiPopover anchorEl={anchorEl} onClose={onClose} onPick={(emoji) => run(onReact, emoji)()} />;
+    return (
+      <EmojiPopover
+        anchorEl={anchorEl}
+        onClose={onClose}
+        onPick={(emoji) => run(onReact, emoji)()}
+      />
+    );
   }
 
-  const actions = message.deleted ? [] : [
-    { label: "Reply", Icon: ReplyIcon, action: onReply },
-    { label: "Copy", Icon: CopyIcon, action: copyText },
-    { label: "Forward", Icon: ForwardIcon, action: onForward },
-    { label: message.starred ? "Unstar" : "Star", Icon: StarIcon, filled: message.starred, action: onToggleStar },
-  ];
-  actions.push({ label: "Delete", Icon: TrashIcon, color: "error.main", action: onDelete });
+  const actions = message.deleted
+    ? []
+    : [
+        { label: "Reply", Icon: ReplyIcon, action: onReply },
+        ...(message.text
+          ? [{ label: "Copy", Icon: CopyIcon, action: copyText }]
+          : []),
+        { label: "Forward", Icon: ForwardIcon, action: onForward },
+        {
+          label: message.starred ? "Unstar" : "Star",
+          Icon: StarIcon,
+          filled: message.starred,
+          action: onToggleStar,
+        },
+      ];
+  actions.push({
+    label: "Delete",
+    Icon: TrashIcon,
+    color: "error.main",
+    action: onDelete,
+  });
 
   return (
     <Popover
@@ -84,7 +124,11 @@ export default function MessageMenu({ message, anchorEl, currentUserId, onClose,
       }}
     >
       {!message.deleted && (
-        <Box role="group" aria-label="React" sx={{ ...cardSx, display: "flex", p: 0.5, borderRadius: 99 }}>
+        <Box
+          role="group"
+          aria-label="React"
+          sx={{ ...cardSx, display: "flex", p: 0.5, borderRadius: 99 }}
+        >
           {QUICK_REACTIONS.map((emoji) => (
             <IconButton
               key={emoji}
@@ -105,11 +149,32 @@ export default function MessageMenu({ message, anchorEl, currentUserId, onClose,
           </IconButton>
         </Box>
       )}
-      <MenuList disablePadding sx={{ ...cardSx, width: 176, p: 0.5, borderRadius: 1 }}>
+      <MenuList
+        disablePadding
+        sx={{ ...cardSx, width: 176, p: 0.5, borderRadius: 1 }}
+      >
         {actions.map(({ label, Icon, filled, color, action }) => (
-          <MenuItem key={label} onClick={run(action)} sx={{ minHeight: 38, px: 1.25, borderRadius: "10px", fontSize: 14, fontWeight: 600, color }}>
-            <ListItemIcon sx={{ "&&": { minWidth: 30 }, color: color ?? (filled ? "primary.main" : "text.secondary") }}>
-              <Icon sx={{ fontSize: 18, ...(filled && { fill: "currentColor" }) }} />
+          <MenuItem
+            key={label}
+            onClick={run(action)}
+            sx={{
+              minHeight: 38,
+              px: 1.25,
+              borderRadius: "10px",
+              fontSize: 14,
+              fontWeight: 600,
+              color,
+            }}
+          >
+            <ListItemIcon
+              sx={{
+                "&&": { minWidth: 30 },
+                color: color ?? (filled ? "primary.main" : "text.secondary"),
+              }}
+            >
+              <Icon
+                sx={{ fontSize: 18, ...(filled && { fill: "currentColor" }) }}
+              />
             </ListItemIcon>
             {label}
           </MenuItem>

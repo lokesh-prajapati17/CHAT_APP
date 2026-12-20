@@ -37,14 +37,6 @@ export function StatusIcon(props) {
   );
 }
 
-export function PhoneIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z" />
-    </LineIcon>
-  );
-}
-
 export function CommunityIcon(props) {
   return (
     <LineIcon {...props}>
@@ -278,6 +270,14 @@ export function CopyIcon(props) {
     <LineIcon {...props}>
       <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
       <path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
+    </LineIcon>
+  );
+}
+
+export function DownloadIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" />
     </LineIcon>
   );
 }

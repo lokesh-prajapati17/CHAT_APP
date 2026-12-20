@@ -11,7 +11,16 @@ export default function SidebarHeader({ onNewChat }) {
         Chats
       </Typography>
       <Tooltip title="New Chat">
-        <IconButton aria-label="New chat" onClick={onNewChat} sx={{ width: 36, height: 36, bgcolor: "chat.field", color: "text.primary" }}>
+        <IconButton
+          aria-label="New chat"
+          onClick={onNewChat}
+          sx={{
+            width: 36,
+            height: 36,
+            bgcolor: "chat.field",
+            color: "text.primary",
+          }}
+        >
           <Add sx={{ fontSize: 20 }} />
         </IconButton>
       </Tooltip>

@@ -5,7 +5,11 @@
 export const showFieldErrors = (error, setError, fields) => {
   const invalid = fields.filter((field) => error.errors?.[field]);
   invalid.forEach((field, index) =>
-    setError(field, { type: "server", message: error.errors[field] }, { shouldFocus: index === 0 }),
+    setError(
+      field,
+      { type: "server", message: error.errors[field] },
+      { shouldFocus: index === 0 },
+    ),
   );
   return invalid.length > 0;
 };

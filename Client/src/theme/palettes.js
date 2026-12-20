@@ -215,10 +215,20 @@ export const themes = {
 };
 
 /** The colours an accent replaces in the chosen theme. */
-const toAccent = ({ fill, onFill, onFillMuted, accent, onAccent }) => ({ fill, onFill, onFillMuted, accent, onAccent });
+const toAccent = ({ fill, onFill, onFillMuted, accent, onAccent }) => ({
+  fill,
+  onFill,
+  onFillMuted,
+  accent,
+  onAccent,
+});
 
 /** Accents are borrowed from the theme with the same key, so any theme can use any of them. */
-const accent = (label, { light, dark }) => ({ label, light: toAccent(light), dark: toAccent(dark) });
+const accent = (label, { light, dark }) => ({
+  label,
+  light: toAccent(light),
+  dark: toAccent(dark),
+});
 
 export const accents = {
   theme: { label: "Match theme" },

@@ -1,10 +1,11 @@
 import { Router } from "express";
+import { uploadAttachment } from "../../../middlewares/upload.js";
 import * as messageController from "./controller.js";
 
 const router = Router();
 
 router.get("/", messageController.getMessages);
-router.post("/", messageController.sendMessage);
+router.post("/", uploadAttachment, messageController.sendMessage);
 router.post("/forward", messageController.forwardMessage);
 router.put("/read", messageController.readMessages);
 router.put("/:id/reaction", messageController.reactToMessage);

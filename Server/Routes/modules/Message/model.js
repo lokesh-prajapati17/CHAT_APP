@@ -1,5 +1,15 @@
 import mongoose from "mongoose";
 
+const attachmentSchema = new mongoose.Schema(
+  {
+    kind: { type: String, enum: ["image", "video", "file"], required: true },
+    url: { type: String, required: true },
+    name: String,
+    size: Number,
+  },
+  { _id: false }
+);
+
 const messageSchema = new mongoose.Schema(
   {
     sender: {
@@ -14,8 +24,17 @@ const messageSchema = new mongoose.Schema(
     },
     text: {
       type: String,
-      required: [true, "Message text is required"],
+      required: [
+        function () {
+          return !this.attachment;
+        },
+        "Message text is required",
+      ],
       trim: true,
+    },
+    attachment: {
+      type: attachmentSchema,
+      default: null,
     },
     // Set when the receiver opens the conversation; null = unread
     readAt: {
@@ -64,6 +83,8 @@ const messageSchema = new mongoose.Schema(
 
 messageSchema.index({ sender: 1, receiver: 1, createdAt: 1 });
 messageSchema.index({ receiver: 1, createdAt: 1 });
+// Finds whether a file is still used, when its message is deleted
+messageSchema.index({ "attachment.url": 1 }, { sparse: true });
 
 /**
  * One entry per person `userId` has chatted with, keyed by that person's id:
@@ -78,7 +99,14 @@ messageSchema.statics.getConversationSummaries = async function (userId) {
       $group: {
         _id: { $cond: [{ $eq: ["$sender", me] }, "$receiver", "$sender"] },
         lastMessage: {
-          $first: { _id: "$_id", sender: "$sender", text: "$text", deleted: "$deleted", createdAt: "$createdAt" },
+          $first: {
+            _id: "$_id",
+            sender: "$sender",
+            text: "$text",
+            attachment: "$attachment",
+            deleted: "$deleted",
+            createdAt: "$createdAt",
+          },
         },
         unreadCount: {
           $sum: {

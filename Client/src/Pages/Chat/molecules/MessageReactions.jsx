@@ -20,7 +20,8 @@ const rowSx = {
 
 /** Opens above the chip in the lower part of the screen, so it never covers the message bar. */
 const getPlacement = (anchorEl, side) => {
-  const opensUp = anchorEl?.getBoundingClientRect().bottom > window.innerHeight * 0.6;
+  const opensUp =
+    anchorEl?.getBoundingClientRect().bottom > window.innerHeight * 0.6;
   return {
     anchorOrigin: { vertical: opensUp ? -6 : "bottom", horizontal: side },
     transformOrigin: { vertical: opensUp ? "bottom" : -6, horizontal: side },
@@ -29,14 +30,39 @@ const getPlacement = (anchorEl, side) => {
 
 function ReactionRow({ user, name, hint, emoji, ...props }) {
   return (
-    <Box {...props} sx={{ ...rowSx, ...(props.onClick && { "&:hover, &:focus-visible": { bgcolor: "action.hover" } }) }}>
+    <Box
+      {...props}
+      sx={{
+        ...rowSx,
+        ...(props.onClick && {
+          "&:hover, &:focus-visible": { bgcolor: "action.hover" },
+        }),
+      }}
+    >
       <UserAvatar user={user} size={32} />
       <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" noWrap sx={{ display: "block", fontSize: 13.5, fontWeight: 700, lineHeight: 1.3 }}>
+        <Typography
+          component="span"
+          noWrap
+          sx={{
+            display: "block",
+            fontSize: 13.5,
+            fontWeight: 700,
+            lineHeight: 1.3,
+          }}
+        >
           {name}
         </Typography>
         {hint && (
-          <Typography component="span" sx={{ display: "block", fontSize: 11.5, lineHeight: 1.3, color: "text.secondary" }}>
+          <Typography
+            component="span"
+            sx={{
+              display: "block",
+              fontSize: 11.5,
+              lineHeight: 1.3,
+              color: "text.secondary",
+            }}
+          >
             {hint}
           </Typography>
         )}
@@ -52,7 +78,13 @@ function ReactionRow({ user, name, hint, emoji, ...props }) {
  * Chip with the reactions of a message, on its `side` ("left" or "right").
  * Pressing it shows who reacted; your own reaction can be removed there.
  */
-export default function MessageReactions({ reactions, contact, side, onReact, sx }) {
+export default function MessageReactions({
+  reactions,
+  contact,
+  side,
+  onReact,
+  sx,
+}) {
   const { user: me } = useAuth();
   const [anchorEl, setAnchorEl] = useState(null);
   const close = () => setAnchorEl(null);
@@ -97,12 +129,27 @@ export default function MessageReactions({ reactions, contact, side, onReact, sx
         anchorEl={anchorEl}
         onClose={close}
         {...getPlacement(anchorEl, side)}
-        slotProps={{ paper: { "aria-label": "Reactions", sx: { width: 220, p: 0.5 } } }}
+        slotProps={{
+          paper: { "aria-label": "Reactions", sx: { width: 220, p: 0.5 } },
+        }}
       >
         {mine && (
-          <ReactionRow component={ButtonBase} user={me} name="You" hint="Click to remove" emoji={mine.emoji} onClick={removeMine} />
+          <ReactionRow
+            component={ButtonBase}
+            user={me}
+            name="You"
+            hint="Click to remove"
+            emoji={mine.emoji}
+            onClick={removeMine}
+          />
         )}
-        {theirs && <ReactionRow user={contact} name={getDisplayName(contact)} emoji={theirs.emoji} />}
+        {theirs && (
+          <ReactionRow
+            user={contact}
+            name={getDisplayName(contact)}
+            emoji={theirs.emoji}
+          />
+        )}
       </Popover>
     </>
   );

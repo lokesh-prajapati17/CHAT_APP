@@ -17,9 +17,17 @@ export default function useUsernameStatus(input) {
     const controller = new AbortController();
     userApiServices
       .isUsernameAvailable(settled, { signal: controller.signal })
-      .then((available) => setResult({ username: settled, status: available ? "available" : "taken" }))
+      .then((available) =>
+        setResult({
+          username: settled,
+          status: available ? "available" : "taken",
+        }),
+      )
       // Only a hint: the server checks again on submit.
-      .catch((error) => !error.isCanceled && setResult({ username: settled, status: null }));
+      .catch(
+        (error) =>
+          !error.isCanceled && setResult({ username: settled, status: null }),
+      );
     return () => controller.abort();
   }, [settled]);
 

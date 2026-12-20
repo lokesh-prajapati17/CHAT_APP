@@ -6,7 +6,13 @@ import MessageBubble from "@/Pages/Chat/molecules/MessageBubble";
 const SENT_AT = new Date().toISOString();
 const SAMPLE_CHAT = [
   { _id: "1", text: "Are we still on for dinner tonight?", createdAt: SENT_AT },
-  { _id: "2", text: "Yes! 7:30 at the usual place", createdAt: SENT_AT, readAt: SENT_AT, fromSelf: true },
+  {
+    _id: "2",
+    text: "Yes! 7:30 at the usual place",
+    createdAt: SENT_AT,
+    readAt: SENT_AT,
+    fromSelf: true,
+  },
   { _id: "3", text: "Perfect, see you there 🎉", createdAt: SENT_AT },
 ];
 
