@@ -69,7 +69,7 @@ export default function ContactList({
         users={visible}
         loading={loading}
         emptyText={term ? "No chats match your search" : EMPTY_TEXT[filter]}
-        activeId={activeContactId}
+        selectedIds={[activeContactId]}
         onSelect={onSelect}
       />
     </>

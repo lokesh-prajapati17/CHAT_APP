@@ -1,6 +1,16 @@
 /** Messages that arrive while the chat is open animate in; loaded history does not. */
 const asNew = (message) => ({ ...message, isNew: true });
 
+/** What is left of a message that was deleted for everyone. */
+const DELETED = {
+  text: "",
+  deleted: true,
+  replyTo: null,
+  forwarded: false,
+  starred: false,
+  reactions: [],
+};
+
 export const initialChatState = {
   contacts: [],
   messages: [],
@@ -98,6 +108,33 @@ const handlers = {
           ),
         }
       : state,
+
+  /** A reaction or star changed: `changes` holds the new values. */
+  messageChanged: (state, { messageId, ...changes }) => ({
+    ...state,
+    messages: state.messages.map((message) =>
+      message._id === messageId ? { ...message, ...changes } : message,
+    ),
+  }),
+
+  /** Deleted only for the signed-in user. */
+  messageHidden: (state, { messageId }) => ({
+    ...state,
+    messages: state.messages.filter(({ _id }) => _id !== messageId),
+  }),
+
+  /** Deleted for everyone, so replies stop quoting its text too. */
+  messageDeleted: (state, { messageId }) => ({
+    ...state,
+    messages: state.messages.map((message) => {
+      if (message._id === messageId) return { ...message, ...DELETED };
+      if (message.replyTo?._id !== messageId) return message;
+      return {
+        ...message,
+        replyTo: { ...message.replyTo, text: "", deleted: true },
+      };
+    }),
+  }),
 
   onlineChanged: (state, { onlineIds }) => ({ ...state, onlineIds }),
 };

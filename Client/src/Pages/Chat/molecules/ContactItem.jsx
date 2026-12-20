@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { Reveal, UserAvatar } from "@/Components/atoms";
 import { transitions } from "@/theme/motion";
-import { formatListTime, getDisplayName } from "@/utils/helpers";
+import { formatListTime, getDisplayName, getMessageText } from "@/utils/helpers";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
@@ -14,7 +14,7 @@ function ContactItem({ contact, selected, onSelect }) {
   const { lastMessage, unreadCount } = contact;
   const sentByMe = lastMessage && lastMessage.sender !== contact._id;
   const preview = lastMessage
-    ? `${sentByMe ? "You: " : ""}${lastMessage.text}`
+    ? `${sentByMe ? "You: " : ""}${getMessageText(lastMessage)}`
     : `@${contact.username}`;
 
   return (

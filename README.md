@@ -76,8 +76,12 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/users/me/chats`            | people already chatted with        |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=`                      |
-| POST   | `/api/messages`                  | `{ to, text }`                     |
+| POST   | `/api/messages`                  | `{ to, text, replyTo? }`           |
+| POST   | `/api/messages/forward`          | `{ messageId, to: [userId] }` (up to 5) |
 | PUT    | `/api/messages/read`             | `{ contactId }`                    |
+| PUT    | `/api/messages/:id/reaction`     | `{ emoji }` (`null` removes it)    |
+| PUT    | `/api/messages/:id/star`         | `{ starred }`                      |
+| DELETE | `/api/messages/:id`              | `?everyone=true` (own messages, first 5 minutes); without it, only for you |
 
 ### Authentication
 
@@ -86,7 +90,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 - The client keeps the access token in memory (`services/session.js`). `ApiServices` adds and renews it; calls made before signing in pass `skipAuth: true`.
 - "Remember me" keeps a login for 30 days after its last use. Without it, the cookie goes when the browser closes, or after 1 day unused.
 
-Socket.IO: the client connects with `auth: { token }` (the access token), and the server emits `message:new` to the receiver, `messages:read` to the sender when their messages are read, and `users:online` (list of online user ids) to everyone.
+Socket.IO: the client connects with `auth: { token }` (the access token), and the server emits `message:new` to the receiver, `messages:read` to the sender when their messages are read, `message:reaction` to the other person, `message:deleted` to the receiver when a message is deleted for everyone, and `users:online` (list of online user ids) to everyone.
 
 ## Client structure
 

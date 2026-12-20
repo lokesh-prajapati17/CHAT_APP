@@ -9,7 +9,7 @@ export default function UserList({
   users,
   loading,
   emptyText,
-  activeId,
+  selectedIds = [],
   onSelect,
 }) {
   return (
@@ -53,7 +53,7 @@ export default function UserList({
             >
               <ContactItem
                 contact={user}
-                selected={user._id === activeId}
+                selected={selectedIds.includes(user._id)}
                 onSelect={onSelect}
               />
             </Reveal>

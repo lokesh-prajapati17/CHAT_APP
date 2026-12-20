@@ -1,11 +1,10 @@
 import { AnimatePresence } from "motion/react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
-import Popover from "@mui/material/Popover";
 import TextField from "@mui/material/TextField";
 import { useTheme } from "@mui/material/styles";
-import { Loader, MotionBox } from "@/Components/atoms";
+import { MotionBox } from "@/Components/atoms";
 import {
   AttachIcon,
   EmojiIcon,
@@ -13,17 +12,13 @@ import {
   SendIcon,
 } from "@/Components/atoms/Icons";
 import { entrances, SHOWN, transitions } from "@/theme/motion";
-import emojiPickerStyle from "@/theme/overrides/emojiPicker";
 import { fillGradient } from "@/theme/tokens";
 import { MAX_MESSAGE_LENGTH } from "../Services/constants";
 import { comingSoon } from "@/utils/comingSoon";
+import EmojiPopover from "./EmojiPopover";
 
-const PICKER_SIZE = { width: 350, height: 450 };
-
-// Large package: downloaded the first time the picker opens.
-const EmojiPicker = lazy(() => import("emoji-picker-react"));
-
-export default function ChatInput({ onSend }) {
+/** A new `replyToId` moves the cursor here, ready to type the answer. */
+export default function ChatInput({ onSend, replyToId }) {
   const tokens = useTheme().palette.chat;
   const [{ text, sending, emojiAnchor }, setState] = useState({
     text: "",
@@ -32,6 +27,10 @@ export default function ChatInput({ onSend }) {
   });
   const updateState = (patch) => setState((prev) => ({ ...prev, ...patch }));
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (replyToId) inputRef.current.focus();
+  }, [replyToId]);
 
   const hasText = text.trim().length > 0;
 
@@ -69,27 +68,13 @@ export default function ChatInput({ onSend }) {
       >
         <EmojiIcon />
       </IconButton>
-      <Popover
-        open={Boolean(emojiAnchor)}
+      <EmojiPopover
         anchorEl={emojiAnchor}
         onClose={() => updateState({ emojiAnchor: null })}
-        anchorOrigin={{ vertical: "top", horizontal: "left" }}
-        transformOrigin={{ vertical: "bottom", horizontal: "left" }}
-      >
-        <Box sx={{ width: PICKER_SIZE.width, height: PICKER_SIZE.height }}>
-          <Suspense fallback={<Loader />}>
-            <EmojiPicker
-              {...PICKER_SIZE}
-              theme={tokens.mode}
-              style={emojiPickerStyle(tokens)}
-              onEmojiClick={({ emoji }) =>
-                setState((prev) => ({ ...prev, text: prev.text + emoji }))
-              }
-              lazyLoadEmojis
-            />
-          </Suspense>
-        </Box>
-      </Popover>
+        onPick={(emoji) =>
+          setState((prev) => ({ ...prev, text: prev.text + emoji }))
+        }
+      />
       <IconButton aria-label="Attach file" onClick={comingSoon("Attachments")}>
         <AttachIcon sx={{ fontSize: 21 }} />
       </IconButton>

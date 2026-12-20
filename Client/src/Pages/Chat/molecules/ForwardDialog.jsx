@@ -1,0 +1,56 @@
+import { useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogTitle from "@mui/material/DialogTitle";
+import Typography from "@mui/material/Typography";
+import { AppButton, SearchField } from "@/Components/atoms";
+import { getDisplayName } from "@/utils/helpers";
+import useUserSearch from "../hooks/useUserSearch";
+import { MAX_FORWARD_CHATS } from "../Services/constants";
+import UserList from "./UserList";
+
+/** Chooses who gets a copy of a message. `onForward(users)` resolves to true when sent. */
+export default function ForwardDialog({ onForward, onClose }) {
+  const { search, setSearch, results } = useUserSearch();
+  const [chosen, setChosen] = useState([]); // whole users, so they survive a new search
+  const [sending, setSending] = useState(false);
+
+  const toggle = (user) =>
+    setChosen((prev) => {
+      if (prev.some(({ _id }) => _id === user._id)) return prev.filter(({ _id }) => _id !== user._id);
+      return prev.length < MAX_FORWARD_CHATS ? [...prev, user] : prev;
+    });
+
+  const submit = async () => {
+    setSending(true);
+    if (await onForward(chosen)) onClose();
+    else setSending(false);
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="xs"
+      slotProps={{ paper: { sx: { height: 560, borderRadius: 1, bgcolor: "chat.panel" } } }}
+    >
+      <DialogTitle sx={{ pb: 1 }}>Forward to</DialogTitle>
+      <Box sx={{ px: (theme) => theme.space.edge, pb: (theme) => theme.space.item }}>
+        <SearchField autoFocus label="Search by name or username" value={search} onChange={setSearch} />
+      </Box>
+      <UserList {...results} selectedIds={chosen.map(({ _id }) => _id)} onSelect={toggle} />
+      <DialogActions sx={{ p: (theme) => theme.space.edge, borderTop: 1, borderColor: "divider" }}>
+        <Typography noWrap variant="body2" sx={{ flex: 1, color: "text.secondary" }}>
+          {chosen.map(getDisplayName).join(", ") || `Choose up to ${MAX_FORWARD_CHATS} people`}
+        </Typography>
+        <Button onClick={onClose}>Cancel</Button>
+        <AppButton loading={sending} disabled={!chosen.length} onClick={submit}>
+          Forward
+        </AppButton>
+      </DialogActions>
+    </Dialog>
+  );
+}

@@ -5,6 +5,8 @@ import { verifyAccessToken } from "../utils/tokens.js";
 export const SOCKET_EVENTS = {
   NEW_MESSAGE: "message:new",
   MESSAGES_READ: "messages:read",
+  MESSAGE_REACTION: "message:reaction",
+  MESSAGE_DELETED: "message:deleted",
   ONLINE_USERS: "users:online",
 };
 

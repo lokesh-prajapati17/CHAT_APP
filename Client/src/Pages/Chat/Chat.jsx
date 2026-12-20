@@ -46,6 +46,10 @@ export default function Chat() {
           loading={chat.loadingMessages}
           currentUserId={user._id}
           onSend={chat.sendMessage}
+          onForward={chat.forwardMessage}
+          onReact={chat.reactToMessage}
+          onToggleStar={chat.toggleStar}
+          onDelete={chat.deleteMessage}
           onBack={isMobile ? chat.closeChat : undefined}
         />
       ) : (

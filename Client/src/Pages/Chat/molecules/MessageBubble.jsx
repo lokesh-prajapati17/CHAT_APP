@@ -1,11 +1,15 @@
 import { memo } from "react";
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { Reveal } from "@/Components/atoms";
-import { DoubleTickIcon } from "@/Components/atoms/Icons";
-import { formatTime } from "@/utils/helpers";
+import { ChevronIcon, DoubleTickIcon, ForwardIcon, StarIcon } from "@/Components/atoms/Icons";
+import { formatTime, getMessageText } from "@/utils/helpers";
 import { transitions } from "@/theme/motion";
 import { bubbleRadius, fillGradient } from "@/theme/tokens";
+import MessageReactions from "./MessageReactions";
+import QuotedMessage from "./QuotedMessage";
 
 const ENTER = { from: "small", transition: transitions.spring };
 
@@ -24,38 +28,68 @@ const bubbleStyles = {
   },
 };
 
-/** `grouped` moves the bubble closer to the one above, from the same sender. */
-function MessageBubble({ message, fromSelf, grouped = false }) {
+/**
+ * `grouped` moves the bubble closer to the one above, from the same sender.
+ * Without `onOpenMenu` the bubble is only for show, as in previews.
+ */
+function MessageBubble({ message, fromSelf, grouped = false, currentUserId, contact, onOpenMenu, onReact, onJump }) {
+  const { replyTo, reactions = [] } = message;
   // Loaded history uses a plain Box: animating every row would be slow.
   const Row = message.isNew ? Reveal : Box;
+  const mutedColor = fromSelf ? "chat.outMuted" : "text.secondary";
 
   return (
     <Row
       {...(message.isNew && ENTER)}
+      id={message._id} // target of ChatWindow's jumpTo
       sx={{
         display: "flex",
         transformOrigin: fromSelf ? "right bottom" : "left bottom",
-        justifyContent: fromSelf ? "flex-end" : "flex-start",
+        flexDirection: fromSelf ? "row-reverse" : "row",
+        alignItems: "center",
+        gap: 0.5,
+        borderRadius: 1,
+        pb: reactions.length ? 2 : 0, // room for the chips below the bubble
+        "&:hover .message-menu, .message-menu:focus-visible": { opacity: 1 },
         mt: (theme) => (grouped ? 0.25 : theme.space.item),
       }}
     >
       <Box
         sx={{
+          position: "relative",
+          minWidth: 0,
           maxWidth: { xs: "85%", md: "min(64%, 560px)" },
           px: 1.5,
           py: 0.75,
           ...bubbleStyles[fromSelf ? "out" : "in"],
         }}
       >
+        {message.forwarded && (
+          <Typography sx={{ display: "flex", alignItems: "center", gap: 0.5, fontSize: 11.5, fontStyle: "italic", color: mutedColor }}>
+            <ForwardIcon sx={{ fontSize: 13 }} />
+            Forwarded
+          </Typography>
+        )}
+        {replyTo && (
+          <QuotedMessage
+            component={ButtonBase}
+            message={replyTo}
+            currentUserId={currentUserId}
+            contact={contact}
+            onClick={() => onJump(replyTo._id)}
+            sx={{ width: "100%", mb: 0.5 }}
+          />
+        )}
         <Typography
           sx={{
             fontSize: 14.5,
             lineHeight: 1.45,
             whiteSpace: "pre-wrap",
             wordBreak: "break-word",
+            ...(message.deleted && { fontStyle: "italic", color: mutedColor }),
           }}
         >
-          {message.text}
+          {getMessageText(message)}
         </Typography>
         <Typography
           component="p"
@@ -67,9 +101,10 @@ function MessageBubble({ message, fromSelf, grouped = false }) {
             justifyContent: "flex-end",
             gap: 0.5,
             mt: 0.25,
-            color: fromSelf ? "chat.outMuted" : "text.secondary",
+            color: mutedColor,
           }}
         >
+          {message.starred && <StarIcon titleAccess="Starred" sx={{ fontSize: 12, fill: "currentColor" }} />}
           {formatTime(message.createdAt)}
           {fromSelf && (
             <DoubleTickIcon
@@ -82,7 +117,27 @@ function MessageBubble({ message, fromSelf, grouped = false }) {
             />
           )}
         </Typography>
+        {reactions.length > 0 && (
+          <MessageReactions
+            reactions={reactions}
+            side={fromSelf ? "right" : "left"}
+            contact={contact}
+            onReact={(emoji) => onReact(message, emoji)}
+            sx={{ position: "absolute", top: "calc(100% - 8px)", [fromSelf ? "right" : "left"]: 8 }}
+          />
+        )}
       </Box>
+      {onOpenMenu && (
+        <IconButton
+          className="message-menu"
+          aria-label="Message options"
+          aria-haspopup="true"
+          onClick={(event) => onOpenMenu({ message, anchorEl: event.currentTarget })}
+          sx={{ flexShrink: 0, width: 32, height: 32, "@media (hover: hover)": { opacity: 0 } }}
+        >
+          <ChevronIcon sx={{ fontSize: 16, rotate: "90deg" }} />
+        </IconButton>
+      )}
     </Row>
   );
 }

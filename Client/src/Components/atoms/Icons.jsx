@@ -254,3 +254,39 @@ export function FileIcon(props) {
     </LineIcon>
   );
 }
+
+export function ReplyIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M9 5.5L3.5 11 9 16.5" />
+      <path d="M4 11h10a6.5 6.5 0 0 1 6.5 6.5v1" />
+    </LineIcon>
+  );
+}
+
+export function ForwardIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M15 5.5l5.5 5.5-5.5 5.5" />
+      <path d="M20 11H10a6.5 6.5 0 0 0-6.5 6.5v1" />
+    </LineIcon>
+  );
+}
+
+export function CopyIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
+      <path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
+    </LineIcon>
+  );
+}
+
+export function TrashIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M4 6.5h16M9 6.5V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+      <path d="M6 6.5l.8 11.7a2.3 2.3 0 0 0 2.3 2.3h5.8a2.3 2.3 0 0 0 2.3-2.3L18 6.5M10 11v5M14 11v5" />
+    </LineIcon>
+  );
+}

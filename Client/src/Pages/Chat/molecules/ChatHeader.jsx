@@ -1,3 +1,4 @@
+import Info from "@mui/icons-material/Info";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -5,10 +6,8 @@ import Typography from "@mui/material/Typography";
 import { UserAvatar } from "@/Components/atoms";
 import { PaneHeader } from "@/Components/common";
 import { BackIcon, SearchIcon } from "@/Components/atoms/Icons";
-import { comingSoon } from "@/utils/comingSoon";
 import { getDisplayName } from "@/utils/helpers";
 import OnlineStatus from "./OnlineStatus";
-import { Info } from "@mui/icons-material";
 
 export default function ChatHeader({
   contact,

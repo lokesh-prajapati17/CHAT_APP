@@ -51,3 +51,6 @@ export const getInitials = (name = "") =>
     .slice(0, 2)
     .map((word) => word[0].toUpperCase())
     .join("");
+
+export const getMessageText = ({ text, deleted }) =>
+  deleted ? "This message was deleted" : text;

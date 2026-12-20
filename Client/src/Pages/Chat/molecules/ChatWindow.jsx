@@ -1,12 +1,20 @@
-import { useState } from "react";
-import { AnimatePresence } from "motion/react";
+import { useCallback, useState } from "react";
+import { flushSync } from "react-dom";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import { Expand } from "@/Components/atoms";
+import { CloseIcon } from "@/Components/atoms/Icons";
 import ChatHeader from "./ChatHeader";
 import ContactInfo from "./ContactInfo";
+import DeleteDialog from "./DeleteDialog";
+import ForwardDialog from "./ForwardDialog";
 import MessageList from "./MessageList";
+import MessageMenu from "./MessageMenu";
+import QuotedMessage from "./QuotedMessage";
 import ChatInput from "./ChatInput";
 
 export default function ChatWindow({
@@ -16,10 +24,24 @@ export default function ChatWindow({
   loading,
   currentUserId,
   onSend,
+  onForward,
+  onReact,
+  onToggleStar,
+  onDelete,
   onBack,
 }) {
   const [search, setSearch] = useState(null); // null while the search bar is closed
   const [infoOpen, setInfoOpen] = useState(false);
+  const [menu, setMenu] = useState(null); // { message, anchorEl } while open
+  const [replyToId, setReplyToId] = useState(null);
+  const [forwarding, setForwarding] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  // Looked up, so the reply ends if that message is deleted
+  const replyTo = messages.find(
+    ({ _id, deleted }) => _id === replyToId && !deleted,
+  );
+  const { accentSoft } = useTheme().palette.chat;
+  const reduceMotion = useReducedMotion();
   // Wide screens show contact info next to the chat, smaller ones on top of it.
   const isWide = useMediaQuery((theme) => theme.breakpoints.up("lg"));
   const searchOpen = search !== null;
@@ -30,6 +52,34 @@ export default function ChatWindow({
     setSearch(search ?? "");
   };
 
+  /** Shows a message of this chat and highlights it for a moment. */
+  const jumpTo = useCallback(
+    (messageId) => {
+      // The search or the info panel may be hiding it.
+      flushSync(() => {
+        setSearch(null);
+        if (!isWide) setInfoOpen(false);
+      });
+      const row = document.getElementById(messageId);
+      row?.scrollIntoView({
+        block: "center",
+        behavior: reduceMotion ? "instant" : "smooth",
+      });
+      row?.animate(
+        { backgroundColor: [accentSoft, accentSoft, "transparent"] },
+        1800,
+      );
+    },
+    [isWide, reduceMotion, accentSoft],
+  );
+
+  const send = async (text) => {
+    const sent = await onSend(text, replyTo?._id);
+    if (sent) setReplyToId(null);
+    return sent;
+  };
+
+  const people = { currentUserId, contact };
   const term = search?.trim().toLowerCase();
   const visibleMessages = term
     ? messages.filter((m) => m.text.toLowerCase().includes(term))
@@ -64,6 +114,10 @@ export default function ChatWindow({
               borderBottom: 1,
               borderColor: "divider",
               bgcolor: "chat.bar",
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              pt: 1,
             }}
           >
             <TextField
@@ -75,26 +129,80 @@ export default function ChatWindow({
               onKeyDown={(e) => e.key === "Escape" && toggleSearch()}
               slotProps={{ htmlInput: { "aria-label": "Search in this chat" } }}
             />
+            <IconButton onClick={toggleSearch}>
+              <CloseIcon />
+            </IconButton>
           </Box>
         </Expand>
         <MessageList
           messages={visibleMessages}
           loading={loading}
-          currentUserId={currentUserId}
+          {...people}
+          onOpenMenu={setMenu}
+          onReact={onReact}
+          onJump={jumpTo}
           emptyText={
             term
               ? "No messages match your search"
               : "No messages yet. Say hello! 👋"
           }
         />
-        <ChatInput onSend={onSend} />
+        <Expand open={Boolean(replyTo)}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              px: (theme) => theme.space.edge,
+              pt: 1,
+              bgcolor: "chat.bar",
+            }}
+          >
+            <QuotedMessage message={replyTo} {...people} sx={{ flex: 1 }} />
+            <IconButton
+              aria-label="Cancel reply"
+              onClick={() => setReplyToId(null)}
+            >
+              <CloseIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Box>
+        </Expand>
+        <ChatInput onSend={send} replyToId={replyTo?._id} />
       </Box>
+      {menu && (
+        <MessageMenu
+          {...menu}
+          currentUserId={currentUserId}
+          onClose={() => setMenu(null)}
+          onReact={onReact}
+          onReply={({ _id }) => setReplyToId(_id)}
+          onForward={setForwarding}
+          onToggleStar={onToggleStar}
+          onDelete={setDeleting}
+        />
+      )}
+      {forwarding && (
+        <ForwardDialog
+          onForward={(users) => onForward(forwarding._id, users)}
+          onClose={() => setForwarding(null)}
+        />
+      )}
+      {deleting && (
+        <DeleteDialog
+          message={deleting}
+          fromSelf={deleting.sender === currentUserId}
+          onDelete={onDelete}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       <AnimatePresence initial={false}>
         {infoOpen && (
           <ContactInfo
             key={isWide ? "beside" : "over"}
             contact={contact}
             overlay={!isWide}
+            starred={messages.filter((message) => message.starred)}
+            onJump={jumpTo}
             onSearch={searchFromInfo}
             onClose={() => setInfoOpen(false)}
           />

@@ -22,12 +22,40 @@ const messageSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    replyTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Message",
+      default: null,
+    },
+    forwarded: {
+      type: Boolean,
+      default: false,
+    },
+    // At most one per person
+    reactions: [
+      {
+        _id: false,
+        user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        emoji: String,
+      },
+    ],
+    // Private: never sent to clients, which get `starred` for themselves instead
+    starredBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    // Deleted for everyone: the message stays, without its content
+    deleted: {
+      type: Boolean,
+      default: false,
+    },
+    // Private: people who deleted it only for themselves
+    deletedFor: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   },
   {
     timestamps: true,
     toJSON: {
       transform: (_doc, ret) => {
         delete ret.__v;
+        delete ret.starredBy;
+        delete ret.deletedFor;
         return ret;
       },
     },
@@ -44,18 +72,24 @@ messageSchema.index({ receiver: 1, createdAt: 1 });
 messageSchema.statics.getConversationSummaries = async function (userId) {
   const me = new mongoose.Types.ObjectId(String(userId));
   const summaries = await this.aggregate([
-    { $match: { $or: [{ sender: me }, { receiver: me }] } },
+    { $match: { $or: [{ sender: me }, { receiver: me }], deletedFor: { $ne: me } } },
     { $sort: { createdAt: -1 } },
     {
       $group: {
         _id: { $cond: [{ $eq: ["$sender", me] }, "$receiver", "$sender"] },
         lastMessage: {
-          $first: { _id: "$_id", sender: "$sender", text: "$text", createdAt: "$createdAt" },
+          $first: { _id: "$_id", sender: "$sender", text: "$text", deleted: "$deleted", createdAt: "$createdAt" },
         },
         unreadCount: {
           $sum: {
             $cond: [
-              { $and: [{ $eq: ["$receiver", me] }, { $eq: [{ $ifNull: ["$readAt", null] }, null] }] },
+              {
+                $and: [
+                  { $eq: ["$receiver", me] },
+                  { $eq: [{ $ifNull: ["$readAt", null] }, null] },
+                  { $ne: ["$deleted", true] },
+                ],
+              },
               1,
               0,
             ],

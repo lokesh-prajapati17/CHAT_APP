@@ -5,6 +5,10 @@ const router = Router();
 
 router.get("/", messageController.getMessages);
 router.post("/", messageController.sendMessage);
+router.post("/forward", messageController.forwardMessage);
 router.put("/read", messageController.readMessages);
+router.put("/:id/reaction", messageController.reactToMessage);
+router.put("/:id/star", messageController.starMessage);
+router.delete("/:id", messageController.deleteMessage);
 
 export default router;
