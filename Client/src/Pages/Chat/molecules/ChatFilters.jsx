@@ -3,6 +3,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import { ActivePill } from "@/Components/atoms";
 import { CHAT_FILTERS } from "../Services/constants";
 
+/** `value` is the key of the chosen filter. */
 export default function ChatFilters({ value, onChange }) {
   return (
     <Box
@@ -16,13 +17,13 @@ export default function ChatFilters({ value, onChange }) {
         pb: (theme) => theme.space.item,
       }}
     >
-      {Object.values(CHAT_FILTERS).map((filter) => {
-        const selected = filter === value;
+      {CHAT_FILTERS.map(({ key, label }) => {
+        const selected = key === value;
         return (
           <ButtonBase
-            key={filter}
+            key={key}
             aria-pressed={selected}
-            onClick={() => onChange(filter)}
+            onClick={() => onChange(key)}
             sx={{
               position: "relative",
               height: 32,
@@ -43,7 +44,7 @@ export default function ChatFilters({ value, onChange }) {
               />
             )}
             <Box component="span" sx={{ position: "relative" }}>
-              {filter}
+              {label}
             </Box>
           </ButtonBase>
         );

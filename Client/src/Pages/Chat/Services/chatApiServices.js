@@ -2,9 +2,9 @@ import ApiServices from "@/services/ApiServices";
 import { CHAT_URLS } from "./urlHelper";
 
 const chatApiServices = {
-  /** People the signed-in user has already chatted with. */
-  getChats: (config) =>
-    ApiServices.callGet(CHAT_URLS.CHATS, undefined, config),
+  /** People already chatted with, newest first. `query` is { search, filter }. */
+  getChats: (query, config) =>
+    ApiServices.callGet(CHAT_URLS.CHATS, query, config),
 
   /** People to start a chat with, filtered by name or username. */
   getUsers: (search, config) =>

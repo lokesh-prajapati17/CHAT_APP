@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useEffectEvent, useReducer } from "react";
+import { useCallback, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import useAuth from "@/hooks/useAuth";
+import useDebounce from "@/hooks/useDebounce";
 import { connectSocket } from "@/services/socketService";
 import toastService from "@/services/toastService";
 import chatApiServices from "../Services/chatApiServices";
-import { SOCKET_EVENTS } from "../Services/constants";
+import { SEARCH_DELAY_MS, SOCKET_EVENTS } from "../Services/constants";
 import chatReducer, { initialChatState } from "../utils/chatReducer";
+
+const ALL_CHATS = { search: "", filter: "all" };
 
 /** Runs a user's action. Resolves to true if it worked, or shows why it did not. */
 const attempt = async (errorTitle, action) => {
@@ -24,6 +27,10 @@ export default function useChat() {
   const [state, dispatch] = useReducer(chatReducer, initialChatState);
   const { contacts, activeContact } = state;
   const activeContactId = activeContact?._id;
+  const [chatQuery, setChatQuery] = useState(ALL_CHATS);
+  const search = useDebounce(chatQuery.search.trim(), SEARCH_DELAY_MS);
+  const { filter } = chatQuery;
+  const chatsRequest = useRef({ query: ALL_CHATS, controller: null }); // the newest one
 
   const handleLoadError = (key) => (error) => {
     if (error.isCanceled) return;
@@ -31,30 +38,34 @@ export default function useChat() {
     dispatch({ type: "loadFailed", key });
   };
 
-  const getChats = useCallback(
-    (config) =>
-      chatApiServices
-        .getChats(config)
-        .then((chats) => dispatch({ type: "chatsLoaded", contacts: chats }))
-        .catch(handleLoadError("loadingContacts")),
-    [],
-  );
+  // Without a `query` it reloads the list on screen. Cancels the request before it.
+  const getChats = useCallback((query = chatsRequest.current.query) => {
+    chatsRequest.current.controller?.abort();
+    const controller = new AbortController();
+    chatsRequest.current = { query, controller };
+    return chatApiServices
+      .getChats(query, { signal: controller.signal })
+      .then((chats) => dispatch({ type: "chatsLoaded", contacts: chats }))
+      .catch(handleLoadError("loadingContacts"));
+  }, []);
 
   // A failure here only delays the ticks; opening the chat again retries it.
   const readMessages = useCallback(
     (contactId) =>
       chatApiServices
         .readMessages(contactId)
-        .then(() => dispatch({ type: "contactRead", contactId }))
+        .then(() => {
+          dispatch({ type: "contactRead", contactId });
+          if (chatsRequest.current.query.filter === "unread") getChats();
+        })
         .catch(() => {}),
-    [],
+    [getChats],
   );
 
   useEffect(() => {
-    const controller = new AbortController();
-    getChats({ signal: controller.signal });
-    return () => controller.abort();
-  }, [getChats]);
+    getChats({ search, filter });
+    return () => chatsRequest.current.controller.abort();
+  }, [getChats, search, filter]);
 
   useEffect(() => {
     if (!activeContactId) return undefined;
@@ -69,11 +80,15 @@ export default function useChat() {
     return () => controller.abort();
   }, [activeContactId, readMessages]);
 
+  /** For new messages of people not in the list: the server knows if they belong in it now. */
+  const addToChats = (userIds) => {
+    if (userIds.some((id) => contacts.every(({ _id }) => _id !== id))) getChats();
+  };
+
   const onNewMessage = useEffectEvent(async (message) => {
     dispatch({ type: "messageReceived", message });
     if (message.sender === activeContactId) await readMessages(message.sender);
-    // First message from someone new: load them into the chat list.
-    if (!contacts.some(({ _id }) => _id === message.sender)) getChats();
+    addToChats([message.sender]);
   });
 
   const onMessagesRead = useEffectEvent((payload) =>
@@ -121,7 +136,12 @@ export default function useChat() {
     [],
   );
   const closeChat = () => dispatch({ type: "chatClosed" });
-  const toggleNewChat = (open) => dispatch({ type: "newChatToggled", open });
+  const toggleNewChat = (open) => {
+    if (open) setChatQuery(ALL_CHATS); // so the new chat is in the list afterwards
+    dispatch({ type: "newChatToggled", open });
+  };
+  const changeChatQuery = (patch) =>
+    setChatQuery((prev) => ({ ...prev, ...patch }));
 
   /** `content` is { text, formats, replyTo, file }. */
   const sendMessage = (content) =>
@@ -131,6 +151,7 @@ export default function useChat() {
         ...content,
       });
       dispatch({ type: "messageSent", message, contact: activeContact });
+      addToChats([activeContactId]);
     });
 
   const forwardMessage = (messageId, users) =>
@@ -146,6 +167,7 @@ export default function useChat() {
           contact: users.find(({ _id }) => _id === message.receiver),
         }),
       );
+      addToChats(users.map(({ _id }) => _id));
       toastService.success("Message forwarded");
     });
 
@@ -176,6 +198,8 @@ export default function useChat() {
   return {
     ...state,
     user,
+    chatQuery,
+    changeChatQuery,
     openChat,
     closeChat,
     toggleNewChat,

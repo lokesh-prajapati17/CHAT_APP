@@ -31,6 +31,8 @@ export default function Chat() {
             <ContactList
               contacts={chat.contacts}
               loading={chat.loadingContacts}
+              query={chat.chatQuery}
+              onQueryChange={chat.changeChatQuery}
               activeContactId={activeContact?._id}
               onSelect={chat.openChat}
             />

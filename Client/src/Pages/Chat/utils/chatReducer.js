@@ -14,7 +14,7 @@ const DELETED = {
 };
 
 export const initialChatState = {
-  contacts: [],
+  contacts: [], // what the server found for the search and filter, newest first
   messages: [],
   onlineIds: [],
   activeContact: null, // may be someone with no messages yet
@@ -27,6 +27,16 @@ const updateContact = (contacts, contactId, update) =>
   contacts.map((contact) =>
     contact._id === contactId ? { ...contact, ...update(contact) } : contact,
   );
+
+/** Like `updateContact`, but also moves the contact to the top. */
+const moveToTop = (contacts, contactId, update) => {
+  const contact = contacts.find(({ _id }) => _id === contactId);
+  if (!contact) return contacts;
+  return [
+    { ...contact, ...update(contact) },
+    ...contacts.filter((other) => other !== contact),
+  ];
+};
 
 const isActive = (state, contactId) => state.activeContact?._id === contactId;
 
@@ -66,7 +76,7 @@ const handlers = {
     return {
       ...state,
       messages: isOpen ? [...state.messages, asNew(message)] : state.messages,
-      contacts: updateContact(state.contacts, message.sender, (contact) => ({
+      contacts: moveToTop(state.contacts, message.sender, (contact) => ({
         lastMessage: message,
         unreadCount: isOpen ? 0 : contact.unreadCount + 1,
       })),
@@ -74,20 +84,14 @@ const handlers = {
   },
 
   // The user may have switched chats while the message was being sent.
-  // The first message to someone adds them to the chat list.
   messageSent: (state, { message, contact }) => ({
     ...state,
     messages: isActive(state, contact._id)
       ? [...state.messages, asNew(message)]
       : state.messages,
-    contacts: state.contacts.some(({ _id }) => _id === contact._id)
-      ? updateContact(state.contacts, contact._id, () => ({
-          lastMessage: message,
-        }))
-      : [
-          ...state.contacts,
-          { ...contact, lastMessage: message, unreadCount: 0 },
-        ],
+    contacts: moveToTop(state.contacts, contact._id, () => ({
+      lastMessage: message,
+    })),
   }),
 
   /** The signed-in user read this contact's messages. */

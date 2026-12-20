@@ -19,9 +19,10 @@ export const DELETE_FOR_EVERYONE_MS = 5 * 60 * 1000; // must match the server's 
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 export const SEARCH_DELAY_MS = 300;
 
-export const CHAT_FILTERS = {
-  ALL: "All",
-  UNREAD: "Unread",
-  FAVOURITES: "Favourites",
-  GROUPS: "Groups",
-};
+// The server filters the chats: keys must match its User/controller.js
+export const CHAT_FILTERS = [
+  { key: "all", label: "All", emptyText: "No chats yet. Tap + to start one." },
+  { key: "unread", label: "Unread", emptyText: "You're all caught up" },
+  { key: "favourites", label: "Favourites", emptyText: "Favourites are coming soon" },
+  { key: "groups", label: "Groups", emptyText: "Groups are coming soon" },
+];

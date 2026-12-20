@@ -99,9 +99,9 @@ messageSchema.index({ "attachment.url": 1 }, { sparse: true });
 
 /**
  * One entry per person `userId` has chatted with, keyed by that person's id:
- * { lastMessage, unreadCount }.
+ * { lastMessage, unreadCount }. Newest first. `unreadOnly` leaves out read conversations.
  */
-messageSchema.statics.getConversationSummaries = async function (userId) {
+messageSchema.statics.getConversationSummaries = async function (userId, { unreadOnly = false } = {}) {
   const me = new mongoose.Types.ObjectId(String(userId));
   const summaries = await this.aggregate([
     { $match: { $or: [{ sender: me }, { receiver: me }], deletedFor: { $ne: me } } },
@@ -136,6 +136,8 @@ messageSchema.statics.getConversationSummaries = async function (userId) {
         },
       },
     },
+    ...(unreadOnly ? [{ $match: { unreadCount: { $gt: 0 } } }] : []),
+    { $sort: { "lastMessage.createdAt": -1 } },
   ]);
   return new Map(summaries.map(({ _id, ...summary }) => [String(_id), summary]));
 };

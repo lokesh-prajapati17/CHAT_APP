@@ -83,7 +83,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | PUT    | `/api/users/me`                  | `{ fullName?, username?, email? }` |
 | PUT    | `/api/users/me/avatar`           | multipart, field `image`           |
 | PUT    | `/api/users/me/settings`         | `{ appearance: { mode?, theme?, accent?, chatColor?, wallpaper? } }` |
-| GET    | `/api/users/me/chats`            | people already chatted with        |
+| GET    | `/api/users/me/chats`            | `?search=&filter=` (`all`, `unread`, `favourites`, `groups`): people already chatted with, newest first |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=`                      |
 | POST   | `/api/messages`                  | `{ to, text, formats?, replyTo? }` (`formats`: `[{ mark, from, to }]`, positions in the text); to attach a file: multipart, field `file` (up to 50 MB, text optional) |

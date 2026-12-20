@@ -13,6 +13,16 @@ const SEARCH_FIELDS = "fullName username avatarImage createdAt";
 const CHAT_FIELDS = `${SEARCH_FIELDS} email`;
 const UPLOADS_URL_PREFIX = "/uploads/";
 const USER_SEARCH_LIMIT = 20;
+const CHAT_FILTERS = ["all", "unread", "favourites", "groups"];
+const UNAVAILABLE_FILTERS = ["favourites", "groups"]; // not built yet, so always empty
+
+/** Filter for users whose name or username contains the `search` of a request. Empty matches everyone. */
+const matchesSearch = (value) => {
+  const search = String(value ?? "").trim();
+  if (!search) return {};
+  const matches = { $regex: escapeRegex(search), $options: "i" };
+  return { $or: [{ fullName: matches }, { username: matches }] };
+};
 
 const removeUploadedFile = async (publicUrl) => {
   if (!publicUrl?.startsWith(UPLOADS_URL_PREFIX)) return;
@@ -20,32 +30,39 @@ const removeUploadedFile = async (publicUrl) => {
   await fs.unlink(filePath).catch(() => {});
 };
 
-// GET /api/users/me/chats
-// Only people this user has chatted with, each with lastMessage and unreadCount.
+// GET /api/users/me/chats?search=&filter=   (filter: one of CHAT_FILTERS, "all" by default)
+// Only people this user has chatted with, each with lastMessage and unreadCount. Newest first.
 export const getChats = async (req, res) => {
-  const summaries = await Message.getConversationSummaries(req.userId);
-  const users = await User.find({ _id: { $in: [...summaries.keys()] } })
+  const { search, filter = "all" } = req.query;
+  if (!CHAT_FILTERS.includes(filter))
+    throw ApiError.badRequest(`filter must be one of: ${CHAT_FILTERS.join(", ")}`);
+  if (UNAVAILABLE_FILTERS.includes(filter)) return sendResponse(res, { data: [] });
+
+  const summaries = await Message.getConversationSummaries(req.userId, {
+    unreadOnly: filter === "unread",
+  });
+  const users = await User.find({
+    _id: { $in: [...summaries.keys()] },
+    ...matchesSearch(search),
+  })
     .select(CHAT_FIELDS)
     .lean();
 
-  const data = users.map((user) => ({
-    ...user,
-    ...summaries.get(String(user._id)),
-  }));
+  // In the order of the summaries, which are sorted
+  const usersById = new Map(users.map((user) => [String(user._id), user]));
+  const data = [...summaries]
+    .filter(([id]) => usersById.has(id))
+    .map(([id, summary]) => ({ ...usersById.get(id), ...summary }));
   sendResponse(res, { data });
 };
 
 // GET /api/users/me/contacts?search=
 // People to start a chat with, by name or username. Returns the first USER_SEARCH_LIMIT.
 export const getUsers = async (req, res) => {
-  const search = String(req.query.search ?? "").trim();
-  const filter = { _id: { $ne: req.userId } };
-  if (search) {
-    const matches = { $regex: escapeRegex(search), $options: "i" };
-    filter.$or = [{ fullName: matches }, { username: matches }];
-  }
-
-  const users = await User.find(filter)
+  const users = await User.find({
+    _id: { $ne: req.userId },
+    ...matchesSearch(req.query.search),
+  })
     .select(SEARCH_FIELDS)
     .sort({ username: 1 })
     .limit(USER_SEARCH_LIMIT)
