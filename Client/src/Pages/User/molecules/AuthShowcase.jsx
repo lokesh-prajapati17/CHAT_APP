@@ -20,18 +20,17 @@ const SAMPLE_CHAT = [
 export default function AuthShowcase({ animated }) {
   return (
     <Box
-      sx={{
-        display: { xs: "none", md: "flex" },
-        flexDirection: "column",
-        justifyContent: "space-between",
-        gap: 4,
-        p: 4,
-        borderRight: 1,
-        borderColor: "divider",
-        // See-through wallpapers show the theme's aurora under them
-        background: ({ palette: { chat } }) =>
-          [chat.wallpaper, chat.baseLocal].filter((layer) => layer !== "transparent").join(", "),
-      }}
+      sx={[
+        {
+          display: { xs: "none", md: "flex" },
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: 4,
+          m: 1.75,
+          p: 3.5,
+        },
+        (theme) => theme.glass.showcase,
+      ]}
     >
       <Logo />
       <Box aria-hidden>

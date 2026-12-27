@@ -17,10 +17,13 @@ const listen = (server, port) =>
     server.listen(port, resolve);
   });
 
+// Node allows 5 minutes per request, too short for several large files on a slow connection.
+const REQUEST_TIMEOUT_MS = 30 * 60 * 1000;
+
 const start = async () => {
   await connectDB();
 
-  const httpServer = http.createServer(app);
+  const httpServer = http.createServer({ requestTimeout: REQUEST_TIMEOUT_MS }, app);
   const io = initSocket(httpServer);
   app.set("io", io); // controllers emit via req.app.get("io")
 

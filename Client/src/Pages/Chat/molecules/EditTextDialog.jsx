@@ -6,7 +6,6 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import { AppButton } from "@/Components/atoms";
-import { dialogPaperSx } from "./infoStyles";
 
 /** Edits one piece of text. `onSave(text)` resolves to true once saved; `required` refuses empty text. */
 export default function EditTextDialog({
@@ -39,7 +38,7 @@ export default function EditTextDialog({
       maxWidth="xs"
       slotProps={{
         transition: { onExited },
-        paper: { component: "form", onSubmit: save, inert: !open, sx: dialogPaperSx },
+        paper: { component: "form", onSubmit: save, inert: !open },
       }}
     >
       <DialogTitle>{title}</DialogTitle>
@@ -62,7 +61,9 @@ export default function EditTextDialog({
         <AppButton
           type="submit"
           loading={saving}
-          disabled={(required && !value.trim()) || value.trim() === initialValue}
+          disabled={
+            (required && !value.trim()) || value.trim() === initialValue
+          }
         >
           Save
         </AppButton>

@@ -10,8 +10,8 @@ export const notFound = (req, _res, next) => {
 // Express 5 forwards rejected promises from async handlers here automatically.
 // eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, _next) => {
-  // The request failed, so nothing uses the file it uploaded.
-  if (req.file) fs.unlink(req.file.path, () => {});
+  // The request failed, so nothing uses the files it uploaded.
+  [req.file, ...(req.files ?? [])].forEach((file) => file && fs.unlink(file.path, () => {}));
 
   let statusCode = err.statusCode || 500;
   let message = err.message || "Internal server error";

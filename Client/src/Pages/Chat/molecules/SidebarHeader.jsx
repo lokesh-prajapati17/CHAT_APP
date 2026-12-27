@@ -14,12 +14,13 @@ export default function SidebarHeader({ onNewChat }) {
         <IconButton
           aria-label="New chat"
           onClick={onNewChat}
-          sx={{
-            width: 36,
-            height: 36,
-            bgcolor: "chat.field",
-            color: "text.primary",
-          }}
+          sx={[
+            {
+              width: 40,
+              height: 40,
+            },
+            (theme) => theme.glass.button,
+          ]}
         >
           <Add sx={{ fontSize: 20 }} />
         </IconButton>

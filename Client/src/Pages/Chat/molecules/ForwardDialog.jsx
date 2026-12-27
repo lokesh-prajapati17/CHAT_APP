@@ -15,11 +15,19 @@ import UserList from "./UserList";
  * Chooses who gets a copy of a message: people found by the search, and `groups` the user may
  * write to, whose names match it. `onForward(chats)` resolves to true when sent.
  */
-export default function ForwardDialog({ groups = [], open, onForward, onClose, onExited }) {
+export default function ForwardDialog({
+  groups = [],
+  open,
+  onForward,
+  onClose,
+  onExited,
+}) {
   const { search, setSearch, results } = useUserSearch();
   const [chosen, setChosen] = useState([]); // whole chats, so they survive a new search
   const term = search.trim().toLowerCase();
-  const matchingGroups = groups.filter(({ name }) => name.toLowerCase().includes(term));
+  const matchingGroups = groups.filter(({ name }) =>
+    name.toLowerCase().includes(term),
+  );
   const [sending, setSending] = useState(false);
 
   const toggle = (user) =>
@@ -45,7 +53,7 @@ export default function ForwardDialog({ groups = [], open, onForward, onClose, o
         transition: { onExited },
         paper: {
           inert: !open, // no second click while it closes
-          sx: { height: 560, borderRadius: 1, bgcolor: "chat.panel" },
+          sx: { height: 560 },
         },
       }}
     >

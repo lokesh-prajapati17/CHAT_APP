@@ -20,7 +20,14 @@ const ROLE_ORDER = { owner: 0, admin: 1, member: 2 };
  * The members of `group`: you first, then the owner, admins and everyone else by name.
  * Admins manage the others from a member's menu; anyone can message a member from it.
  */
-export default function GroupMembers({ group, currentUserId, canAdd, onAdd, onOpenChat, actions }) {
+export default function GroupMembers({
+  group,
+  currentUserId,
+  canAdd,
+  onAdd,
+  onOpenChat,
+  actions,
+}) {
   const menu = useOverlay(); // of { member, anchorEl }
   const removing = useOverlay(); // of a member
   const amAdmin = isAdmin(group, currentUserId);
@@ -45,12 +52,27 @@ export default function GroupMembers({ group, currentUserId, canAdd, onAdd, onOp
 
   return (
     <Box sx={listCardSx}>
-      <Typography sx={{ px: 2, py: 1.5, fontSize: 13, fontWeight: 600, color: "text.secondary" }}>
+      <Typography
+        sx={{
+          px: 2,
+          py: 1.5,
+          fontSize: 13,
+          fontWeight: 600,
+          color: "text.secondary",
+        }}
+      >
         {group.members.length} members
       </Typography>
       {canAdd && (
         <ButtonBase onClick={onAdd} sx={rowSx}>
-          <Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main", color: "primary.contrastText" }}>
+          <Avatar
+            sx={{
+              width: 36,
+              height: 36,
+              bgcolor: "primary.main",
+              color: "primary.contrastText",
+            }}
+          >
             <GroupAdd sx={{ fontSize: 20 }} />
           </Avatar>
           <Typography component="span" sx={labelSx}>
@@ -65,7 +87,9 @@ export default function GroupMembers({ group, currentUserId, canAdd, onAdd, onOp
             key={member.user._id}
             disabled={isMe}
             aria-haspopup="menu"
-            onClick={(event) => menu.show({ member, anchorEl: event.currentTarget })}
+            onClick={(event) =>
+              menu.show({ member, anchorEl: event.currentTarget })
+            }
             sx={{ ...rowSx, minHeight: 60, "&.Mui-disabled": { opacity: 1 } }}
           >
             <UserAvatar user={member.user} size={36} />
@@ -73,7 +97,10 @@ export default function GroupMembers({ group, currentUserId, canAdd, onAdd, onOp
               <Typography noWrap sx={{ fontSize: 14.5, fontWeight: 600 }}>
                 {isMe ? "You" : getDisplayName(member.user)}
               </Typography>
-              <Typography noWrap sx={{ fontSize: 12.5, color: "text.secondary" }}>
+              <Typography
+                noWrap
+                sx={{ fontSize: 12.5, color: "text.secondary" }}
+              >
                 {member.user.about || `@${member.user.username}`}
               </Typography>
             </Box>
@@ -98,21 +125,33 @@ export default function GroupMembers({ group, currentUserId, canAdd, onAdd, onOp
         );
       })}
 
-      <Menu anchorEl={menu.value?.anchorEl} {...menu.props} slotProps={{ transition: { onExited: menu.props.onExited } }}>
+      <Menu
+        anchorEl={menu.value?.anchorEl}
+        {...menu.props}
+        slotProps={{ transition: { onExited: menu.props.onExited } }}
+      >
         {chosen && (
-          <MenuItem onClick={run(() => onOpenChat(chosen.user))}>Message {name}</MenuItem>
+          <MenuItem onClick={run(() => onOpenChat(chosen.user))}>
+            Message {name}
+          </MenuItem>
         )}
         {canManage && (
           <MenuItem
             onClick={run(() =>
-              actions.setRole(chosen.user._id, chosen.role === "admin" ? "member" : "admin"),
+              actions.setRole(
+                chosen.user._id,
+                chosen.role === "admin" ? "member" : "admin",
+              ),
             )}
           >
             {chosen.role === "admin" ? "Dismiss as admin" : "Make group admin"}
           </MenuItem>
         )}
         {canManage && (
-          <MenuItem onClick={run(() => removing.show(chosen))} sx={{ color: "error.main" }}>
+          <MenuItem
+            onClick={run(() => removing.show(chosen))}
+            sx={{ color: "error.main" }}
+          >
             Remove {name}
           </MenuItem>
         )}

@@ -15,6 +15,7 @@ import useAuth from "@/hooks/useAuth";
 import useSettings from "@/hooks/useSettings";
 import { CHAT_PATHS } from "@/Pages/Chat/Services/constants";
 import { SETTINGS_PATHS } from "@/Pages/Settings/Services/constants";
+import { fillGradient } from "@/theme/tokens";
 import { comingSoon } from "@/utils/comingSoon";
 
 // Items with `to` are links; the others run `onClick`.
@@ -55,14 +56,19 @@ function RailButton({ label, Icon, ...item }) {
           height: (theme) => theme.sizes.control,
           position: "relative",
           borderRadius: 1,
-          color: "text.secondary",
+          color: "text.primary",
           "& svg": { zIndex: 1 },
           "&:hover": { bgcolor: "chat.active" },
-          "&.active": { color: "primary.main" },
+          "&.active": { color: "chat.onFill" },
         }}
       >
         {isOpen(item.to, pathname) && (
-          <ActivePill group="rail" sx={{ bgcolor: "chat.active" }} />
+          <ActivePill
+            group="rail"
+            sx={{
+              background: (theme) => fillGradient(theme.palette.chat.fill),
+            }}
+          />
         )}
         <Icon />
       </ButtonBase>
@@ -79,42 +85,54 @@ export default function NavRail() {
     <Box
       component="nav"
       aria-label="Main"
-      sx={{
-        width: (theme) => theme.sizes.rail,
-        flexShrink: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: (theme) => theme.space.row,
-        py: (theme) => theme.space.item,
-        borderRight: 1,
-        borderColor: "divider",
-      }}
+      sx={[
+        {
+          width: (theme) => theme.sizes.rail,
+          boxSizing: "border-box",
+          flexShrink: 0,
+          p: "14px 12px",
+        },
+        (theme) => theme.glass.rail,
+      ]}
     >
-      {NAV_ITEMS.map((item) => (
-        <RailButton key={item.label} {...item} />
-      ))}
-      <Box sx={{ flex: 1 }} />
-      <RailButton
-        label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        Icon={isDark ? SunIcon : MoonIcon}
-        onClick={toggleMode}
-      />
-      <RailButton {...SETTINGS_ITEM} />
-      <Tooltip title="Your profile" placement="right">
-        <ButtonBase
-          aria-label="Your profile"
-          component={NavLink}
-          to={SETTINGS_PATHS.section("profile")}
-          sx={{ borderRadius: "50%", mt: (theme) => theme.space.row }}
-        >
-          <UserAvatar
-            user={user}
-            label="You"
-            sx={{ bgcolor: "chat.accentSoft" }}
-          />
-        </ButtonBase>
-      </Tooltip>
+      <Box
+        sx={[
+          {
+            height: "100%",
+            boxSizing: "border-box",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: (theme) => theme.space.row,
+            py: "10px",
+          },
+          (theme) => theme.glass.capsule,
+        ]}
+      >
+        {NAV_ITEMS.map((item) => (
+          <RailButton key={item.label} {...item} />
+        ))}
+        <Box sx={{ flex: 1 }} />
+        <RailButton
+          label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          Icon={isDark ? SunIcon : MoonIcon}
+          onClick={toggleMode}
+        />
+        <RailButton {...SETTINGS_ITEM} />
+        <Tooltip title="Your profile" placement="right">
+          <ButtonBase
+            aria-label="Your profile"
+            component={NavLink}
+            to={SETTINGS_PATHS.section("profile")}
+            sx={{ borderRadius: "50%", mt: (theme) => theme.space.row }}
+          >
+            <UserAvatar
+              user={user}
+              sx={{ bgcolor: "chat.accentSoft" }}
+            />
+          </ButtonBase>
+        </Tooltip>
+      </Box>
     </Box>
   );
 }
@@ -127,16 +145,15 @@ export function BottomNav() {
     <Box
       component="nav"
       aria-label="Main"
-      sx={{
-        display: "flex",
-        justifyContent: "space-around",
-        px: (theme) => theme.space.item,
-        pt: (theme) => theme.space.row,
-        pb: "max(4px, env(safe-area-inset-bottom))",
-        borderTop: 1,
-        borderColor: "divider",
-        bgcolor: "chat.bar",
-      }}
+      sx={[
+        {
+          display: "flex",
+          justifyContent: "space-around",
+          m: "0 12px max(12px, env(safe-area-inset-bottom))",
+          p: "6px",
+        },
+        (theme) => theme.glass.tabs,
+      ]}
     >
       {[...NAV_ITEMS, SETTINGS_ITEM].map(({ label, Icon, ...item }) => (
         <ButtonBase
@@ -150,8 +167,9 @@ export function BottomNav() {
             py: 0.5,
             borderRadius: 1,
             fontWeight: 600,
-            color: "text.secondary",
-            "&.active": { color: "primary.main", fontWeight: 800 },
+            color: "text.primary",
+            "&.active": { fontWeight: 800 },
+            "&.active svg": { color: "chat.onFill" },
           }}
         >
           <Box
@@ -167,7 +185,12 @@ export function BottomNav() {
             }}
           >
             {isOpen(item.to, pathname) && (
-              <ActivePill group="tabs" sx={{ bgcolor: "chat.accentSoft" }} />
+              <ActivePill
+                group="tabs"
+                sx={{
+                  background: (theme) => fillGradient(theme.palette.chat.fill),
+                }}
+              />
             )}
             <Icon />
           </Box>

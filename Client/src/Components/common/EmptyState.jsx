@@ -1,9 +1,12 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { useTheme } from "@mui/material/styles";
 import { Reveal } from "@/Components/atoms";
 import { transitions } from "@/theme/motion";
 
 export default function EmptyState({ icon: Icon, title, description }) {
+  const { icon } = useTheme().glass;
+
   return (
     <Box
       sx={{
@@ -22,15 +25,13 @@ export default function EmptyState({ icon: Icon, title, description }) {
           from="small"
           transition={transitions.spring}
           sx={{
-            width: 80,
-            height: 80,
-            mb: (theme) => theme.space.item,
+            width: 88,
+            height: 88,
+            mb: (theme) => theme.space.edge,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: 1,
-            bgcolor: "chat.accentSoft",
-            color: "primary.main",
+            ...icon,
           }}
         >
           <Icon sx={{ fontSize: 38 }} />

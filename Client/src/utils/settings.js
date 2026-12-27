@@ -2,7 +2,7 @@
 export const DEFAULT_SETTINGS = {
   appearance: {
     mode: "system",
-    theme: "violet",
+    theme: "mint",
     accent: "theme",
     chatColor: "theme",
     wallpaper: "default",

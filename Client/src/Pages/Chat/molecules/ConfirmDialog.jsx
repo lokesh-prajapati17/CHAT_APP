@@ -6,7 +6,6 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { AppButton } from "@/Components/atoms";
-import { dialogPaperSx } from "./infoStyles";
 
 /** Asks before something that cannot be undone. `onConfirm()` resolves to true once done. */
 export default function ConfirmDialog({
@@ -34,7 +33,7 @@ export default function ConfirmDialog({
       maxWidth="xs"
       slotProps={{
         transition: { onExited },
-        paper: { inert: !open, sx: { ...dialogPaperSx, maxWidth: 360 } },
+        paper: { inert: !open, sx: { maxWidth: 360 } },
       }}
     >
       <DialogTitle>{title}</DialogTitle>

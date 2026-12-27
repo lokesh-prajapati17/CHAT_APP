@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 
-/** Top bar of a pane. Same height and side spacing on every page. */
-export default function PaneHeader({ divider = false, children }) {
+/** Top bar of a pane. Same height on every page; see-through, over the pane's background. */
+export default function PaneHeader({ children }) {
   return (
     <Box
       component="header"
@@ -11,12 +11,7 @@ export default function PaneHeader({ divider = false, children }) {
         flexShrink: 0,
         gap: (theme) => theme.space.item,
         height: (theme) => theme.sizes.header,
-        px: (theme) => theme.space.edge,
-        ...(divider && {
-          borderBottom: 1,
-          borderColor: "divider",
-          bgcolor: "chat.bar",
-        }),
+        px: "18px",
       }}
     >
       {children}

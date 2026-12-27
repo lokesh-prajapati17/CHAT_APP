@@ -24,7 +24,7 @@ export const TYPING_IDLE_MS = 3000;
 export const TYPING_EXPIRE_MS = 5000;
 
 export const MAX_MESSAGE_LENGTH = 2000;
-export const MAX_ATTACHMENTS = 10; // sent at once, one message each
+export const MAX_ATTACHMENTS = 10; // per message, must match the server's maxAttachments
 export const MAX_ATTACHMENT_MB = 50; // must match the server's maxAttachmentSize
 export const MAX_FORWARD_CHATS = 5; // must match the server's Message/controller.js
 // Must match the server's Group/model.js

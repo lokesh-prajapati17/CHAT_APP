@@ -21,7 +21,8 @@ export default function DropOverlay({ open }) {
             p: 2,
             pointerEvents: "none",
             bgcolor: (theme) =>
-              `color-mix(in srgb, ${theme.palette.chat.panel} 88%, transparent)`,
+              `color-mix(in srgb, ${theme.palette.chat.panel} 72%, transparent)`,
+            backdropFilter: "blur(14px)",
           }}
         >
           <Reveal

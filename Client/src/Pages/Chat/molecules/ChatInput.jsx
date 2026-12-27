@@ -14,10 +14,13 @@ import {
   SendIcon,
 } from "@/Components/atoms/Icons";
 import { entrances, SHOWN, transitions } from "@/theme/motion";
-import { fillGradient } from "@/theme/tokens";
 import { IMAGE_TYPES } from "@/config";
 import toastService from "@/services/toastService";
-import { MAX_ATTACHMENT_MB, MAX_ATTACHMENTS, MAX_MESSAGE_LENGTH } from "../Services/constants";
+import {
+  MAX_ATTACHMENT_MB,
+  MAX_ATTACHMENTS,
+  MAX_MESSAGE_LENGTH,
+} from "../Services/constants";
 import { comingSoon } from "@/utils/comingSoon";
 import AttachmentTray from "./AttachmentTray";
 import EmojiPopover from "./EmojiPopover";
@@ -91,7 +94,9 @@ export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
       toastService.info("Wait until the current files are sent");
       return;
     }
-    const allowed = chosen.filter(({ size }) => size <= MAX_ATTACHMENT_MB * 1024 * 1024);
+    const allowed = chosen.filter(
+      ({ size }) => size <= MAX_ATTACHMENT_MB * 1024 * 1024,
+    );
     if (allowed.length < chosen.length)
       toastService.error(`Files must be smaller than ${MAX_ATTACHMENT_MB} MB`);
     const free = MAX_ATTACHMENTS - items.length;
@@ -110,31 +115,27 @@ export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
   };
 
   const removeItem = (removed) =>
-    setState((prev) => ({ ...prev, items: prev.items.filter((item) => item !== removed) }));
+    setState((prev) => ({
+      ...prev,
+      items: prev.items.filter((item) => item !== removed),
+    }));
 
   const submit = async (event) => {
     event.preventDefault();
     if (!canSend || sending) return;
     updateState({ sending: true });
-    // Each file is its own message, the first one with the text. Unsent ones stay here.
-    let content = readDocument(editor.state.doc);
-    for (const item of items.length ? items : [null]) {
-      if (!(await onSend({ ...content, file: item?.file }))) break;
-      // The user may have left this chat during a long upload.
-      if (content.text && !editor.isDestroyed) editor.commands.clearContent();
-      content = { text: "" };
-      if (item) removeItem(item);
-    }
-    updateState({ sending: false });
-    if (!editor.isDestroyed) editor.commands.focus();
+    // The text and all files are one message. If it fails, everything stays here to try again.
+    const content = readDocument(editor.state.doc);
+    const files = items.map(({ file }) => file);
+    const sent = await onSend({ ...content, files });
+    updateState({ sending: false, ...(sent && { items: [] }) });
+    if (editor.isDestroyed) return; // the user left this chat during a long upload
+    if (sent && content.text) editor.commands.clearContent();
+    editor.commands.focus();
   };
 
   return (
-    <Box
-      component="form"
-      onSubmit={submit}
-      sx={{ borderTop: 1, borderColor: "divider", bgcolor: "chat.bar" }}
-    >
+    <Box component="form" onSubmit={submit}>
       {items.length > 0 && (
         <AttachmentTray items={items} sending={sending} onRemove={removeItem} />
       )}
@@ -142,55 +143,70 @@ export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
         sx={{
           display: "flex",
           alignItems: "flex-end",
-          gap: (theme) => theme.space.row,
-          px: (theme) => theme.space.edge,
-          py: (theme) => theme.space.item,
+          gap: "10px",
+          p: "4px 18px 18px",
         }}
       >
-        <IconButton
-          aria-label="Insert emoji"
-          onClick={(e) => updateState({ emojiAnchor: e.currentTarget })}
+        <Box
+          sx={[
+            {
+              flex: 1,
+              minWidth: 0,
+              display: "flex",
+              alignItems: "flex-end",
+              p: "5px",
+            },
+            (theme) => theme.glass.composer,
+          ]}
         >
-          <EmojiIcon />
-        </IconButton>
-        <EmojiPopover
-          anchorEl={emojiAnchor}
-          onClose={() => updateState({ emojiAnchor: null })}
-          onPick={(emoji) => editor.commands.insertContent(emoji)}
-        />
-        <IconButton
-          aria-label="Attach files"
-          disabled={sending}
-          onClick={() => fileRef.current.click()}
-        >
-          <AttachIcon sx={{ fontSize: 21 }} />
-        </IconButton>
-        <input ref={fileRef} type="file" multiple hidden onChange={pickFiles} />
-        <MessageEditor
-          editor={editor}
-          isEmpty={isEmpty}
-          placeholder={items.length ? "Add a caption" : "Type a message"}
-          onEnter={submit}
-        />
+          <IconButton
+            aria-label="Insert emoji"
+            onClick={(e) => updateState({ emojiAnchor: e.currentTarget })}
+          >
+            <EmojiIcon />
+          </IconButton>
+          <EmojiPopover
+            anchorEl={emojiAnchor}
+            onClose={() => updateState({ emojiAnchor: null })}
+            onPick={(emoji) => editor.commands.insertContent(emoji)}
+          />
+          <IconButton
+            aria-label="Attach files"
+            disabled={sending}
+            onClick={() => fileRef.current.click()}
+          >
+            <AttachIcon sx={{ fontSize: 21 }} />
+          </IconButton>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            onChange={pickFiles}
+          />
+          <MessageEditor
+            editor={editor}
+            isEmpty={isEmpty}
+            placeholder={items.length ? "Add a caption" : "Type a message"}
+            onEnter={submit}
+          />
+        </Box>
         <IconButton
           type={canSend ? "submit" : "button"}
           aria-label={canSend ? "Send message" : "Record voice message"}
           onClick={canSend ? undefined : comingSoon("Voice messages")}
           disabled={sending}
-          sx={{
-            flexShrink: 0,
-            borderRadius: "50%",
-            ml: (theme) => theme.space.row,
-            background: fillGradient(tokens.fill),
-            color: "chat.onFill",
-            boxShadow: `0 6px 18px ${tokens.glow[0]}`,
-            "&:hover": { background: fillGradient(tokens.fill), filter: "brightness(1.08)" },
-            "&.Mui-disabled": {
-              background: tokens.accentSoft,
-              color: "text.secondary",
-              boxShadow: "none",
+          sx={[
+            { flexShrink: 0, width: 56, height: 56, borderRadius: "18px" },
+            (theme) => theme.glass.button,
+            {
+              "&.Mui-disabled": {
+                background: tokens.accentSoft,
+                color: "text.secondary",
+                boxShadow: "none",
+              },
             },
-          }}
+          ]}
         >
           <AnimatePresence mode="wait" initial={false}>
             <MotionBox
@@ -202,7 +218,11 @@ export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
               transition={transitions.quick}
               sx={{ display: "flex" }}
             >
-              {canSend ? <SendIcon sx={{ fontSize: 20 }} /> : <MicIcon sx={{ fontSize: 20 }} />}
+              {canSend ? (
+                <SendIcon sx={{ fontSize: 20 }} />
+              ) : (
+                <MicIcon sx={{ fontSize: 20 }} />
+              )}
             </MotionBox>
           </AnimatePresence>
         </IconButton>

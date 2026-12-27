@@ -1,11 +1,14 @@
 import { createTheme } from "@mui/material/styles";
 import componentOverrides from "./overrides";
+import createGlass from "./glass";
 import { createTokens, radius, sizes, space } from "./tokens";
 
 /** Builds the MUI theme for one set of appearance settings. */
 const createAppTheme = (appearance) => {
   const t = createTokens(appearance);
+  const glass = createGlass(t);
   return createTheme({
+    glass,
     sizes,
     space,
     palette: {
@@ -32,7 +35,7 @@ const createAppTheme = (appearance) => {
       h6: { fontWeight: 800 },
       button: { textTransform: "none", fontWeight: 700 },
     },
-    components: componentOverrides(t),
+    components: componentOverrides(t, glass),
   });
 };
 

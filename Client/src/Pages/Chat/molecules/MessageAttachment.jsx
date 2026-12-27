@@ -74,9 +74,7 @@ export default function MessageAttachment({ attachment, sx }) {
           overflow: "hidden",
           textAlign: "left",
           bgcolor: "color-mix(in srgb, currentColor 10%, transparent)", // fills the space while media loads
-          ...(kind === "file"
-            ? { gap: 1.25, p: 1 }
-            : { aspectRatio: "4 / 3" }), // fixed, so the chat does not move when the media loads
+          ...(kind === "file" ? { gap: 1.25, p: 1 } : { aspectRatio: "4 / 3" }), // fixed, so the chat does not move when the media loads
           ...sx,
         }}
       >
@@ -117,16 +115,8 @@ export default function MessageAttachment({ attachment, sx }) {
         )}
         {kind === "file" && <FileDetails name={name} size={size} />}
       </ButtonBase>
-      <Dialog
-        fullScreen
-        open={open}
-        onClose={close}
-        aria-label={name}
-        slotProps={{
-          paper: { sx: { borderRadius: 0, bgcolor: "chat.panel" } },
-        }}
-      >
-        <PaneHeader divider>
+      <Dialog fullScreen open={open} onClose={close} aria-label={name}>
+        <PaneHeader>
           <FileDetails name={name} size={size} />
           <IconButton
             aria-label="Download"

@@ -94,7 +94,8 @@ export default function MessageReactions({
   const mine = reactions.find(({ user }) => user === me._id);
   const theirs = reactions.filter(({ user }) => user !== me._id);
   // In a group, each reaction is from one of the members.
-  const personOf = (userId) => (contact?.isGroup ? findPerson(contact, userId) : contact);
+  const personOf = (userId) =>
+    contact?.isGroup ? findPerson(contact, userId) : contact;
 
   const removeMine = () => {
     close();

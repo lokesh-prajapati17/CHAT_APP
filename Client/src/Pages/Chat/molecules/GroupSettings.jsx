@@ -13,7 +13,15 @@ const SETTINGS = [
 export default function GroupSettings({ settings, onChange }) {
   return (
     <Box sx={listCardSx}>
-      <Typography sx={{ px: 2, py: 1.5, fontSize: 13, fontWeight: 600, color: "text.secondary" }}>
+      <Typography
+        sx={{
+          px: 2,
+          py: 1.5,
+          fontSize: 13,
+          fontWeight: 600,
+          color: "text.secondary",
+        }}
+      >
         Group settings
       </Typography>
       {SETTINGS.map(({ key, label }) => (
@@ -27,7 +35,9 @@ export default function GroupSettings({ settings, onChange }) {
           </Typography>
           <Switch
             checked={settings[key] === "admins"}
-            onChange={(event) => onChange({ [key]: event.target.checked ? "admins" : "all" })}
+            onChange={(event) =>
+              onChange({ [key]: event.target.checked ? "admins" : "all" })
+            }
           />
         </Box>
       ))}

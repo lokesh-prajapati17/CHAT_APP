@@ -44,7 +44,7 @@ export default function UserList({
           sx={{
             display: "grid",
             gridTemplateColumns: "minmax(0, 1fr)", // long messages are cut off instead of widening the list
-            gap: (theme) => theme.space.row,
+            gap: (theme) => theme.space.item,
           }}
         >
           {/* `layout` slides a chat to its new place when a message moves it up */}

@@ -15,7 +15,7 @@ const settings = {
       default: "system",
     },
     // One theme for both modes; the client has a light and a dark version of each
-    theme: { type: String, match: PRESET_NAME, default: "violet" },
+    theme: { type: String, match: PRESET_NAME, default: "mint" },
     // "theme" uses the colour that comes with the chosen theme
     accent: { type: String, match: PRESET_NAME, default: "theme" },
     chatColor: { type: String, match: PRESET_NAME, default: "theme" },

@@ -29,7 +29,7 @@ export default function ChatHeader({
   onBack,
 }) {
   return (
-    <PaneHeader divider>
+    <PaneHeader>
       {onBack && (
         <IconButton edge="start" aria-label="Back to contacts" onClick={onBack}>
           <BackIcon />
@@ -49,7 +49,12 @@ export default function ChatHeader({
         }}
       >
         <UserAvatar user={contact} />
-        <Box sx={{ minWidth: 0 }}>
+        <Box
+          sx={[
+            { flex: 1, minWidth: 0, maxWidth: 460, px: "18px", py: "6px" },
+            (theme) => theme.glass.name,
+          ]}
+        >
           <Typography
             noWrap
             sx={{ fontSize: 16, fontWeight: 800, lineHeight: 1.35 }}
@@ -62,10 +67,6 @@ export default function ChatHeader({
             sx={{
               fontSize: 12.5,
               fontWeight: 600,
-              color:
-                typers?.length || (online && !contact.isGroup)
-                  ? "primary.main"
-                  : "text.secondary",
             }}
           >
             {getStatus(contact, currentUserId, online, typers)}

@@ -1,4 +1,5 @@
 import { find } from "linkifyjs";
+import { getAttachments } from "@/utils/helpers";
 
 /**
  * Turns the editor's document into what a message stores: plain `text`, and the
@@ -106,10 +107,15 @@ export const splitMessage = (text, formats = []) => {
 /** What was shared in a chat, newest first: { media, links, docs }. Group notices have no text. */
 export const getSharedContent = (messages) => {
   const newest = messages.filter(({ system }) => !system).toReversed();
-  const withFile = newest.filter(({ attachment }) => attachment);
+  const files = newest.flatMap((message) =>
+    getAttachments(message).map((attachment) => ({
+      key: `${message._id}-${attachment.url}`,
+      attachment,
+    })),
+  );
   return {
-    media: withFile.filter(({ attachment }) => attachment.kind !== "file"),
-    docs: withFile.filter(({ attachment }) => attachment.kind === "file"),
+    media: files.filter(({ attachment }) => attachment.kind !== "file"),
+    docs: files.filter(({ attachment }) => attachment.kind === "file"),
     links: newest.flatMap(({ _id, text, createdAt }) =>
       findLinks(text)
         .filter(({ href }) => href.startsWith("http"))

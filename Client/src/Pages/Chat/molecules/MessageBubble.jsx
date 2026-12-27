@@ -12,31 +12,27 @@ import {
   StarIcon,
   TickIcon,
 } from "@/Components/atoms/Icons";
-import { formatTime, getMessageText } from "@/utils/helpers";
+import { formatTime, getAttachments, getMessageText } from "@/utils/helpers";
 import { transitions } from "@/theme/motion";
 import { bubbleRadius, fillGradient } from "@/theme/tokens";
 import FormattedText from "./FormattedText";
-import MessageAttachment from "./MessageAttachment";
+import MessageAttachments from "./MessageAttachments";
 import MessageReactions from "./MessageReactions";
 import QuotedMessage from "./QuotedMessage";
 
 const ENTER = { from: "small", transition: transitions.spring };
 
-const bubbleStyles = {
-  in: {
-    bgcolor: "chat.inBubble",
-    color: "text.primary",
-    borderRadius: bubbleRadius.in,
-    boxShadow: (theme) => theme.palette.chat.inBubbleShadow,
-  },
-  out: {
-    background: (theme) => fillGradient(theme.palette.chat.outBubble),
-    color: "chat.outText",
-    borderRadius: bubbleRadius.out,
-    boxShadow: ({ palette: { chat } }) =>
-      [`0 6px 18px ${chat.glow[0]}`, chat.outBubbleEdge].filter(Boolean).join(", "),
-  },
-};
+const getBubbleStyle =
+  (fromSelf) =>
+  ({ glass, palette: { chat } }) =>
+    fromSelf
+      ? {
+          background: fillGradient(chat.outBubble),
+          color: chat.outText,
+          border: `1px solid ${chat.bubbleLine}`,
+          borderRadius: bubbleRadius.out,
+        }
+      : { ...glass.bubbleIn, color: chat.text, borderRadius: bubbleRadius.in };
 
 /**
  * `grouped` moves the bubble closer to the one above, from the same sender.
@@ -56,7 +52,8 @@ function MessageBubble({
   onReact,
   onJump,
 }) {
-  const { replyTo, attachment, reactions = [] } = message;
+  const { replyTo, reactions = [] } = message;
+  const attachments = getAttachments(message);
   // Loaded history uses a plain Box: animating every row would be slow.
   const Row = message.isNew ? Reveal : Box;
   const mutedColor = fromSelf ? "chat.outMuted" : "text.secondary";
@@ -78,19 +75,26 @@ function MessageBubble({
       }}
     >
       <Box
-        sx={{
-          position: "relative",
-          minWidth: 0,
-          maxWidth: { xs: "85%", md: "min(64%, 560px)" },
-          px: 1.5,
-          py: 0.75,
-          ...bubbleStyles[fromSelf ? "out" : "in"],
-        }}
+        sx={[
+          {
+            position: "relative",
+            minWidth: 0,
+            maxWidth: { xs: "85%", md: "min(64%, 560px)" },
+            px: 1.5,
+            py: 0.75,
+          },
+          getBubbleStyle(fromSelf),
+        ]}
       >
         {author && (
           <Typography
             noWrap
-            sx={{ fontSize: 12.5, fontWeight: 800, color: "primary.main", lineHeight: 1.5 }}
+            sx={{
+              fontSize: 12.5,
+              fontWeight: 800,
+              color: "primary.main",
+              lineHeight: 1.5,
+            }}
           >
             {author}
           </Typography>
@@ -120,7 +124,7 @@ function MessageBubble({
             sx={{ width: "100%", mb: 0.5 }}
           />
         )}
-        {attachment && <MessageAttachment attachment={attachment} />}
+        {attachments.length > 0 && <MessageAttachments attachments={attachments} />}
         {(message.text || message.deleted) && (
           <Typography
             sx={{
@@ -153,9 +157,7 @@ function MessageBubble({
             color: mutedColor,
           }}
         >
-          {pinned && (
-            <PinIcon titleAccess="Pinned" sx={{ fontSize: 12 }} />
-          )}
+          {pinned && <PinIcon titleAccess="Pinned" sx={{ fontSize: 12 }} />}
           {message.starred && (
             <StarIcon
               titleAccess="Starred"
@@ -166,7 +168,10 @@ function MessageBubble({
           {/* One tick until it is read, then two green ones */}
           {fromSelf &&
             (read ? (
-              <DoubleTickIcon titleAccess="Read" sx={{ color: "chat.readTick" }} />
+              <DoubleTickIcon
+                titleAccess="Read"
+                sx={{ color: "chat.readTick" }}
+              />
             ) : (
               <TickIcon titleAccess="Sent" sx={{ color: "chat.outMuted" }} />
             ))}

@@ -22,6 +22,7 @@ const config = {
   chatsDir: path.join(uploadsDir, "chats"), // images/, videos/ and files/, served at /uploads/chats
   maxAvatarSize: 5 * 1024 * 1024, // 5 MB
   maxAttachmentSize: 50 * 1024 * 1024, // 50 MB
+  maxAttachments: 10, // per message
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
   auth: {
     jwtSecret: process.env.JWT_SECRET,

@@ -102,9 +102,9 @@ const inputs = (t) => {
           color: t.muted,
           backgroundColor: t.surface,
           "&.Mui-selected, &.Mui-selected:hover": {
-            backgroundColor: t.accentSoft,
-            borderColor: t.accentLine,
-            color: t.accent,
+            backgroundColor: t.active,
+            borderColor: t.accent,
+            color: t.text,
           },
         },
       },

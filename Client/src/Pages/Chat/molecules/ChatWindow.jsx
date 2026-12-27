@@ -1,4 +1,12 @@
-import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
@@ -12,6 +20,7 @@ import { CloseIcon } from "@/Components/atoms/Icons";
 import useFileDrop from "@/hooks/useFileDrop";
 import useOverlay from "@/hooks/useOverlay";
 import toastService from "@/services/toastService";
+import { getAttachments } from "@/utils/helpers";
 import ChatHeader from "./ChatHeader";
 import ContactInfo from "./ContactInfo";
 import DeleteDialog from "./DeleteDialog";
@@ -116,7 +125,8 @@ export default function ChatWindow({
   const chatRef = useRef(null);
   const inputRef = useRef(null);
   const isDropping = useFileDrop(chatRef, ({ files, skipped }) => {
-    if (skipped) toastService.error("Folders cannot be sent. Drop the files in them.");
+    if (skipped)
+      toastService.error("Folders cannot be sent. Drop the files in them.");
     if (files.length) inputRef.current?.addFiles(files);
   });
 
@@ -137,7 +147,12 @@ export default function ChatWindow({
   const term = search?.trim().toLowerCase();
   const visibleMessages = term
     ? messages.filter(
-        (m) => !m.system && `${m.text} ${m.attachment?.name ?? ""}`.toLowerCase().includes(term),
+        (m) =>
+          !m.system &&
+          [m.text, ...getAttachments(m).map(({ name }) => name)]
+            .join(" ")
+            .toLowerCase()
+            .includes(term),
       )
     : messages;
 
@@ -152,7 +167,7 @@ export default function ChatWindow({
           minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          background: (theme) => theme.palette.chat.base,
+          background: (theme) => theme.palette.chat.chatBackground,
         }}
       >
         <ChatHeader
@@ -178,11 +193,8 @@ export default function ChatWindow({
         <Expand open={searchOpen}>
           <Box
             sx={{
-              px: (theme) => theme.space.edge,
-              py: (theme) => theme.space.item,
-              borderBottom: 1,
-              borderColor: "divider",
-              bgcolor: "chat.bar",
+              px: "18px",
+              pb: (theme) => theme.space.item,
               display: "flex",
               alignItems: "center",
               gap: 1,
@@ -229,9 +241,8 @@ export default function ChatWindow({
               display: "flex",
               alignItems: "center",
               gap: 1,
-              px: (theme) => theme.space.edge,
+              px: "18px",
               pt: 1,
-              bgcolor: "chat.bar",
             }}
           >
             <QuotedMessage message={replyTo} {...people} sx={{ flex: 1 }} />
@@ -245,8 +256,11 @@ export default function ChatWindow({
         </Expand>
         <Suspense
           fallback={
-            <Box sx={{ p: 1.5, bgcolor: "chat.bar" }}>
-              <Skeleton variant="rounded" sx={{ height: (theme) => theme.sizes.control }} />
+            <Box sx={{ p: "4px 18px 18px" }}>
+              <Skeleton
+                variant="rounded"
+                sx={{ height: 56, borderRadius: "18px" }}
+              />
             </Box>
           }
         >
@@ -265,9 +279,6 @@ export default function ChatWindow({
                 textAlign: "center",
                 fontSize: 14,
                 color: "text.secondary",
-                borderTop: 1,
-                borderColor: "divider",
-                bgcolor: "chat.bar",
               }}
             >
               Only admins can send messages
@@ -293,7 +304,8 @@ export default function ChatWindow({
       {forwarding.value && (
         <ForwardDialog
           groups={contacts.filter(
-            (chat) => chat.isGroup && isAllowed(chat, currentUserId, "sendMessages"),
+            (chat) =>
+              chat.isGroup && isAllowed(chat, currentUserId, "sendMessages"),
           )}
           onForward={(chats) => onForward(forwarding.value._id, chats)}
           {...forwarding.props}

@@ -151,7 +151,7 @@ export default function AppearancePage() {
 
           <Group
             title="Theme"
-            description="Each theme has a matching light and dark version"
+            description="Tinted glass and a bright colour for buttons, each in light and dark"
           >
             <ThemePicker
               label="Theme"
@@ -163,7 +163,7 @@ export default function AppearancePage() {
 
           <Group
             title="Accent colour"
-            description="Used for the send button, unread badges, ticks and links"
+            description="Used for buttons, unread counts, the open page and links"
           >
             <OptionPicker
               label="Accent colour"
@@ -175,7 +175,7 @@ export default function AppearancePage() {
 
           <Group
             title="Chat colour"
-            description="Colour of the messages you send"
+            description="Tint of the glass around messages you send"
           >
             <OptionPicker
               label="Chat colour"
@@ -185,7 +185,10 @@ export default function AppearancePage() {
             />
           </Group>
 
-          <Group title="Wallpaper" description="Background of your chats">
+          <Group
+            title="Wallpaper"
+            description="Shows through the glass of your chats"
+          >
             <OptionPicker
               label="Wallpaper"
               options={getWallpaperOptions(tokens)}
@@ -202,9 +205,6 @@ export default function AppearancePage() {
             gap: (t) => t.space.item,
             px: (t) => ({ xs: t.space.edge, md: t.space.page }),
             py: (t) => t.space.edge,
-            borderTop: 1,
-            borderColor: "divider",
-            bgcolor: "chat.bar",
           }}
         >
           <Button

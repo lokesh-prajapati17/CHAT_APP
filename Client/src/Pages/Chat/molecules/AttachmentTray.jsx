@@ -10,7 +10,18 @@ export default function AttachmentTray({ items, sending, onRemove }) {
   return (
     <Box>
       {sending && <LinearProgress aria-label="Sending files" />}
-      <Box role="list" aria-label="Files to send" sx={{ display: "flex", gap: 1, overflowX: "auto", px: (theme) => theme.space.edge, pt: 1.25 }}>
+      <Box
+        role="list"
+        aria-label="Files to send"
+        sx={{
+          display: "flex",
+          gap: 1,
+          overflowX: "auto",
+          px: "18px", // in line with the message box
+          pt: 1.25,
+          pb: 0.75,
+        }}
+      >
         {items.map((item, index) => {
           const { file, preview } = item;
           const Icon = file.type.startsWith("video/") ? VideoIcon : FileIcon;
@@ -18,7 +29,18 @@ export default function AttachmentTray({ items, sending, onRemove }) {
             <Box
               key={preview || index}
               role="listitem"
-              sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, width: 210, p: 0.75, border: 1, borderColor: "divider", borderRadius: 1, bgcolor: "chat.field" }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                flexShrink: 0,
+                width: 210,
+                p: 0.75,
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 1,
+                bgcolor: "chat.field",
+              }}
             >
               {preview ? (
                 <Box
@@ -26,10 +48,27 @@ export default function AttachmentTray({ items, sending, onRemove }) {
                   src={preview}
                   alt=""
                   onLoad={() => URL.revokeObjectURL(preview)} // stays visible, but frees the memory
-                  sx={{ flexShrink: 0, width: 42, height: 42, borderRadius: "10px", objectFit: "cover" }}
+                  sx={{
+                    flexShrink: 0,
+                    width: 42,
+                    height: 42,
+                    borderRadius: "10px",
+                    objectFit: "cover",
+                  }}
                 />
               ) : (
-                <Box sx={{ flexShrink: 0, width: 42, height: 42, display: "grid", placeItems: "center", borderRadius: "10px", color: "primary.main", bgcolor: "chat.accentSoft" }}>
+                <Box
+                  sx={{
+                    flexShrink: 0,
+                    width: 42,
+                    height: 42,
+                    display: "grid",
+                    placeItems: "center",
+                    borderRadius: "10px",
+                    color: "primary.main",
+                    bgcolor: "chat.accentSoft",
+                  }}
+                >
                   <Icon />
                 </Box>
               )}
@@ -37,9 +76,16 @@ export default function AttachmentTray({ items, sending, onRemove }) {
                 <Typography noWrap sx={{ fontSize: 13, fontWeight: 700 }}>
                   {file.name}
                 </Typography>
-                <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>{formatFileSize(file.size)}</Typography>
+                <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+                  {formatFileSize(file.size)}
+                </Typography>
               </Box>
-              <IconButton aria-label={`Remove ${file.name}`} disabled={sending} onClick={() => onRemove(item)} sx={{ width: 28, height: 28 }}>
+              <IconButton
+                aria-label={`Remove ${file.name}`}
+                disabled={sending}
+                onClick={() => onRemove(item)}
+                sx={{ width: 28, height: 28 }}
+              >
                 <CloseIcon sx={{ fontSize: 15 }} />
               </IconButton>
             </Box>

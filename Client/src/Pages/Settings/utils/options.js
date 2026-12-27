@@ -30,11 +30,11 @@ export const getAccentOptions = ({ mode }, { theme }) =>
     background: fillGradient((accent[mode] ?? themes[theme][mode]).fill),
   }));
 
-export const getChatColorOptions = ({ mode, fill }) =>
+export const getChatColorOptions = ({ mode, themeBubble }) =>
   Object.entries(chatColors).map(([key, color]) => ({
     key,
     label: color.label,
-    background: fillGradient(color[mode] ?? fill),
+    background: fillGradient(color[mode] ?? themeBubble),
   }));
 
 export const getWallpaperOptions = (tokens) =>

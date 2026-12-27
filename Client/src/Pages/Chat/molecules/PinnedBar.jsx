@@ -33,23 +33,29 @@ export default function PinnedBar({
 
   return (
     <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 1,
-        pl: (theme) => theme.space.edge,
-        pr: 1,
-        py: 0.75,
-        borderBottom: 1,
-        borderColor: "divider",
-        bgcolor: "chat.bar",
-      }}
+      sx={[
+        {
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          pl: (theme) => theme.space.edge,
+          pr: 1,
+          py: 0.75,
+          m: "0 18px 8px",
+        },
+        (theme) => theme.glass.strip,
+      ]}
     >
       {/* One mark per pin; the one shown is filled */}
       {count > 1 && (
         <Box
           aria-hidden
-          sx={{ display: "flex", flexDirection: "column", gap: "3px", alignSelf: "stretch" }}
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "3px",
+            alignSelf: "stretch",
+          }}
         >
           {pinned.map(({ _id }, i) => (
             <Box
@@ -80,15 +86,23 @@ export default function PinnedBar({
       >
         <PinIcon sx={{ fontSize: 18, color: "primary.main", flexShrink: 0 }} />
         <Box sx={{ minWidth: 0 }}>
-          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 800, color: "primary.main" }}>
-            {count > 1 ? `Pinned message ${shownIndex + 1} of ${count}` : "Pinned message"}
+          <Typography
+            noWrap
+            sx={{ fontSize: 12.5, fontWeight: 800, color: "primary.main" }}
+          >
+            {count > 1
+              ? `Pinned message ${shownIndex + 1} of ${count}`
+              : "Pinned message"}
           </Typography>
           <Typography noWrap sx={{ fontSize: 13, color: "text.secondary" }}>
             {author}: {getMessageText(shown)}
           </Typography>
         </Box>
       </ButtonBase>
-      <IconButton aria-label="Unpin this message" onClick={() => onUnpin(shown._id)}>
+      <IconButton
+        aria-label="Unpin this message"
+        onClick={() => onUnpin(shown._id)}
+      >
         <CloseIcon sx={{ fontSize: 18 }} />
       </IconButton>
     </Box>

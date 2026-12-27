@@ -27,8 +27,8 @@ const getDefaults = (user) => ({
 const cardSx = {
   p: { xs: 2, sm: 3 },
   border: 1,
-  borderColor: "divider",
-  borderRadius: 1,
+  borderColor: "chat.edge",
+  borderRadius: 1.5,
   bgcolor: "chat.surface",
 };
 /** Two fields side by side, stacked on phones. */
@@ -184,19 +184,19 @@ export default function ProfileSection() {
 
       {/* Stays in view while the page scrolls */}
       <Box
-        sx={{
-          position: "sticky",
-          bottom: 0,
-          zIndex: 2,
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-          p: 1.5,
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1,
-          bgcolor: "chat.panel",
-        }}
+        sx={[
+          {
+            position: "sticky",
+            bottom: 0,
+            zIndex: 2,
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            p: 1.5,
+            borderRadius: 1,
+          },
+          (theme) => theme.glass.float,
+        ]}
       >
         <Typography
           noWrap

@@ -1,13 +1,11 @@
 import { radius } from "../tokens";
 
 /** Lists, badges, chips and avatars. */
-const dataDisplay = (t) => ({
+const dataDisplay = (t, glass) => ({
   MuiListItemButton: {
     styleOverrides: {
       root: {
-        borderRadius: radius,
-        padding: "8px 12px",
-        "&.Mui-selected, &.Mui-selected:hover": { backgroundColor: t.active },
+        ...glass.row,
       },
     },
   },
@@ -38,10 +36,10 @@ const dataDisplay = (t) => ({
   MuiAvatar: {
     styleOverrides: {
       root: {
-        backgroundColor: t.field,
-        color: t.text,
         fontWeight: 800,
         border: `1px solid ${t.line}`,
+        // Also where a component sets another background, so the text stays readable
+        "&&": { backgroundColor: t.avatar[0], color: t.avatar[1] },
       },
     },
   },

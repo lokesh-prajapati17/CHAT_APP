@@ -49,8 +49,8 @@ export const uploadAvatar = multer({
   limits: { fileSize: config.maxAvatarSize },
 }).single("image");
 
-export const uploadAttachment = multer({
+export const uploadAttachments = multer({
   storage: storeIn((file) => chatFolder(getFileKind(file))),
   defParamCharset: "utf8", // keeps file names in any language readable
   limits: { fileSize: config.maxAttachmentSize },
-}).single("file");
+}).array("files", config.maxAttachments);

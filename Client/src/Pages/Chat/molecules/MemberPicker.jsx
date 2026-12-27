@@ -10,7 +10,12 @@ import UserList from "./UserList";
  * Chooses people for a group: a search, the people found, and chips of those chosen.
  * `chosen` holds whole users, so they survive a new search. `excludeIds` are left out (members already).
  */
-export default function MemberPicker({ chosen, onChange, excludeIds = [], max }) {
+export default function MemberPicker({
+  chosen,
+  onChange,
+  excludeIds = [],
+  max,
+}) {
   const { search, setSearch, results } = useUserSearch();
   const users = results.users.filter(({ _id }) => !excludeIds.includes(_id));
 
@@ -49,7 +54,12 @@ export default function MemberPicker({ chosen, onChange, excludeIds = [], max })
           ))}
         </Box>
       )}
-      <Box sx={{ px: (theme) => theme.space.edge, pb: (theme) => theme.space.item }}>
+      <Box
+        sx={{
+          px: (theme) => theme.space.edge,
+          pb: (theme) => theme.space.item,
+        }}
+      >
         <SearchField
           autoFocus
           label="Search by name or username"

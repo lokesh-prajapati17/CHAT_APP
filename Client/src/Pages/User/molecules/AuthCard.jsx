@@ -18,6 +18,7 @@ export default function AuthCard({ title, subtitle, children }) {
         alignItems: "center",
         justifyContent: "center",
         p: { xs: 1.5, sm: 3 },
+        background: (theme) => theme.palette.chat.pageBackground,
       }}
     >
       <Reveal
@@ -25,23 +26,20 @@ export default function AuthCard({ title, subtitle, children }) {
         elevation={0}
         from="below"
         disabled={isSwitching}
-        sx={{
-          width: "100%",
-          maxWidth: { xs: 560, md: 1000 },
-          minHeight: { md: 620 },
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "minmax(0, 1fr)",
-            md: "minmax(0, 5fr) minmax(0, 7fr)",
+        sx={[
+          {
+            width: "100%",
+            maxWidth: { xs: 560, md: 1000 },
+            minHeight: { md: 620 },
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              md: "minmax(0, 5fr) minmax(0, 7fr)",
+            },
+            overflow: "hidden",
           },
-          overflow: "hidden",
-          borderRadius: 1,
-          bgcolor: "chat.panel",
-          border: 1,
-          borderColor: "divider",
-          boxShadow: (theme) =>
-            `0 30px 80px ${theme.palette.chat.shadow(0.16)}`,
-        }}
+          (theme) => theme.glass.frame,
+        ]}
       >
         <AuthShowcase animated={!isSwitching} />
         <Reveal

@@ -25,6 +25,10 @@ const systemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+/** The files of a message, also of one sent when a message could only have one. */
+export const getAttachments = ({ attachment, attachments }) =>
+  attachments?.length ? attachments : [attachment].filter(Boolean);
+
 const messageSchema = new mongoose.Schema(
   {
     sender: {
@@ -58,7 +62,7 @@ const messageSchema = new mongoose.Schema(
       type: String,
       required: [
         function () {
-          return !this.attachment && !this.system;
+          return !getAttachments(this).length && !this.system;
         },
         "Message text is required",
       ],
@@ -75,9 +79,11 @@ const messageSchema = new mongoose.Schema(
         to: { type: Number, min: 0, required: true },
       },
     ],
+    attachments: [attachmentSchema],
+    // Only in messages sent before there could be several files: read them with getAttachments
     attachment: {
       type: attachmentSchema,
-      default: null,
+      default: undefined,
     },
     // Set when the receiver opens the conversation; null = unread
     readAt: {
@@ -132,7 +138,8 @@ const messageSchema = new mongoose.Schema(
 messageSchema.index({ sender: 1, receiver: 1, createdAt: 1 });
 messageSchema.index({ receiver: 1, createdAt: 1 });
 messageSchema.index({ group: 1, createdAt: -1, _id: -1 });
-// Finds whether a file is still used, when its message is deleted
+// Find whether a file is still used, when its message is deleted
+messageSchema.index({ "attachments.url": 1 }, { sparse: true });
 messageSchema.index({ "attachment.url": 1 }, { sparse: true });
 
 /**
@@ -152,6 +159,7 @@ messageSchema.statics.getConversationSummaries = async function (userId, { unrea
             _id: "$_id",
             sender: "$sender",
             text: "$text",
+            attachments: "$attachments",
             attachment: "$attachment",
             deleted: "$deleted",
             createdAt: "$createdAt",
@@ -199,6 +207,7 @@ messageSchema.statics.getGroupSummaries = async function (userId, groups) {
             _id: "$_id",
             sender: "$sender",
             text: "$text",
+            attachments: "$attachments",
             attachment: "$attachment",
             deleted: "$deleted",
             system: "$system",

@@ -62,11 +62,24 @@ export const formatFileSize = (bytes) =>
     ? `${Math.ceil(bytes / 1024)} KB`
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-const ATTACHMENT_LABELS = { image: "📷 Photo", video: "🎥 Video" };
+/** The files of a message. Older messages have a single `attachment` instead of a list. */
+export const getAttachments = ({ attachment, attachments }) =>
+  attachments?.length ? attachments : [attachment].filter(Boolean);
 
-/** The message in one line. An attachment without text gets a label. */
-export const getMessageText = ({ text, deleted, attachment }) => {
-  if (deleted) return "This message was deleted";
-  if (text || !attachment) return text;
-  return ATTACHMENT_LABELS[attachment.kind] ?? `📄 ${attachment.name}`;
+/** "📷 Photo", "📷 3 photos", "📄 plan.pdf" or "📎 3 files" */
+const getAttachmentsLabel = (attachments) => {
+  const [{ kind, name }] = attachments;
+  const count = attachments.length;
+  if (attachments.some((other) => other.kind !== kind)) return `📎 ${count} files`;
+  if (kind === "image") return count > 1 ? `📷 ${count} photos` : "📷 Photo";
+  if (kind === "video") return count > 1 ? `🎥 ${count} videos` : "🎥 Video";
+  return count > 1 ? `📎 ${count} files` : `📄 ${name}`;
+};
+
+/** The message in one line. Files without text get a label. */
+export const getMessageText = (message) => {
+  if (message.deleted) return "This message was deleted";
+  const attachments = getAttachments(message);
+  if (message.text || !attachments.length) return message.text;
+  return getAttachmentsLabel(attachments);
 };

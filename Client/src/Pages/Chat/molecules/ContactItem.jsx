@@ -6,12 +6,18 @@ import { useTheme } from "@mui/material/styles";
 import { Reveal, UserAvatar } from "@/Components/atoms";
 import useAuth from "@/hooks/useAuth";
 import { transitions } from "@/theme/motion";
+import { fillGradient } from "@/theme/tokens";
 import {
   formatListTime,
   getDisplayName,
   getMessageText,
 } from "@/utils/helpers";
-import { describeNotice, firstName, getSenderName, getTypingText } from "../utils/groups";
+import {
+  describeNotice,
+  firstName,
+  getSenderName,
+  getTypingText,
+} from "../utils/groups";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
@@ -19,10 +25,14 @@ const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 const getPreview = (chat, currentUserId) => {
   const { lastMessage } = chat;
   if (!lastMessage)
-    return chat.isGroup ? `${chat.members.length} members` : `@${chat.username}`;
-  if (lastMessage.system) return describeNotice(lastMessage, chat, currentUserId);
+    return chat.isGroup
+      ? `${chat.members.length} members`
+      : `@${chat.username}`;
+  if (lastMessage.system)
+    return describeNotice(lastMessage, chat, currentUserId);
   const text = getMessageText(lastMessage);
-  if (!chat.isGroup) return lastMessage.sender === chat._id ? text : `You: ${text}`;
+  if (!chat.isGroup)
+    return lastMessage.sender === chat._id ? text : `You: ${text}`;
   return `${firstName(getSenderName(lastMessage.sender, chat, currentUserId))}: ${text}`;
 };
 
@@ -32,7 +42,9 @@ function ContactItem({ contact, selected, typers, onSelect }) {
   const { user } = useAuth();
   const { lastMessage, unreadCount } = contact;
   const typing = typers?.length > 0;
-  const preview = typing ? getTypingText(typers, contact) : getPreview(contact, user?._id);
+  const preview = typing
+    ? getTypingText(typers, contact)
+    : getPreview(contact, user?._id);
 
   return (
     <ListItemButton
@@ -93,8 +105,8 @@ function ContactItem({ contact, selected, typers, onSelect }) {
                 px: 0.75,
                 boxSizing: "border-box",
                 borderRadius: 1,
-                bgcolor: "primary.main",
-                color: "primary.contrastText",
+                background: (theme) => fillGradient(theme.palette.chat.fill),
+                color: "chat.onFill",
                 fontSize: 11.5,
                 fontWeight: 800,
                 display: "flex",

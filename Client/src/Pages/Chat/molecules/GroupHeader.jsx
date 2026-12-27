@@ -24,11 +24,19 @@ export default function GroupHeader({ group, canEdit, actions }) {
         <UserAvatar
           user={group}
           size={sizes.avatar.lg}
-          sx={{ mb: 1, bgcolor: "chat.accentSoft", borderColor: "chat.accentLine" }}
+          sx={{
+            mb: 1,
+            bgcolor: "chat.accentSoft",
+            borderColor: "chat.accentLine",
+          }}
         />
         {canEdit && (
           <Box sx={{ display: "flex", gap: 0.5, mb: 1 }}>
-            <ImagePicker Trigger={Button} size="small" onPick={actions.setAvatar}>
+            <ImagePicker
+              Trigger={Button}
+              size="small"
+              onPick={actions.setAvatar}
+            >
               {group.avatarImage ? "Change photo" : "Add photo"}
             </ImagePicker>
             {group.avatarImage && (
@@ -38,12 +46,27 @@ export default function GroupHeader({ group, canEdit, actions }) {
             )}
           </Box>
         )}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, maxWidth: "100%" }}>
-          <Typography variant="h5" component="h3" sx={{ fontSize: 22, overflowWrap: "anywhere" }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.5,
+            maxWidth: "100%",
+          }}
+        >
+          <Typography
+            variant="h5"
+            component="h3"
+            sx={{ fontSize: 22, overflowWrap: "anywhere" }}
+          >
             {getDisplayName(group)}
           </Typography>
           {canEdit && (
-            <IconButton size="small" aria-label="Edit group name" onClick={() => editing.show("name")}>
+            <IconButton
+              size="small"
+              aria-label="Edit group name"
+              onClick={() => editing.show("name")}
+            >
               <Edit sx={{ fontSize: 18 }} />
             </IconButton>
           )}
@@ -54,7 +77,15 @@ export default function GroupHeader({ group, canEdit, actions }) {
       </Stack>
 
       {(group.description || canEdit) && (
-        <Box sx={{ ...cardSx, p: 2, display: "flex", gap: 1, alignItems: "flex-start" }}>
+        <Box
+          sx={{
+            ...cardSx,
+            p: 2,
+            display: "flex",
+            gap: 1,
+            alignItems: "flex-start",
+          }}
+        >
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               sx={{
@@ -67,7 +98,9 @@ export default function GroupHeader({ group, canEdit, actions }) {
             >
               {group.description || "Add group description"}
             </Typography>
-            <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
+            <Typography
+              sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}
+            >
               Created {formatDay(group.createdAt)}
             </Typography>
           </Box>
@@ -86,8 +119,18 @@ export default function GroupHeader({ group, canEdit, actions }) {
       {editing.value && (
         <EditTextDialog
           {...(editing.value === "name"
-            ? { title: "Group name", label: "Name", maxLength: MAX_GROUP_NAME, required: true }
-            : { title: "Group description", label: "Description", maxLength: MAX_GROUP_DESCRIPTION, multiline: true })}
+            ? {
+                title: "Group name",
+                label: "Name",
+                maxLength: MAX_GROUP_NAME,
+                required: true,
+              }
+            : {
+                title: "Group description",
+                label: "Description",
+                maxLength: MAX_GROUP_DESCRIPTION,
+                multiline: true,
+              })}
           initialValue={group[editing.value]}
           onSave={(value) => actions.update({ [editing.value]: value })}
           {...editing.props}

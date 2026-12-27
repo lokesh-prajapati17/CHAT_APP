@@ -10,7 +10,11 @@ import { AppButton, SwapPane, UserAvatar } from "@/Components/atoms";
 import { BackIcon } from "@/Components/atoms/Icons";
 import { ImagePicker, PaneHeader } from "@/Components/common";
 import useObjectUrl from "@/hooks/useObjectUrl";
-import { MAX_GROUP_DESCRIPTION, MAX_GROUP_MEMBERS, MAX_GROUP_NAME } from "../Services/constants";
+import {
+  MAX_GROUP_DESCRIPTION,
+  MAX_GROUP_MEMBERS,
+  MAX_GROUP_NAME,
+} from "../Services/constants";
 import MemberPicker from "./MemberPicker";
 
 /**
@@ -56,12 +60,18 @@ export default function NewGroup({ onCreate, onClose }) {
           </Typography>
           {!onDetails && (
             <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              {chosen.length ? `${chosen.length} selected` : "Choose at least one person"}
+              {chosen.length
+                ? `${chosen.length} selected`
+                : "Choose at least one person"}
             </Typography>
           )}
         </Box>
         {!onDetails && (
-          <Button variant="contained" disabled={!chosen.length} onClick={() => setStep("details")}>
+          <Button
+            variant="contained"
+            disabled={!chosen.length}
+            onClick={() => setStep("details")}
+          >
             Next
           </Button>
         )}
@@ -71,10 +81,20 @@ export default function NewGroup({ onCreate, onClose }) {
           <Stack
             component="form"
             onSubmit={create}
-            sx={{ flex: 1, minHeight: 0, overflowY: "auto", gap: 2, p: space.edge }}
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              overflowY: "auto",
+              gap: 2,
+              p: space.edge,
+            }}
           >
             <Stack sx={{ alignItems: "center", gap: 1 }}>
-              <UserAvatar user={{ name: name || "Group" }} src={previewUrl} size={sizes.avatar.lg} />
+              <UserAvatar
+                user={{ name: name || "Group" }}
+                src={previewUrl}
+                size={sizes.avatar.lg}
+              />
               <Box sx={{ display: "flex", gap: 1 }}>
                 <ImagePicker Trigger={Button} onPick={setImage}>
                   {image ? "Change photo" : "Add group photo"}
@@ -104,14 +124,20 @@ export default function NewGroup({ onCreate, onClose }) {
               slotProps={{ htmlInput: { maxLength: MAX_GROUP_DESCRIPTION } }}
             />
             <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              Members: you and {chosen.length} {chosen.length === 1 ? "other" : "others"}. You will be the group owner.
+              Members: you and {chosen.length}{" "}
+              {chosen.length === 1 ? "other" : "others"}. You will be the group
+              owner.
             </Typography>
             <AppButton type="submit" loading={creating} disabled={!name.trim()}>
               Create group
             </AppButton>
           </Stack>
         ) : (
-          <MemberPicker chosen={chosen} onChange={setChosen} max={MAX_GROUP_MEMBERS - 1} />
+          <MemberPicker
+            chosen={chosen}
+            onChange={setChosen}
+            max={MAX_GROUP_MEMBERS - 1}
+          />
         )}
       </SwapPane>
     </>

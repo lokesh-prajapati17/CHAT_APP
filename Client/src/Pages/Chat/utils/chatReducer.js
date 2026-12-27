@@ -5,6 +5,7 @@ const asNew = (message) => ({ ...message, isNew: true });
 const DELETED = {
   text: "",
   formats: [],
+  attachments: [],
   attachment: null,
   deleted: true,
   replyTo: null,

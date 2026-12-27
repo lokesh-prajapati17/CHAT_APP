@@ -34,14 +34,25 @@ function LinkRow({ href, createdAt }) {
     >
       <LinkIcon sx={{ flexShrink: 0, fontSize: 20, color: "primary.main" }} />
       <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" noWrap sx={{ display: "block", fontSize: 14, fontWeight: 700 }}>
+        <Typography
+          component="span"
+          noWrap
+          sx={{ display: "block", fontSize: 14, fontWeight: 700 }}
+        >
           {new URL(href).hostname.replace(/^www\./, "")}
         </Typography>
-        <Typography component="span" noWrap sx={{ display: "block", fontSize: 12.5, color: "text.secondary" }}>
+        <Typography
+          component="span"
+          noWrap
+          sx={{ display: "block", fontSize: 12.5, color: "text.secondary" }}
+        >
           {href}
         </Typography>
       </Box>
-      <Typography component="span" sx={{ flexShrink: 0, fontSize: 12, color: "text.secondary" }}>
+      <Typography
+        component="span"
+        sx={{ flexShrink: 0, fontSize: 12, color: "text.secondary" }}
+      >
         {formatListTime(createdAt)}
       </Typography>
     </ButtonBase>
@@ -57,20 +68,57 @@ export default function SharedContent({ shared }) {
   // The new tab comes from the side its button is on
   const changeTab = (key) => {
     const indexOf = (wanted) => TABS.findIndex((item) => item.key === wanted);
-    setState({ tab: key, from: indexOf(key) > indexOf(tab) ? "right" : "left" });
+    setState({
+      tab: key,
+      from: indexOf(key) > indexOf(tab) ? "right" : "left",
+    });
   };
 
   return (
-    <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 2, p: 2 }}>
-      <SegmentedControl label="Kind" options={TABS} value={tab} onChange={changeTab} />
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        p: 2,
+      }}
+    >
+      <SegmentedControl
+        label="Kind"
+        options={TABS}
+        value={tab}
+        onChange={changeTab}
+      />
       <SwapPane paneKey={tab} from={from}>
         <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-          {items.length === 0 && <EmptyState icon={Icon} description={`No ${label.toLowerCase()} in this chat yet`} />}
-          <Box sx={{ display: "grid", gap: 1, gridTemplateColumns: tab === "media" ? "repeat(3, minmax(0, 1fr))" : "minmax(0, 1fr)" }}>
+          {items.length === 0 && (
+            <EmptyState
+              icon={Icon}
+              description={`No ${label.toLowerCase()} in this chat yet`}
+            />
+          )}
+          <Box
+            sx={{
+              display: "grid",
+              gap: 1,
+              gridTemplateColumns:
+                tab === "media"
+                  ? "repeat(3, minmax(0, 1fr))"
+                  : "minmax(0, 1fr)",
+            }}
+          >
             {tab === "links"
               ? items.map(({ key, ...link }) => <LinkRow key={key} {...link} />)
-              : items.map(({ _id, attachment }) => (
-                  <MessageAttachment key={_id} attachment={attachment} sx={tab === "media" ? { ...fullSx, aspectRatio: "1" } : fullSx} />
+              : items.map(({ key, attachment }) => (
+                  <MessageAttachment
+                    key={key}
+                    attachment={attachment}
+                    sx={
+                      tab === "media" ? { ...fullSx, aspectRatio: "1" } : fullSx
+                    }
+                  />
                 ))}
           </Box>
         </Box>

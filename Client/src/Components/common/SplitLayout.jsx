@@ -19,28 +19,35 @@ export default function SplitLayout({
 }) {
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
 
-  return (
+  const layout = (
     <Box
-      sx={{
-        display: "flex",
-        height: "100%",
-        overflow: "clip",
-        background: (theme) => theme.palette.chat.sidebar,
-      }}
+      sx={[
+        {
+          display: "flex",
+          height: "100%",
+          boxSizing: "border-box",
+          overflow: "clip",
+          background: (theme) => theme.palette.chat.base,
+        },
+        (theme) => theme.glass.appFrame,
+      ]}
     >
       {!isMobile && <NavRail />}
       {sidebar && (!isMobile || !showDetail) && (
         <Box
           component="aside"
-          sx={{
-            width: (theme) => (isMobile ? "100%" : theme.sizes.sidebar),
-            flexShrink: 0,
-            display: "flex",
-            flexDirection: "column",
-            borderRight: isMobile ? 0 : 1,
-            borderColor: "divider",
-            overflow: "clip", // unlike "hidden", focusing a field cannot scroll it
-          }}
+          sx={[
+            {
+              width: (theme) => (isMobile ? "100%" : theme.sizes.sidebar),
+              flexShrink: 0,
+              display: "flex",
+              flexDirection: "column",
+              borderRight: isMobile ? 0 : 1,
+              borderColor: "divider",
+              overflow: "clip", // unlike "hidden", focusing a field cannot scroll it
+            },
+            (theme) => theme.glass.aside,
+          ]}
         >
           <SwapPane appear paneKey={sidebarKey} from={sidebarFrom}>
             {sidebar}
@@ -63,6 +70,17 @@ export default function SplitLayout({
           </SwapPane>
         </Box>
       )}
+    </Box>
+  );
+
+  return (
+    <Box
+      sx={[
+        { height: "100%", boxSizing: "border-box" },
+        (theme) => theme.glass.page,
+      ]}
+    >
+      {layout}
     </Box>
   );
 }

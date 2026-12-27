@@ -51,10 +51,9 @@ const CHAT = {
 const cardSx = {
   overflow: "hidden",
   border: 1,
-  borderColor: "divider",
+  borderColor: "chat.edge",
   borderRadius: 1.5,
   color: "text.primary",
-  background: (theme) => theme.palette.chat.panel,
 };
 
 /** Sample chat drawn with `theme`, so a look can be judged before it is saved. */
@@ -111,7 +110,7 @@ export default function LivePreview({ theme, themeName }) {
           <Box
             sx={{
               ...cardSx,
-              background: (t) => t.palette.chat.baseLocal,
+              background: (t) => t.palette.chat.chatBackgroundLocal,
               flex: 1,
               minHeight: 0,
               display: "flex",
@@ -133,8 +132,8 @@ export default function LivePreview({ theme, themeName }) {
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "flex-end",
-                p: (t) => t.space.edge,
-                background: (t) => t.palette.chat.wallpaper,
+                px: "18px",
+                py: (t) => t.space.edge,
                 "&& > div > div": { maxWidth: "88%" }, // the preview is narrow, so bubbles use more of it
               }}
             >
@@ -158,7 +157,7 @@ export default function LivePreview({ theme, themeName }) {
             </Box>
             <ChatInput />
           </Box>
-          <Box sx={{ ...cardSx, flexShrink: 0 }}>
+          <Box sx={{ ...cardSx, border: 0, flexShrink: 0 }}>
             <ContactItem contact={CHAT} selected={false} />
           </Box>
         </Box>

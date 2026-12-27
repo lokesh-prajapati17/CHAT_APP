@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import mongoose from "mongoose";
-import Message from "./model.js";
+import Message, { getAttachments } from "./model.js";
 import { between, emitToUsers, getAudience, getGroupIds, resolveChat } from "./chat.js";
 import Group from "../Group/model.js";
 import config from "../../../config/index.js";
@@ -18,7 +18,7 @@ const MAX_MESSAGES_PAGE_SIZE = 100;
 const CHATS_URL_PREFIX = "/uploads/chats/";
 const DELETE_FOR_EVERYONE_MINUTES = 5;
 const EMOJI = /^\p{RGI_Emoji}$/v;
-const QUOTE = { path: "replyTo", select: "sender text attachment deleted" };
+const QUOTE = { path: "replyTo", select: "sender text attachments attachment deleted" };
 const NO_SENDING = "Only admins can send messages to this group";
 
 /** Filter for one message, only if the signed-in user sent or received it, or is in its group. */
@@ -50,11 +50,11 @@ const usableMessage = async (id, userId) => ({
 /** The pinned messages of a chat (`filter` from resolveChat) as `userId` sees it, oldest pin first. */
 const getPinned = (userId, filter) =>
   Message.find({ ...filter, ...notDeleted(userId), pinnedAt: { $ne: null } })
-    .select("sender text attachment") // what the pinned bar shows
+    .select("sender text attachments attachment") // what the pinned bar shows
     .sort({ pinnedAt: 1 })
     .lean();
 
-/** What a message stores about its uploaded file. */
+/** What a message stores about an uploaded file. */
 const toAttachment = (file) => {
   const kind = getFileKind(file);
   return {
@@ -67,7 +67,8 @@ const toAttachment = (file) => {
 
 /** Deletes the file, unless a forwarded copy of the message still uses it. */
 const removeAttachment = async (url) => {
-  if (await Message.exists({ "attachment.url": url })) return;
+  const isUsed = await Message.exists({ $or: [{ "attachments.url": url }, { "attachment.url": url }] });
+  if (isUsed) return;
   const filePath = path.join(config.chatsDir, url.slice(CHATS_URL_PREFIX.length));
   await fs.unlink(filePath).catch(() => {});
 };
@@ -85,7 +86,7 @@ const announce = async (req, message) =>
   emitToUsers(req, await getAudience(message, req.userId), SOCKET_EVENTS.NEW_MESSAGE, message);
 
 // POST /api/messages   { to, text, formats?, replyTo? }   (`to`: a person's or a group's id)
-// With a file it is multipart/form-data (field: "file"), and text is optional.
+// With files it is multipart/form-data (field: "files", one part each), and text is optional.
 export const sendMessage = async (req, res) => {
   const from = req.userId;
   const { to, text = "", formats, replyTo } = req.body ?? {};
@@ -103,7 +104,7 @@ export const sendMessage = async (req, res) => {
     ...chat,
     text,
     formats,
-    attachment: req.file && toAttachment(req.file),
+    attachments: req.files?.map(toAttachment),
     replyTo,
   });
   await message.populate(QUOTE);
@@ -127,7 +128,7 @@ export const forwardMessage = async (req, res) => {
   const chats = await Promise.all(chatIds.map((id) => toChat(req.userId, id)));
 
   const original = await Message.findOne(await usableMessage(messageId, req.userId))
-    .select("text formats attachment")
+    .select("text formats attachments attachment")
     .lean();
   if (!original) throw ApiError.notFound("Message not found");
 
@@ -137,7 +138,7 @@ export const forwardMessage = async (req, res) => {
       ...chat,
       text: original.text,
       formats: original.formats,
-      attachment: original.attachment,
+      attachments: getAttachments(original),
       forwarded: true,
     })),
   );
@@ -349,6 +350,7 @@ export const deleteMessage = async (req, res) => {
       {
         text: "",
         formats: [],
+        attachments: [],
         attachment: null,
         deleted: true,
         replyTo: null,
@@ -362,7 +364,7 @@ export const deleteMessage = async (req, res) => {
       throw ApiError.badRequest(
         `Only your own messages can be deleted for everyone, within ${DELETE_FOR_EVERYONE_MINUTES} minutes of sending`,
       );
-    if (message.attachment) await removeAttachment(message.attachment.url);
+    await Promise.all(getAttachments(message).map(({ url }) => removeAttachment(url)));
     emitToUsers(req, await getAudience(message, userId), SOCKET_EVENTS.MESSAGE_DELETED, {
       messageId: id,
     });

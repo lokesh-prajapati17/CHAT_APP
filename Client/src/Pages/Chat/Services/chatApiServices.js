@@ -17,10 +17,17 @@ const chatApiServices = {
   getMessages: (contactId, { before, limit } = {}, config) =>
     ApiServices.callGet(CHAT_URLS.MESSAGES, { contactId, before, limit }, config),
 
-  /** `message` is { to, text, formats, replyTo, file }. `replyTo` is an id. */
-  sendMessage: (message) =>
-    message.file
-      ? ApiServices.callFormdataPost(CHAT_URLS.MESSAGES, message, { timeout: 0 }) // large files can take a while
+  /** `message` is { to, text, formats, replyTo, files }. `replyTo` is an id. */
+  sendMessage: ({ files = [], ...message }) =>
+    files.length
+      ? ApiServices.callFormdataPost(
+          CHAT_URLS.MESSAGES,
+          { ...message, files },
+          {
+            timeout: 0, // large files can take a while
+            formSerializer: { indexes: null }, // every file under the name "files", not "files[]"
+          },
+        )
       : ApiServices.callPost(CHAT_URLS.MESSAGES, message),
 
   /** Resolves to the new messages, one per id in `to`. */

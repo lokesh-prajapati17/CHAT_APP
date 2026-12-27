@@ -38,12 +38,26 @@ export default function NewChat({ onSelect, onNewGroup, onClose }) {
           onKeyDown={(e) => e.key === "Escape" && onClose()}
         />
       </Box>
-      <Box sx={{ px: (theme) => theme.space.edge, pb: (theme) => theme.space.row }}>
-        <ListItemButton onClick={onNewGroup} sx={{ gap: (theme) => theme.space.edge }}>
-          <Avatar sx={{ width: 44, height: 44, bgcolor: "primary.main", color: "primary.contrastText" }}>
+      <Box
+        sx={{ px: (theme) => theme.space.edge, pb: (theme) => theme.space.row }}
+      >
+        <ListItemButton
+          onClick={onNewGroup}
+          sx={{ gap: (theme) => theme.space.edge }}
+        >
+          <Avatar
+            sx={{
+              width: 44,
+              height: 44,
+              bgcolor: "primary.main",
+              color: "primary.contrastText",
+            }}
+          >
             <GroupAdd />
           </Avatar>
-          <Typography sx={{ fontSize: 15, fontWeight: 700 }}>New group</Typography>
+          <Typography sx={{ fontSize: 15, fontWeight: 700 }}>
+            New group
+          </Typography>
         </ListItemButton>
       </Box>
       <UserList {...results} onSelect={onSelect} />

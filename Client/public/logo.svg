@@ -1,15 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Talknest">
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8E76D6" />
-      <stop offset="1" stop-color="#4A3980" />
+      <stop offset="0" stop-color="#2C8B69" />
+      <stop offset=".5" stop-color="#0F4D39" />
+      <stop offset="1" stop-color="#062319" />
     </linearGradient>
+    <radialGradient id="glow" cx=".14" cy=".06" r=".8">
+      <stop offset="0" stop-color="#A6F0D0" stop-opacity=".45" />
+      <stop offset="1" stop-color="#C4F6DF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95" />
+      <stop offset=".4" stop-color="#A6E5C9" stop-opacity=".35" />
+      <stop offset=".7" stop-color="#A6E5C9" stop-opacity=".12" />
+      <stop offset="1" stop-color="#FFE28A" stop-opacity=".8" />
+    </linearGradient>
+    <linearGradient id="gold" x1=".2" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#FFC526" />
+      <stop offset="1" stop-color="#D47F00" />
+    </linearGradient>
+    <linearGradient id="pearl" x1=".2" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset=".55" stop-color="#E9F9F1" />
+      <stop offset="1" stop-color="#A9DEC6" />
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <path id="bubble" d="M32 12C20.400 12 11 20.500 11 31c0 5.400 2.500 10.200 6.400 13.700L15.500 52.200c-.3 1.200.9 2.200 2 1.700l8.900-4.700c1.800.5 3.700.8 5.600.8 11.600 0 21-8.500 21-19S43.600 12 32 12Z" />
   </defs>
+  <!-- Glass tile, lit from the top left, with a shiny edge -->
   <rect width="64" height="64" rx="18" fill="url(#tile)" />
-  <!-- Chat bubble -->
-  <path fill="#fff" d="M32 12C20.400 12 11 20.500 11 31c0 5.400 2.500 10.200 6.400 13.700L15.500 52.200c-.3 1.200.9 2.200 2 1.700l8.900-4.700c1.800.5 3.700.8 5.600.8 11.600 0 21-8.500 21-19S43.600 12 32 12Z" />
+  <rect width="64" height="64" rx="18" fill="url(#glow)" />
+  <rect x=".75" y=".75" width="62.500" height="62.500" rx="17.250" fill="none" stroke="url(#rim)" stroke-width="1.500" />
+  <!-- Gold chat bubble with a soft shadow and a highlight -->
+  <use href="#bubble" y="2.600" fill="#04170F" opacity=".22" />
+  <use href="#bubble" y="1.300" fill="#04170F" opacity=".28" />
+  <use href="#bubble" fill="url(#pearl)" />
+  <path fill="url(#shine)" d="M32 13.600c-10.300 0-18.800 6.900-19.400 15.900 4.700-5 11.700-7.300 19.400-7.300s14.700 2.300 19.400 7.300C50.800 20.500 42.300 13.600 32 13.600Z" />
   <!-- Two people in a nest -->
-  <circle cx="25" cy="26" r="3.800" fill="#5E4A9B" />
-  <circle cx="39" cy="26" r="3.800" fill="#5E4A9B" />
-  <path fill="none" stroke="#5E4A9B" stroke-width="5" stroke-linecap="round" d="M21.500 34.500c2.400 4.600 6.200 6.800 10.500 6.800s8.100-2.200 10.500-6.800" />
+  <g fill="#0C3A2A">
+    <circle cx="25" cy="27" r="3.800" />
+    <circle cx="39" cy="27" r="3.800" />
+  </g>
+  <path fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" d="M21.500 35c2.400 4.600 6.200 6.800 10.500 6.800s8.100-2.200 10.500-6.800" />
 </svg>

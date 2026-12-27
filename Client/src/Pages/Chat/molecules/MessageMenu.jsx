@@ -18,12 +18,6 @@ import toastService from "@/services/toastService";
 import { QUICK_REACTIONS } from "../Services/constants";
 import EmojiPopover from "./EmojiPopover";
 
-const cardSx = {
-  border: 1,
-  borderColor: "divider",
-  bgcolor: "background.paper",
-  boxShadow: (theme) => `0 10px 30px ${theme.palette.chat.shadow(0.18)}`,
-};
 const emojiSx = {
   width: 36,
   height: 36,
@@ -132,7 +126,8 @@ export default function MessageMenu({
             overflow: "visible",
             border: 0,
             boxShadow: "none",
-            bgcolor: "transparent",
+            background: "none", // its two cards are the glass
+            backdropFilter: "none",
           },
         },
       }}
@@ -141,7 +136,10 @@ export default function MessageMenu({
         <Box
           role="group"
           aria-label="React"
-          sx={{ ...cardSx, display: "flex", p: 0.5, borderRadius: 99 }}
+          sx={[
+            { display: "flex", p: 0.5, borderRadius: 99 },
+            (theme) => theme.glass.float,
+          ]}
         >
           {QUICK_REACTIONS.map((emoji) => (
             <IconButton
@@ -165,7 +163,10 @@ export default function MessageMenu({
       )}
       <MenuList
         disablePadding
-        sx={{ ...cardSx, width: 176, p: 0.5, borderRadius: 1 }}
+        sx={[
+          { width: 176, p: 0.5, borderRadius: 1 },
+          (theme) => theme.glass.float,
+        ]}
       >
         {actions.map(({ label, Icon, filled, color, action }) => (
           <MenuItem

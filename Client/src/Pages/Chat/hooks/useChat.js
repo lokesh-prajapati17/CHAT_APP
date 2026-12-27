@@ -296,7 +296,7 @@ export default function useChat() {
   const changeChatQuery = (patch) =>
     setChatQuery((prev) => ({ ...prev, ...patch }));
 
-  /** `content` is { text, formats, replyTo, file }. */
+  /** `content` is { text, formats, replyTo, files }. */
   const sendMessage = (content) =>
     attempt("Message not sent", async () => {
       stopTyping();

@@ -87,7 +87,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | GET    | `/api/users/me/chats`            | `?search=&filter=` (`all`, `unread`, `favourites`, `groups`): people already chatted with, newest first |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=`                      |
-| POST   | `/api/messages`                  | `{ to, text, formats?, replyTo? }` (`formats`: `[{ mark, from, to }]`, positions in the text); to attach a file: multipart, field `file` (up to 50 MB, text optional) |
+| POST   | `/api/messages`                  | `{ to, text, formats?, replyTo? }` (`formats`: `[{ mark, from, to }]`, positions in the text); to attach files: multipart, field `files` (up to 10 in one message, 50 MB each, text optional) |
 | POST   | `/api/messages/forward`          | `{ messageId, to: [userId] }` (up to 5) |
 | PUT    | `/api/messages/read`             | `{ contactId }`                    |
 | PUT    | `/api/messages/:id/reaction`     | `{ emoji }` (`null` removes it)    |
@@ -117,7 +117,7 @@ Client/src/
 │   ├── session.js          # access token and refresh
 │   ├── toastService.js     # success, info, warning, error, apiError
 │   └── socketService.js
-├── theme/                  # MUI theme
+├── theme/                  # MUI theme: palettes.js (colours), glass.js (panels, frame), tokens.js
 ├── utils/                  # storage, helpers
 ├── Components/
 │   ├── atoms/              # AppButton, FormTextField, UserAvatar, Loader, Logo
@@ -141,8 +141,9 @@ Client/src/
 
 Settings are stored on the user as `settings.<group>.<name>`. Change them with `updateSettings({ appearance: { mode: "dark" } })` from `useSettings()`.
 
-- **New theme or accent:** add an entry to `themes` in `theme/palettes.js`, with a dark and a light version, then to `accents` to offer its accent in every theme.
+- **New theme or accent:** add an entry to `themes` in `theme/palettes.js`, with a dark and a light version, then to `accents` to offer another button colour in every theme.
 - **New chat color or wallpaper:** add an entry to `chatColors` or `wallpapers` in `theme/tokens.js`.
+- **Glass look:** panels, edges and blur are in `theme/glass.js`; use a part in `sx` as `(theme) => theme.glass.float`.
 - **New setting:** add the field and default in the server's `User/model.js` and in `utils/settings.js`, then its section in `Pages/Settings/utils/sections.js`.
 
 ### Animations

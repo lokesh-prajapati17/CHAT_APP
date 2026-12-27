@@ -1,6 +1,6 @@
-import { fillGradient, radius, sizes } from "../tokens";
+import { radius, sizes } from "../tokens";
 
-const buttons = (t) => ({
+const buttons = (t, glass) => ({
   // Everything that can be pressed gives a little under the finger.
   MuiButtonBase: {
     styleOverrides: {
@@ -25,12 +25,7 @@ const buttons = (t) => ({
       {
         props: { variant: "contained", color: "primary" },
         style: {
-          "&:not(.Mui-disabled)": {
-            background: fillGradient(t.fill),
-            color: t.onFill,
-            boxShadow: `0 6px 18px ${t.glow[0]}`,
-          },
-          "&:hover": { filter: "brightness(1.08)" },
+          "&:not(.Mui-disabled)": glass.button,
         },
       },
     ],

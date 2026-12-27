@@ -13,12 +13,37 @@ import Paper from "@mui/material/Paper";
 // `name` is what the editor calls it
 const FORMATS = [
   { name: "bold", label: "Bold", Icon: FormatBold, command: "toggleBold" },
-  { name: "italic", label: "Italic", Icon: FormatItalic, command: "toggleItalic" },
-  { name: "underline", label: "Underline", Icon: FormatUnderlined, command: "toggleUnderline" },
-  { name: "strike", label: "Strikethrough", Icon: FormatStrikethrough, command: "toggleStrike" },
+  {
+    name: "italic",
+    label: "Italic",
+    Icon: FormatItalic,
+    command: "toggleItalic",
+  },
+  {
+    name: "underline",
+    label: "Underline",
+    Icon: FormatUnderlined,
+    command: "toggleUnderline",
+  },
+  {
+    name: "strike",
+    label: "Strikethrough",
+    Icon: FormatStrikethrough,
+    command: "toggleStrike",
+  },
   { name: "code", label: "Code", Icon: Code, command: "toggleCode" },
-  { name: "bulletList", label: "Bulleted list", Icon: FormatListBulleted, command: "toggleBulletList" },
-  { name: "orderedList", label: "Numbered list", Icon: FormatListNumbered, command: "toggleOrderedList" },
+  {
+    name: "bulletList",
+    label: "Bulleted list",
+    Icon: FormatListBulleted,
+    command: "toggleBulletList",
+  },
+  {
+    name: "orderedList",
+    label: "Numbered list",
+    Icon: FormatListNumbered,
+    command: "toggleOrderedList",
+  },
 ];
 
 /** Formatting for the selected text. Appears above it. */
@@ -37,15 +62,10 @@ export default function FormatMenu({ editor }) {
         role="toolbar"
         aria-label="Formatting"
         onMouseDown={(event) => event.preventDefault()} // keeps the text selected
-        sx={{
-          display: "flex",
-          gap: 0.25,
-          p: 0.5,
-          border: 1,
-          borderColor: "divider",
-          boxShadow: (theme) =>
-            `0 10px 30px ${theme.palette.chat.shadow(0.18)}`,
-        }}
+        sx={[
+          { display: "flex", gap: 0.25, p: 0.5 },
+          (theme) => theme.glass.float,
+        ]}
       >
         {FORMATS.map(({ name, label, Icon, command }) => (
           <IconButton

@@ -2,7 +2,7 @@
 
 export const cardSx = {
   border: 1,
-  borderColor: "divider",
+  borderColor: "chat.edge",
   borderRadius: 1,
   bgcolor: "chat.surface",
   overflow: "hidden",
@@ -20,12 +20,15 @@ export const rowSx = {
   "&:hover": { bgcolor: "action.hover" },
 };
 
-export const labelSx = { flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 600 };
+export const labelSx = {
+  flex: 1,
+  minWidth: 0,
+  fontSize: 14.5,
+  fontWeight: 600,
+};
 
 /** Rows of a card, with a line between them. */
 export const listCardSx = {
   ...cardSx,
   "& > * + *": { borderTop: 1, borderColor: "divider" },
 };
-
-export const dialogPaperSx = { borderRadius: 1, bgcolor: "chat.panel" };

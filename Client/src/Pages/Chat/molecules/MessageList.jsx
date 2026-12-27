@@ -23,7 +23,13 @@ const COLUMN_UP = { display: "flex", flexDirection: "column-reverse" };
 /** A group event, such as "Riya added Aman", in the middle of the chat. */
 function Notice({ children }) {
   return (
-    <Box sx={{ display: "flex", justifyContent: "center", my: (theme) => theme.space.row }}>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        my: (theme) => theme.space.row,
+      }}
+    >
       <Chip
         label={children}
         size="small"
@@ -85,31 +91,20 @@ export default function MessageList({
   useEffect(() => {
     const list = scrollRef.current;
     if (loading || !hasMore) return;
-    if (list.scrollHeight <= list.clientHeight + LOAD_OLDER_THRESHOLD) onLoadOlder();
+    if (list.scrollHeight <= list.clientHeight + LOAD_OLDER_THRESHOLD)
+      onLoadOlder();
   }, [loading, hasMore, onLoadOlder, messages.length]);
 
   if (loading) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          background: (theme) => theme.palette.chat.wallpaper,
-        }}
-      >
+      <Box sx={{ flex: 1, minHeight: 0 }}>
         <MessageListSkeleton />
       </Box>
     );
   }
 
   return (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        background: (theme) => theme.palette.chat.wallpaper,
-      }}
-    >
+    <Box sx={{ flex: 1, minHeight: 0 }}>
       <Reveal
         ref={scrollRef}
         id={scrollId}
@@ -118,7 +113,11 @@ export default function MessageList({
           height: "100%",
           boxSizing: "border-box",
           overflowY: "auto",
-          p: (theme) => theme.space.edge,
+          px: "18px",
+          py: (theme) => theme.space.edge,
+          // Messages fade out as they scroll under the header and the message box
+          maskImage:
+            "linear-gradient(transparent, #000 16px, #000 calc(100% - 10px), transparent)",
         }}
       >
         {messages.length === 0 && (
@@ -149,9 +148,12 @@ export default function MessageList({
             .map((message, index) => {
               const day = formatDay(message.createdAt);
               const previous = messages[index - 1];
-              const showDay = !previous || day !== formatDay(previous.createdAt);
+              const showDay =
+                !previous || day !== formatDay(previous.createdAt);
               const grouped =
-                !showDay && !previous.system && previous.sender === message.sender;
+                !showDay &&
+                !previous.system &&
+                previous.sender === message.sender;
               const fromSelf = message.sender === currentUserId;
               const read =
                 fromSelf &&
@@ -162,7 +164,9 @@ export default function MessageList({
               return (
                 <Fragment key={message._id}>
                   {message.system ? (
-                    <Notice>{describeNotice(message, chat, currentUserId)}</Notice>
+                    <Notice>
+                      {describeNotice(message, chat, currentUserId)}
+                    </Notice>
                   ) : (
                     <MessageBubble
                       {...bubbleProps}

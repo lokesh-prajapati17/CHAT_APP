@@ -19,7 +19,7 @@ export default function SettingsPanel({ section }) {
         background: (theme) => theme.palette.chat.base,
       }}
     >
-      <PaneHeader divider>
+      <PaneHeader>
         <IconButton
           edge="start"
           component={Link}

@@ -7,7 +7,14 @@ import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
-import { AppButton, Expand, MotionBox, Reveal, SwapPane, UserAvatar } from "@/Components/atoms";
+import {
+  AppButton,
+  Expand,
+  MotionBox,
+  Reveal,
+  SwapPane,
+  UserAvatar,
+} from "@/Components/atoms";
 import {
   BackIcon,
   ChevronIcon,
@@ -19,7 +26,12 @@ import {
 import { PaneHeader } from "@/Components/common";
 import { entrances, SHOWN } from "@/theme/motion";
 import { comingSoon } from "@/utils/comingSoon";
-import { formatDay, formatListTime, getDisplayName, getMessageText } from "@/utils/helpers";
+import {
+  formatDay,
+  formatListTime,
+  getDisplayName,
+  getMessageText,
+} from "@/utils/helpers";
 import useOverlay from "@/hooks/useOverlay";
 import { MAX_GROUP_MEMBERS } from "../Services/constants";
 import { isAdmin, isAllowed } from "../utils/groups";
@@ -53,7 +65,15 @@ function AddMembers({ group, onAdd, onDone }) {
 
   return (
     <>
-      <Box sx={{ pt: 2, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <Box
+        sx={{
+          pt: 2,
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         <MemberPicker
           chosen={chosen}
           onChange={setChosen}
@@ -62,7 +82,12 @@ function AddMembers({ group, onAdd, onDone }) {
         />
       </Box>
       <Box sx={{ p: 2, borderTop: 1, borderColor: "divider" }}>
-        <AppButton fullWidth loading={adding} disabled={!chosen.length} onClick={add}>
+        <AppButton
+          fullWidth
+          loading={adding}
+          disabled={!chosen.length}
+          onClick={add}
+        >
           {chosen.length > 1 ? `Add ${chosen.length} people` : "Add"}
         </AppButton>
       </Box>
@@ -171,7 +196,7 @@ export default function ContactInfo({
           borderColor: "divider",
         }}
       >
-        <PaneHeader divider>
+        <PaneHeader>
           <Reveal
             key={screen}
             from={from}
@@ -238,7 +263,11 @@ export default function ContactInfo({
                 />
               ) : (
                 <Stack
-                  sx={{ alignItems: "center", textAlign: "center", pt: space.item }}
+                  sx={{
+                    alignItems: "center",
+                    textAlign: "center",
+                    pt: space.item,
+                  }}
                 >
                   <UserAvatar
                     user={contact}
@@ -252,7 +281,11 @@ export default function ContactInfo({
                   <Typography
                     variant="h5"
                     component="h3"
-                    sx={{ maxWidth: "100%", fontSize: 22, overflowWrap: "anywhere" }}
+                    sx={{
+                      maxWidth: "100%",
+                      fontSize: 22,
+                      overflowWrap: "anywhere",
+                    }}
                   >
                     {getDisplayName(contact)}
                   </Typography>
@@ -270,44 +303,63 @@ export default function ContactInfo({
               )}
 
               <Box sx={{ display: "flex", gap: 1.25 }}>
-                <ActionTile Icon={SearchIcon} label="Search" onClick={onSearch} />
+                <ActionTile
+                  Icon={SearchIcon}
+                  label="Search"
+                  onClick={onSearch}
+                />
               </Box>
 
               {/* People found through New chat have no email or phone until a chat exists */}
-              {!isGroup && (contact.about || contact.email || contact.createdAt) && (
-                <Box sx={{ ...cardSx, p: 2, display: "flex", flexDirection: "column", gap: 1.25 }}>
-                  {/* Each detail under its own label, so an email is never read as the about text */}
-                  {[
-                    ["About", contact.about],
-                    ["Email", contact.email],
-                    ["Phone", contact.phone],
-                  ]
-                    .filter(([, detail]) => detail)
-                    .map(([label, detail]) => (
-                      <Box key={label}>
-                        <Typography
-                          sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
-                        >
-                          {label}
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontSize: 14.5,
-                            fontWeight: 600,
-                            overflowWrap: "anywhere",
-                          }}
-                        >
-                          {detail}
-                        </Typography>
-                      </Box>
-                    ))}
-                  {contact.createdAt && (
-                    <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
-                      Joined {formatDay(contact.createdAt)}
-                    </Typography>
-                  )}
-                </Box>
-              )}
+              {!isGroup &&
+                (contact.about || contact.email || contact.createdAt) && (
+                  <Box
+                    sx={{
+                      ...cardSx,
+                      p: 2,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 1.25,
+                    }}
+                  >
+                    {/* Each detail under its own label, so an email is never read as the about text */}
+                    {[
+                      ["About", contact.about],
+                      ["Email", contact.email],
+                      ["Phone", contact.phone],
+                    ]
+                      .filter(([, detail]) => detail)
+                      .map(([label, detail]) => (
+                        <Box key={label}>
+                          <Typography
+                            sx={{
+                              fontSize: 13,
+                              fontWeight: 600,
+                              color: "text.secondary",
+                            }}
+                          >
+                            {label}
+                          </Typography>
+                          <Typography
+                            sx={{
+                              fontSize: 14.5,
+                              fontWeight: 600,
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {detail}
+                          </Typography>
+                        </Box>
+                      ))}
+                    {contact.createdAt && (
+                      <Typography
+                        sx={{ fontSize: 12.5, color: "text.secondary" }}
+                      >
+                        Joined {formatDay(contact.createdAt)}
+                      </Typography>
+                    )}
+                  </Box>
+                )}
 
               <Box sx={cardSx}>
                 <InfoRow
@@ -325,9 +377,9 @@ export default function ContactInfo({
                       pb: 2,
                     }}
                   >
-                    {shared.media.slice(0, 3).map(({ _id, attachment }) => (
+                    {shared.media.slice(0, 3).map(({ key, attachment }) => (
                       <MessageAttachment
-                        key={_id}
+                        key={key}
                         attachment={attachment}
                         sx={{ width: "100%", my: 0, aspectRatio: "1" }}
                       />
@@ -416,7 +468,10 @@ export default function ContactInfo({
                     />
                   )}
                   <Box sx={cardSx}>
-                    <ButtonBase onClick={() => leaving.show(true)} sx={{ ...rowSx, color: "error.main" }}>
+                    <ButtonBase
+                      onClick={() => leaving.show(true)}
+                      sx={{ ...rowSx, color: "error.main" }}
+                    >
                       <Logout sx={{ fontSize: 20 }} />
                       <Typography component="span" sx={labelSx}>
                         Exit group
