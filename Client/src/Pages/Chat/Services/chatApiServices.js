@@ -10,8 +10,12 @@ const chatApiServices = {
   getUsers: (search, config) =>
     ApiServices.callGet(CHAT_URLS.USERS, { search }, config),
 
-  getMessages: (contactId, config) =>
-    ApiServices.callGet(CHAT_URLS.MESSAGES, { contactId }, config),
+  /**
+   * One page of a chat, oldest first: { messages, hasMore }, and on the first page `pinned` too.
+   * `before` is the oldest message loaded so far; `limit` defaults to the server's page size.
+   */
+  getMessages: (contactId, { before, limit } = {}, config) =>
+    ApiServices.callGet(CHAT_URLS.MESSAGES, { contactId, before, limit }, config),
 
   /** `message` is { to, text, formats, replyTo, file }. `replyTo` is an id. */
   sendMessage: (message) =>
@@ -29,6 +33,10 @@ const chatApiServices = {
 
   starMessage: (messageId, starred) =>
     ApiServices.callPut(CHAT_URLS.star(messageId), { starred }),
+
+  /** Resolves to { pinned }: the chat's pins, oldest first. */
+  pinMessage: (messageId, pinned) =>
+    ApiServices.callPut(CHAT_URLS.pin(messageId), { pinned }),
 
   /** Deletes only for the signed-in user, unless `everyone` is true. */
   deleteMessage: (messageId, everyone) =>

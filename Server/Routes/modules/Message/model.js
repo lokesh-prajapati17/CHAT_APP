@@ -69,6 +69,11 @@ const messageSchema = new mongoose.Schema(
         emoji: String,
       },
     ],
+    // Pinned for both people in the chat; null = not pinned
+    pinnedAt: {
+      type: Date,
+      default: null,
+    },
     // Private: never sent to clients, which get `starred` for themselves instead
     starredBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     // Deleted for everyone: the message stays, without its content

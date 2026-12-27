@@ -54,8 +54,9 @@ const toItem = (file) => ({
 /**
  * A new `replyToId` moves the cursor here, ready to type the answer.
  * `ref` gets { addFiles }, for files dropped on the chat.
+ * `onTyping(typing)` is called on every change of the text: false once it is empty.
  */
-export default function ChatInput({ ref, onSend, replyToId }) {
+export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
   const tokens = useTheme().palette.chat;
   const [{ items, sending, emojiAnchor }, setState] = useState({
     items: [], // files to send
@@ -76,6 +77,12 @@ export default function ChatInput({ ref, onSend, replyToId }) {
   useEffect(() => {
     if (replyToId) editor.commands.focus();
   }, [replyToId, editor]);
+
+  useEffect(() => {
+    const handleUpdate = () => onTyping(editor.getText().trim() !== "");
+    editor.on("update", handleUpdate);
+    return () => editor.off("update", handleUpdate);
+  }, [editor, onTyping]);
 
   const canSend = hasText || items.length > 0;
 

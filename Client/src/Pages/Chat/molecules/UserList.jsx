@@ -11,6 +11,7 @@ export default function UserList({
   loading,
   emptyText,
   selectedIds = [],
+  typingIds = [],
   onSelect,
 }) {
   return (
@@ -59,6 +60,7 @@ export default function UserList({
               <ContactItem
                 contact={user}
                 selected={selectedIds.includes(user._id)}
+                typing={typingIds.includes(user._id)}
                 onSelect={onSelect}
               />
             </Reveal>

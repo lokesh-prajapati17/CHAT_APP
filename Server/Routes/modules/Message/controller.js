@@ -10,6 +10,9 @@ import { assertObjectId } from "../../../utils/validators.js";
 import { SOCKET_EVENTS } from "../../../socket/index.js";
 
 const MAX_FORWARD_CHATS = 5;
+const MAX_PINNED = 3; // per chat: pinning one more unpins the oldest
+const MESSAGES_PAGE_SIZE = 30;
+const MAX_MESSAGES_PAGE_SIZE = 100;
 const CHATS_URL_PREFIX = "/uploads/chats/";
 const DELETE_FOR_EVERYONE_MINUTES = 5;
 const EMOJI = /^\p{RGI_Emoji}$/v;
@@ -44,6 +47,17 @@ const usableMessage = (id, userId) => ({
   ...ownMessage(id, userId),
   ...notDeleted(userId),
 });
+
+/** The pinned messages of a chat as `userId` sees it, oldest pin first. */
+const getPinned = (userId, contactId) =>
+  Message.find({
+    ...between(userId, contactId),
+    ...notDeleted(userId),
+    pinnedAt: { $ne: null },
+  })
+    .select("sender text attachment") // what the pinned bar shows
+    .sort({ pinnedAt: 1 })
+    .lean();
 
 /** What a message stores about its uploaded file. */
 const toAttachment = (file) => {
@@ -134,26 +148,55 @@ export const forwardMessage = async (req, res) => {
   });
 };
 
-// GET /api/messages?contactId=
+// GET /api/messages?contactId=&before=&limit=
+// One page, oldest first: the newest messages, or with `before` (a message id) the ones sent before it.
+// Returns { messages, hasMore }; `hasMore` says whether there are older ones still.
 export const getMessages = async (req, res) => {
   const { userId } = req;
-  const { contactId } = req.query;
+  const { contactId, before } = req.query;
   assertObjectId(contactId, "contact id");
+  const limit = Math.min(
+    Math.max(Number.parseInt(req.query.limit, 10) || MESSAGES_PAGE_SIZE, 1),
+    MAX_MESSAGES_PAGE_SIZE,
+  );
 
-  const messages = await Message.find({
-    ...between(userId, contactId),
-    deletedFor: { $ne: userId },
-  })
+  const filter = { ...between(userId, contactId), deletedFor: { $ne: userId } };
+  if (before) {
+    assertObjectId(before, "before message id");
+    const cursor = await Message.findOne({ _id: before, ...between(userId, contactId) })
+      .select("createdAt")
+      .lean();
+    if (!cursor) throw ApiError.badRequest("That message is not in this chat");
+    // Messages sent in the same millisecond are told apart by id.
+    filter.$and = [
+      {
+        $or: [
+          { createdAt: { $lt: cursor.createdAt } },
+          { createdAt: cursor.createdAt, _id: { $lt: cursor._id } },
+        ],
+      },
+    ];
+  }
+
+  // One more than asked for shows whether there are older ones.
+  const page = await Message.find(filter)
     .select("-__v -deletedFor")
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit + 1)
     .populate(QUOTE)
     .lean();
+  const hasMore = page.length > limit;
 
-  const data = messages.map(({ starredBy = [], ...message }) => ({
-    ...message,
-    starred: starredBy.some((id) => String(id) === userId),
-  }));
-  sendResponse(res, { data });
+  const messages = page
+    .slice(0, limit)
+    .reverse()
+    .map(({ starredBy = [], ...message }) => ({
+      ...message,
+      starred: starredBy.some((id) => String(id) === userId),
+    }));
+  // The first page also brings the pins, which may be older than any loaded message.
+  const pinned = before ? undefined : await getPinned(userId, contactId);
+  sendResponse(res, { data: { messages, hasMore, pinned } });
 };
 
 // PUT /api/messages/read   { contactId }
@@ -235,6 +278,47 @@ export const starMessage = async (req, res) => {
   sendResponse(res, { data: { messageId: req.params.id, starred } });
 };
 
+// PUT /api/messages/:id/pin   { pinned }
+// Pins are shared by both people. Returns the chat's pins, oldest first.
+export const pinMessage = async (req, res) => {
+  const { userId } = req;
+  const { pinned } = req.body ?? {};
+  if (typeof pinned !== "boolean")
+    throw ApiError.badRequest("pinned must be true or false");
+
+  const message = await Message.findOneAndUpdate(
+    usableMessage(req.params.id, userId),
+    { pinnedAt: pinned ? new Date() : null },
+  )
+    .select("sender receiver")
+    .lean();
+  if (!message) throw ApiError.notFound("Message not found");
+  const { sender, receiver } = message;
+  const contactId = String(String(sender) === userId ? receiver : sender);
+
+  if (pinned) {
+    // Over the limit: unpin the oldest ones.
+    const extra = await Message.find({ ...between(userId, contactId), pinnedAt: { $ne: null } })
+      .select("_id")
+      .sort({ pinnedAt: -1 })
+      .skip(MAX_PINNED)
+      .lean();
+    if (extra.length) {
+      await Message.updateMany(
+        { _id: { $in: extra.map(({ _id }) => _id) } },
+        { pinnedAt: null },
+      );
+    }
+  }
+
+  // Each person may have hidden different messages, so each gets their own list.
+  emitTo(req, contactId, SOCKET_EVENTS.PINS_CHANGED, {
+    by: userId,
+    pinned: await getPinned(contactId, userId),
+  });
+  sendResponse(res, { data: { pinned: await getPinned(userId, contactId) } });
+};
+
 // DELETE /api/messages/:id   ?everyone=true
 // Without `everyone` the message is only hidden from the signed-in user.
 export const deleteMessage = async (req, res) => {
@@ -259,6 +343,7 @@ export const deleteMessage = async (req, res) => {
         forwarded: false,
         reactions: [],
         starredBy: [],
+        pinnedAt: null,
       },
     ).lean();
     if (!message)

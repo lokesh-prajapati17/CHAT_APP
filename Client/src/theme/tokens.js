@@ -197,6 +197,38 @@ const darkSurfaces = {
   shadow: (opacity) => `rgba(0,0,0,${Math.min(1, opacity * 2)})`,
 };
 
+/** Relative luminance of a #RRGGBB colour (WCAG). */
+const luminance = (hex) => {
+  const [r, g, b] = hex
+    .match(/\w\w/g)
+    .map((pair) => Number.parseInt(pair, 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrast = (a, b) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+/** Greens for read ticks, most liked first; lighter and darker ones follow for bubbles they would fade into. */
+const READ_TICK_GREENS = [
+  "#22C55E", "#16A34A", "#4ADE80", "#15803D", "#86EFAC",
+  "#166534", "#BBF7D0", "#14532D", "#DCFCE7", "#052E16",
+];
+
+/**
+ * The first green that stands out on both ends of the sent-bubble gradient (3:1, the WCAG minimum
+ * for icons), or the one that stands out most. So every theme and chat colour gets its own.
+ */
+const getReadTick = (bubble) => {
+  const worst = (green) => Math.min(...bubble.map((stop) => contrast(green, stop)));
+  return (
+    READ_TICK_GREENS.find((green) => worst(green) >= 3) ??
+    READ_TICK_GREENS.reduce((best, green) => (worst(green) > worst(best) ? green : best))
+  );
+};
+
 /** Text on the fixed chat colours. "Match accent" brings its own. */
 const chatColorText = {
   light: { outText: "#17171D", outMuted: "#3F3F4A" },
@@ -230,6 +262,7 @@ export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
   const surfaces = isDark ? darkSurfaces : lightSurfaces;
   const palette = { ...themes[theme][mode], ...accents[accent][mode] };
   const chosenBubble = chatColors[chatColor][mode];
+  const outBubble = chosenBubble ?? palette.fill;
   const softAlpha = isDark ? "26" : "1F";
   return {
     mode,
@@ -240,7 +273,8 @@ export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
     bar: `color-mix(in srgb, ${palette.panel} 70%, transparent)`, // headers and bars over `base`
     surface: isDark ? palette.field : palette.panel, // cards, tiles and chips
     paper: palette.inBubble, // menus, dialogs and popovers
-    outBubble: chosenBubble ?? palette.fill,
+    outBubble,
+    readTick: getReadTick(outBubble), // read ticks on sent messages
     ...(chosenBubble
       ? chatColorText[mode]
       : { outText: palette.onFill, outMuted: palette.onFillMuted }),

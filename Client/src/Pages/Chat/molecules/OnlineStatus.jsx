@@ -1,16 +1,18 @@
 import Typography from "@mui/material/Typography";
 
-export default function OnlineStatus({ online }) {
+/** "typing…" wins over "online", which wins over "offline". */
+export default function OnlineStatus({ online, typing = false }) {
   return (
     <Typography
       noWrap
+      aria-live="polite"
       sx={{
         fontSize: 12.5,
         fontWeight: 600,
-        color: online ? "primary.main" : "text.secondary",
+        color: online || typing ? "primary.main" : "text.secondary",
       }}
     >
-      {online ? "online" : "offline"}
+      {typing ? "typing…" : online ? "online" : "offline"}
     </Typography>
   );
 }

@@ -166,6 +166,20 @@ export function BackIcon(props) {
   );
 }
 
+/** One tick: sent, not read yet. The same size as DoubleTickIcon, so the time does not move. */
+export function TickIcon({ sx, ...props }) {
+  return (
+    <LineIcon
+      viewBox="0 0 17 11"
+      {...props}
+      sx={{ width: 17, height: 11, strokeWidth: 1.7, ...sx }}
+    >
+      <path d="M4.5 6l3 3 6-7.5" />
+    </LineIcon>
+  );
+}
+
+/** Two ticks: read. */
 export function DoubleTickIcon({ sx, ...props }) {
   return (
     <LineIcon
@@ -287,6 +301,14 @@ export function TrashIcon(props) {
     <LineIcon {...props}>
       <path d="M4 6.5h16M9 6.5V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
       <path d="M6 6.5l.8 11.7a2.3 2.3 0 0 0 2.3 2.3h5.8a2.3 2.3 0 0 0 2.3-2.3L18 6.5M10 11v5M14 11v5" />
+    </LineIcon>
+  );
+}
+
+export function PinIcon(props) {
+  return (
+    <LineIcon {...props}>
+      <path d="M9 3.5h6M10 3.5v5.5L6.5 13v1.5h11V13L14 9V3.5M12 14.5V20.5" />
     </LineIcon>
   );
 }

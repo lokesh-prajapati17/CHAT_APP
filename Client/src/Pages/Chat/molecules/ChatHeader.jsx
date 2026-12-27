@@ -12,6 +12,7 @@ import OnlineStatus from "./OnlineStatus";
 export default function ChatHeader({
   contact,
   online,
+  typing,
   searchOpen,
   onToggleSearch,
   infoOpen,
@@ -46,7 +47,7 @@ export default function ChatHeader({
           >
             {getDisplayName(contact)}
           </Typography>
-          <OnlineStatus online={online} />
+          <OnlineStatus online={online} typing={typing} />
         </Box>
       </ButtonBase>
       <Box sx={{ display: "flex", gap: { xs: 0, md: 0.5 } }}>

@@ -15,8 +15,12 @@ const DELETED = {
 
 export const initialChatState = {
   contacts: [], // what the server found for the search and filter, newest first
-  messages: [],
+  messages: [], // the pages loaded so far, oldest first
+  pinnedMessages: [], // of the open chat, oldest pin first; may not be loaded in `messages`
+  hasMoreMessages: false, // whether older messages are still on the server
+  olderPagesTried: 0, // goes up after each older page, loaded or not
   onlineIds: [],
+  typingIds: [], // people typing to the signed-in user right now
   activeContact: null, // may be someone with no messages yet
   newChatOpen: false,
   loadingContacts: true,
@@ -48,10 +52,28 @@ const handlers = {
     loadingContacts: false,
   }),
 
-  messagesLoaded: (state, { messages }) => ({
+  messagesLoaded: (state, { messages, hasMore, pinned }) => ({
     ...state,
     messages,
+    pinnedMessages: pinned,
+    hasMoreMessages: hasMore,
     loadingMessages: false,
+  }),
+
+  /** An older page of `contactId`'s chat: ignored if another chat is open now. */
+  olderMessagesLoaded: (state, { contactId, messages, hasMore }) =>
+    isActive(state, contactId)
+      ? {
+          ...state,
+          messages: [...messages, ...state.messages],
+          hasMoreMessages: hasMore,
+          olderPagesTried: state.olderPagesTried + 1,
+        }
+      : state,
+
+  olderMessagesFailed: (state) => ({
+    ...state,
+    olderPagesTried: state.olderPagesTried + 1,
   }),
 
   /** `key` is the loading flag to clear. */
@@ -65,6 +87,8 @@ const handlers = {
     ...(!isActive(state, contact._id) && {
       activeContact: contact,
       messages: [],
+      pinnedMessages: [],
+      hasMoreMessages: false,
       loadingMessages: true,
     }),
   }),
@@ -123,15 +147,21 @@ const handlers = {
     ),
   }),
 
+  /** The pins of `contactId`'s chat changed: ignored if another chat is open. */
+  pinsChanged: (state, { contactId, pinned }) =>
+    isActive(state, contactId) ? { ...state, pinnedMessages: pinned } : state,
+
   /** Deleted only for the signed-in user. */
   messageHidden: (state, { messageId }) => ({
     ...state,
     messages: state.messages.filter(({ _id }) => _id !== messageId),
+    pinnedMessages: state.pinnedMessages.filter(({ _id }) => _id !== messageId),
   }),
 
   /** Deleted for everyone, so replies stop quoting its text too. */
   messageDeleted: (state, { messageId }) => ({
     ...state,
+    pinnedMessages: state.pinnedMessages.filter(({ _id }) => _id !== messageId),
     messages: state.messages.map((message) => {
       if (message._id === messageId) return { ...message, ...DELETED };
       if (message.replyTo?._id !== messageId) return message;
@@ -142,7 +172,18 @@ const handlers = {
     }),
   }),
 
-  onlineChanged: (state, { onlineIds }) => ({ ...state, onlineIds }),
+  // Someone who went offline has stopped typing too.
+  onlineChanged: (state, { onlineIds }) => ({
+    ...state,
+    onlineIds,
+    typingIds: state.typingIds.filter((id) => onlineIds.includes(id)),
+  }),
+
+  typingChanged: (state, { from, typing }) => {
+    const others = state.typingIds.filter((id) => id !== from);
+    if (!typing && others.length === state.typingIds.length) return state;
+    return { ...state, typingIds: typing ? [...others, from] : others };
+  },
 };
 
 export default function chatReducer(state, { type, ...payload }) {

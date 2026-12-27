@@ -34,6 +34,7 @@ export default function Chat() {
               query={chat.chatQuery}
               onQueryChange={chat.changeChatQuery}
               activeContactId={activeContact?._id}
+              typingIds={chat.typingIds}
               onSelect={chat.openChat}
             />
           </>
@@ -44,14 +45,21 @@ export default function Chat() {
         <ChatWindow
           contact={activeContact}
           online={chat.onlineIds.includes(activeContact._id)}
+          typing={chat.typingIds.includes(activeContact._id)}
           messages={chat.messages}
+          pinnedMessages={chat.pinnedMessages}
           loading={chat.loadingMessages}
+          hasMore={chat.hasMoreMessages}
+          olderPagesTried={chat.olderPagesTried}
+          onLoadOlder={chat.loadOlder}
           currentUserId={user._id}
           onSend={chat.sendMessage}
           onForward={chat.forwardMessage}
           onReact={chat.reactToMessage}
           onToggleStar={chat.toggleStar}
           onDelete={chat.deleteMessage}
+          onTyping={chat.notifyTyping}
+          onTogglePin={chat.togglePin}
           onBack={isMobile ? chat.closeChat : undefined}
         />
       ) : (

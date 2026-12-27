@@ -8,7 +8,9 @@ import {
   ChevronIcon,
   DoubleTickIcon,
   ForwardIcon,
+  PinIcon,
   StarIcon,
+  TickIcon,
 } from "@/Components/atoms/Icons";
 import { formatTime, getMessageText } from "@/utils/helpers";
 import { transitions } from "@/theme/motion";
@@ -43,6 +45,7 @@ function MessageBubble({
   message,
   fromSelf,
   grouped = false,
+  pinned = false,
   currentUserId,
   contact,
   onOpenMenu,
@@ -138,6 +141,9 @@ function MessageBubble({
             color: mutedColor,
           }}
         >
+          {pinned && (
+            <PinIcon titleAccess="Pinned" sx={{ fontSize: 12 }} />
+          )}
           {message.starred && (
             <StarIcon
               titleAccess="Starred"
@@ -145,16 +151,13 @@ function MessageBubble({
             />
           )}
           {formatTime(message.createdAt)}
-          {fromSelf && (
-            <DoubleTickIcon
-              titleAccess={message.readAt ? "Read" : "Sent"}
-              sx={{
-                transition: "opacity .3s",
-                color: "chat.outMuted",
-                opacity: message.readAt ? 1 : 0.5,
-              }}
-            />
-          )}
+          {/* One faded tick until it is read, then two green ones */}
+          {fromSelf &&
+            (message.readAt ? (
+              <DoubleTickIcon titleAccess="Read" sx={{ color: "chat.readTick" }} />
+            ) : (
+              <TickIcon titleAccess="Sent" sx={{ color: "chat.outMuted", opacity: 0.7 }} />
+            ))}
         </Typography>
         {reactions.length > 0 && (
           <MessageReactions

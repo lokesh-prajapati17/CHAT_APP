@@ -9,7 +9,17 @@ export const SOCKET_EVENTS = {
   MESSAGE_REACTION: "message:reaction",
   MESSAGE_DELETED: "message:deleted",
   ONLINE_USERS: "users:online",
+  PINS_CHANGED: "messages:pins",
+  TYPING: "typing",
 };
+
+export const JUMP_PAGE_SIZE = 100; // older messages loaded at once to reach a pinned or quoted one
+
+// Typing: re-sent this often while it goes on, stopped after this long without a key,
+// and dropped by the receiver after this long without hearing it again.
+export const TYPING_REFRESH_MS = 2000;
+export const TYPING_IDLE_MS = 3000;
+export const TYPING_EXPIRE_MS = 5000;
 
 export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_ATTACHMENTS = 10; // sent at once, one message each

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
@@ -19,23 +19,41 @@ import DropOverlay from "./DropOverlay";
 import ForwardDialog from "./ForwardDialog";
 import MessageList from "./MessageList";
 import MessageMenu from "./MessageMenu";
+import PinnedBar from "./PinnedBar";
 import QuotedMessage from "./QuotedMessage";
 
 // The editor is large: it downloads in the background, so the chat list does not wait for it.
 const chatInput = import("./ChatInput");
 const ChatInput = lazy(() => chatInput);
 
+/** Resolves to the row of a message once it is on screen, or null after a few frames. */
+const findRow = async (messageId, frames = 30) => {
+  for (let i = 0; i < frames; i += 1) {
+    const row = document.getElementById(messageId);
+    if (row) return row;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  return null;
+};
+
 export default function ChatWindow({
   contact,
   online,
+  typing,
   messages,
+  pinnedMessages,
   loading,
+  hasMore,
+  olderPagesTried,
+  onLoadOlder,
   currentUserId,
   onSend,
   onForward,
   onReact,
   onToggleStar,
   onDelete,
+  onTogglePin,
+  onTyping,
   onBack,
 }) {
   const [search, setSearch] = useState(null); // null while the search bar is closed
@@ -60,15 +78,25 @@ export default function ChatWindow({
     setSearch(search ?? "");
   };
 
-  /** Shows a message of this chat and highlights it for a moment. */
+  // Read when jumping, so `jumpTo` stays the same and the bubbles do not render again.
+  const loadOlder = useRef(onLoadOlder);
+  useLayoutEffect(() => {
+    loadOlder.current = onLoadOlder;
+  });
+
+  /** Shows a message of this chat, loading older ones if needed, and highlights it for a moment. */
   const jumpTo = useCallback(
-    (messageId) => {
+    async (messageId) => {
       // The search or the info panel may be hiding it.
       flushSync(() => {
         setSearch(null);
         if (!isWide) setInfoOpen(false);
       });
-      const row = document.getElementById(messageId);
+      if (!(await loadOlder.current(messageId))) {
+        toastService.info("That message is no longer in this chat");
+        return;
+      }
+      const row = await findRow(messageId);
       row?.scrollIntoView({
         block: "center",
         behavior: reduceMotion ? "instant" : "smooth",
@@ -95,6 +123,10 @@ export default function ChatWindow({
   };
 
   const people = { currentUserId, contact };
+  const pinnedIds = useMemo(
+    () => new Set(pinnedMessages.map(({ _id }) => _id)),
+    [pinnedMessages],
+  );
   const term = search?.trim().toLowerCase();
   const visibleMessages = term
     ? messages.filter((m) => `${m.text} ${m.attachment?.name ?? ""}`.toLowerCase().includes(term))
@@ -117,12 +149,22 @@ export default function ChatWindow({
         <ChatHeader
           contact={contact}
           online={online}
+          typing={typing}
           searchOpen={searchOpen}
           onToggleSearch={toggleSearch}
           infoOpen={infoOpen}
           onToggleInfo={() => setInfoOpen(!infoOpen)}
           onBack={onBack}
         />
+        <Expand open={pinnedMessages.length > 0}>
+          <PinnedBar
+            key={pinnedMessages.map(({ _id }) => _id).join()}
+            pinned={pinnedMessages}
+            {...people}
+            onJump={jumpTo}
+            onUnpin={(messageId) => onTogglePin(messageId, false)}
+          />
+        </Expand>
         <Expand open={searchOpen}>
           <Box
             sx={{
@@ -153,7 +195,12 @@ export default function ChatWindow({
         </Expand>
         <MessageList
           messages={visibleMessages}
+          pinnedIds={pinnedIds}
           loading={loading}
+          // A search only looks through the messages loaded so far.
+          hasMore={hasMore && !term}
+          olderPagesTried={olderPagesTried}
+          onLoadOlder={onLoadOlder}
           {...people}
           onOpenMenu={menu.show}
           onReact={onReact}
@@ -191,7 +238,12 @@ export default function ChatWindow({
             </Box>
           }
         >
-          <ChatInput ref={inputRef} onSend={send} replyToId={replyTo?._id} />
+          <ChatInput
+            ref={inputRef}
+            onSend={send}
+            replyToId={replyTo?._id}
+            onTyping={onTyping}
+          />
         </Suspense>
         <DropOverlay open={isDropping} />
       </Box>
@@ -199,6 +251,8 @@ export default function ChatWindow({
         <MessageMenu
           {...menu.value}
           {...menu.props}
+          pinned={pinnedIds.has(menu.value.message._id)}
+          onTogglePin={onTogglePin}
           currentUserId={currentUserId}
           onReact={onReact}
           onReply={({ _id }) => setReplyToId(_id)}

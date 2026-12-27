@@ -13,7 +13,7 @@ import {
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
-function ContactItem({ contact, selected, onSelect }) {
+function ContactItem({ contact, selected, typing = false, onSelect }) {
   const { sizes } = useTheme();
   const { lastMessage, unreadCount } = contact;
   const sentByMe = lastMessage && lastMessage.sender !== contact._id;
@@ -55,8 +55,15 @@ function ContactItem({ contact, selected, onSelect }) {
           )}
         </Box>
         <Box sx={{ ...rowSx, alignItems: "center", minHeight: 20 }}>
-          <Typography noWrap sx={{ fontSize: 13.5, color: "text.secondary" }}>
-            {preview}
+          <Typography
+            noWrap
+            sx={{
+              fontSize: 13.5,
+              color: typing ? "primary.main" : "text.secondary",
+              fontWeight: typing ? 600 : undefined,
+            }}
+          >
+            {typing ? "typing…" : preview}
           </Typography>
           {unreadCount > 0 && (
             <Reveal

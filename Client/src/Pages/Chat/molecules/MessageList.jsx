@@ -1,53 +1,66 @@
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useId, useRef } from "react";
 import { useReducedMotion } from "motion/react";
+import InfiniteScroll from "react-infinite-scroll-component";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
 import { Reveal } from "@/Components/atoms";
 import { formatDay } from "@/utils/helpers";
 import MessageBubble from "./MessageBubble";
 import MessageListSkeleton from "./MessageListSkeleton";
 
-/** Other props, such as `onOpenMenu`, go to every MessageBubble. Keep them stable, so only changed bubbles render. */
+/** How close to the top the next older page starts loading. */
+const LOAD_OLDER_THRESHOLD = 300;
+
+/**
+ * The list is laid out bottom up (column-reverse): it opens at the newest message, stays at the
+ * bottom when the list gets shorter, and stays put when older messages are added above.
+ * So the newest message comes first in the markup.
+ */
+const COLUMN_UP = { display: "flex", flexDirection: "column-reverse" };
+
+/**
+ * Other props, such as `onOpenMenu`, go to every MessageBubble. Keep them stable, so only changed bubbles render.
+ * Scrolling near the top calls `onLoadOlder` while `hasMore` is true. `olderPagesTried` goes up after each
+ * older page, even one that failed, so scrolling up can try again.
+ */
 export default function MessageList({
   messages,
+  pinnedIds,
   loading,
+  hasMore,
+  olderPagesTried,
+  onLoadOlder,
   currentUserId,
   emptyText,
   ...bubbleProps
 }) {
+  const scrollId = useId();
   const scrollRef = useRef(null);
-  const atBottom = useRef(true);
   const shownMessageId = useRef(null); // the last message at the previous scroll
   const reduceMotion = useReducedMotion();
   const lastMessageId = messages.at(-1)?._id;
 
-  // Go to new messages. Other changes, such as a reaction, only keep the bottom in view.
+  // Go to new messages. (The top of a bottom-up list is 0 at the bottom.)
   useEffect(() => {
     if (loading) return;
-    const isNew = lastMessageId !== shownMessageId.current;
-    if (!isNew && !atBottom.current) return;
-    const behavior =
-      shownMessageId.current && !reduceMotion ? "smooth" : "instant";
-    const list = scrollRef.current;
-    list.scrollTo({ top: list.scrollHeight, behavior });
+    if (shownMessageId.current && lastMessageId !== shownMessageId.current) {
+      scrollRef.current.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "instant" : "smooth",
+      });
+    }
     shownMessageId.current = lastMessageId;
-  }, [messages, lastMessageId, loading, reduceMotion]);
+  }, [lastMessageId, loading, reduceMotion]);
 
-  // The reply and search bars make the list shorter: keep the bottom in view then too.
+  // InfiniteScroll only loads when its trigger comes into view. If a page does not fill the
+  // screen the trigger never leaves it, so keep loading until there is something to scroll.
+  // (onLoadOlder does nothing while a page is loading.)
   useEffect(() => {
-    if (loading) return undefined;
     const list = scrollRef.current;
-    const observer = new ResizeObserver(() => {
-      if (atBottom.current) list.scrollTop = list.scrollHeight;
-    });
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [loading]);
-
-  const handleScroll = ({ currentTarget: list }) => {
-    atBottom.current =
-      list.scrollHeight - list.scrollTop - list.clientHeight < 40;
-  };
+    if (loading || !hasMore) return;
+    if (list.scrollHeight <= list.clientHeight + LOAD_OLDER_THRESHOLD) onLoadOlder();
+  }, [loading, hasMore, onLoadOlder, messages.length]);
 
   if (loading) {
     return (
@@ -73,61 +86,81 @@ export default function MessageList({
     >
       <Reveal
         ref={scrollRef}
-        onScroll={handleScroll}
+        id={scrollId}
         sx={{
+          ...COLUMN_UP,
           height: "100%",
           boxSizing: "border-box",
           overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
           p: (theme) => theme.space.edge,
         }}
       >
-        {/* Pushes short conversations to the bottom, next to the input */}
-        <Box sx={{ mt: "auto" }} />
         {messages.length === 0 && (
           <Chip
             label={emptyText}
             sx={{ my: "auto", mx: "auto", bgcolor: "background.paper" }}
           />
         )}
-        {messages.map((message, index) => {
-          const day = formatDay(message.createdAt);
-          const previous = messages[index - 1];
-          const showDay = !previous || day !== formatDay(previous.createdAt);
-          const grouped = !showDay && previous.sender === message.sender;
-          return (
-            <Fragment key={message._id}>
-              {showDay && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    my: (theme) => theme.space.item,
-                  }}
-                >
-                  <Chip
-                    label={day.toUpperCase()}
-                    size="small"
-                    sx={{
-                      height: 26,
-                      px: 0.5,
-                      fontSize: 11.5,
-                      bgcolor: "background.paper",
-                    }}
+        <InfiniteScroll
+          scrollableTarget={scrollId}
+          inverse
+          dataLength={messages.length + olderPagesTried}
+          next={onLoadOlder}
+          hasMore={hasMore}
+          scrollThreshold={`${LOAD_OLDER_THRESHOLD}px`}
+          style={{ ...COLUMN_UP, overflow: "visible" }}
+          loader={
+            <Box
+              role="status"
+              aria-label="Loading older messages"
+              sx={{ display: "flex", justifyContent: "center", py: 1.5 }}
+            >
+              <CircularProgress size={22} />
+            </Box>
+          }
+        >
+          {messages
+            .map((message, index) => {
+              const day = formatDay(message.createdAt);
+              const previous = messages[index - 1];
+              const showDay = !previous || day !== formatDay(previous.createdAt);
+              const grouped = !showDay && previous.sender === message.sender;
+              // Bottom up, so the bubble comes before its day chip.
+              return (
+                <Fragment key={message._id}>
+                  <MessageBubble
+                    {...bubbleProps}
+                    message={message}
+                    currentUserId={currentUserId}
+                    fromSelf={message.sender === currentUserId}
+                    grouped={grouped}
+                    pinned={pinnedIds.has(message._id)}
                   />
-                </Box>
-              )}
-              <MessageBubble
-                {...bubbleProps}
-                message={message}
-                currentUserId={currentUserId}
-                fromSelf={message.sender === currentUserId}
-                grouped={grouped}
-              />
-            </Fragment>
-          );
-        })}
+                  {showDay && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        my: (theme) => theme.space.item,
+                      }}
+                    >
+                      <Chip
+                        label={day.toUpperCase()}
+                        size="small"
+                        sx={{
+                          height: 26,
+                          px: 0.5,
+                          fontSize: 11.5,
+                          bgcolor: "background.paper",
+                        }}
+                      />
+                    </Box>
+                  )}
+                </Fragment>
+              );
+            })
+            .reverse()}
+        </InfiniteScroll>
       </Reveal>
     </Box>
   );

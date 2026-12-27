@@ -9,6 +9,7 @@ import Popover from "@mui/material/Popover";
 import {
   CopyIcon,
   ForwardIcon,
+  PinIcon,
   ReplyIcon,
   StarIcon,
   TrashIcon,
@@ -45,6 +46,7 @@ const copyText = async ({ text }) => {
 /** Reactions and actions for `message`. `anchorEl` is the button that opened it. */
 export default function MessageMenu({
   message,
+  pinned = false,
   anchorEl,
   currentUserId,
   open,
@@ -54,6 +56,7 @@ export default function MessageMenu({
   onReply,
   onForward,
   onToggleStar,
+  onTogglePin,
   onDelete,
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -95,6 +98,12 @@ export default function MessageMenu({
           Icon: StarIcon,
           filled: message.starred,
           action: onToggleStar,
+        },
+        {
+          label: pinned ? "Unpin" : "Pin",
+          Icon: PinIcon,
+          filled: pinned,
+          action: () => onTogglePin(message._id, !pinned),
         },
       ];
   actions.push({
