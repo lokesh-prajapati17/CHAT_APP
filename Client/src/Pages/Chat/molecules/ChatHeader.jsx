@@ -7,12 +7,21 @@ import { UserAvatar } from "@/Components/atoms";
 import { PaneHeader } from "@/Components/common";
 import { BackIcon, SearchIcon } from "@/Components/atoms/Icons";
 import { getDisplayName } from "@/utils/helpers";
-import OnlineStatus from "./OnlineStatus";
+import { getMemberNames, getTypingText } from "../utils/groups";
 
+/** Under the name: who is typing, else the members of a group, else whether the person is online. */
+const getStatus = (contact, currentUserId, online, typers) => {
+  if (typers?.length) return getTypingText(typers, contact);
+  if (contact.isGroup) return getMemberNames(contact, currentUserId);
+  return online ? "online" : "offline";
+};
+
+/** `typers` are the ids of whoever is typing in this chat. */
 export default function ChatHeader({
   contact,
+  currentUserId,
   online,
-  typing,
+  typers,
   searchOpen,
   onToggleSearch,
   infoOpen,
@@ -47,7 +56,20 @@ export default function ChatHeader({
           >
             {getDisplayName(contact)}
           </Typography>
-          <OnlineStatus online={online} typing={typing} />
+          <Typography
+            noWrap
+            aria-live="polite"
+            sx={{
+              fontSize: 12.5,
+              fontWeight: 600,
+              color:
+                typers?.length || (online && !contact.isGroup)
+                  ? "primary.main"
+                  : "text.secondary",
+            }}
+          >
+            {getStatus(contact, currentUserId, online, typers)}
+          </Typography>
         </Box>
       </ButtonBase>
       <Box sx={{ display: "flex", gap: { xs: 0, md: 0.5 } }}>

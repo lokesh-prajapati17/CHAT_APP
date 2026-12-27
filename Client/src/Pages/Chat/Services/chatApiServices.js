@@ -42,6 +42,31 @@ const chatApiServices = {
   deleteMessage: (messageId, everyone) =>
     ApiServices.callDelete(CHAT_URLS.message(messageId), { everyone }),
 
+  // Groups: each call resolves to the group as it is afterwards.
+
+  /** `group` is { name, description, members: [userId], image? }. */
+  createGroup: ({ members, ...group }) =>
+    ApiServices.callFormdataPost(CHAT_URLS.GROUPS, { ...group, members: JSON.stringify(members) }),
+
+  /** `changes` is { name?, description?, settings? }. */
+  updateGroup: (groupId, changes) => ApiServices.callPut(CHAT_URLS.group(groupId), changes),
+
+  setGroupAvatar: (groupId, image) =>
+    ApiServices.callFormdataPut(CHAT_URLS.groupAvatar(groupId), { image }),
+
+  removeGroupAvatar: (groupId) => ApiServices.callDelete(CHAT_URLS.groupAvatar(groupId)),
+
+  addGroupMembers: (groupId, userIds) =>
+    ApiServices.callPost(CHAT_URLS.groupMembers(groupId), { userIds }),
+
+  /** `role` is "admin" or "member". */
+  setMemberRole: (groupId, userId, role) =>
+    ApiServices.callPut(CHAT_URLS.groupMember(groupId, userId), { role }),
+
+  /** Removes someone, or with your own id leaves the group. */
+  removeGroupMember: (groupId, userId) =>
+    ApiServices.callDelete(CHAT_URLS.groupMember(groupId, userId)),
+
   readMessages: (contactId) =>
     ApiServices.callPut(CHAT_URLS.READ_MESSAGES, { contactId }),
 };

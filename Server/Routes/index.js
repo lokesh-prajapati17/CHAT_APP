@@ -3,6 +3,7 @@ import requireAuth from "../middlewares/requireAuth.js";
 import { authRoutes } from "./modules/Auth/index.js";
 import { userRoutes } from "./modules/User/index.js";
 import { messageRoutes } from "./modules/Message/index.js";
+import { groupRoutes } from "./modules/Group/index.js";
 
 /**
  * Central API router. Every module registers its routes here and the
@@ -16,5 +17,6 @@ router.use("/auth", authRoutes);
 router.use(requireAuth);
 router.use("/users", userRoutes);
 router.use("/messages", messageRoutes);
+router.use("/groups", groupRoutes);
 
 export default router;

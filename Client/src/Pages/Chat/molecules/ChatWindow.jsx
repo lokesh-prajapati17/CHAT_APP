@@ -21,6 +21,7 @@ import MessageList from "./MessageList";
 import MessageMenu from "./MessageMenu";
 import PinnedBar from "./PinnedBar";
 import QuotedMessage from "./QuotedMessage";
+import { getReadUpTo, isAllowed } from "../utils/groups";
 
 // The editor is large: it downloads in the background, so the chat list does not wait for it.
 const chatInput = import("./ChatInput");
@@ -39,7 +40,10 @@ const findRow = async (messageId, frames = 30) => {
 export default function ChatWindow({
   contact,
   online,
-  typing,
+  typers,
+  contacts,
+  groupActions,
+  onOpenChat,
   messages,
   pinnedMessages,
   loading,
@@ -123,13 +127,18 @@ export default function ChatWindow({
   };
 
   const people = { currentUserId, contact };
+  const isGroup = Boolean(contact.isGroup);
+  const readUpTo = isGroup ? getReadUpTo(contact, currentUserId) : null;
+  const canSend = !isGroup || isAllowed(contact, currentUserId, "sendMessages");
   const pinnedIds = useMemo(
     () => new Set(pinnedMessages.map(({ _id }) => _id)),
     [pinnedMessages],
   );
   const term = search?.trim().toLowerCase();
   const visibleMessages = term
-    ? messages.filter((m) => `${m.text} ${m.attachment?.name ?? ""}`.toLowerCase().includes(term))
+    ? messages.filter(
+        (m) => !m.system && `${m.text} ${m.attachment?.name ?? ""}`.toLowerCase().includes(term),
+      )
     : messages;
 
   return (
@@ -148,8 +157,9 @@ export default function ChatWindow({
       >
         <ChatHeader
           contact={contact}
+          currentUserId={currentUserId}
           online={online}
-          typing={typing}
+          typers={typers}
           searchOpen={searchOpen}
           onToggleSearch={toggleSearch}
           infoOpen={infoOpen}
@@ -195,6 +205,8 @@ export default function ChatWindow({
         </Expand>
         <MessageList
           messages={visibleMessages}
+          chat={contact}
+          readUpTo={readUpTo}
           pinnedIds={pinnedIds}
           loading={loading}
           // A search only looks through the messages loaded so far.
@@ -238,12 +250,29 @@ export default function ChatWindow({
             </Box>
           }
         >
-          <ChatInput
-            ref={inputRef}
-            onSend={send}
-            replyToId={replyTo?._id}
-            onTyping={onTyping}
-          />
+          {canSend ? (
+            <ChatInput
+              ref={inputRef}
+              onSend={send}
+              replyToId={replyTo?._id}
+              onTyping={onTyping}
+            />
+          ) : (
+            <Box
+              role="status"
+              sx={{
+                p: 2,
+                textAlign: "center",
+                fontSize: 14,
+                color: "text.secondary",
+                borderTop: 1,
+                borderColor: "divider",
+                bgcolor: "chat.bar",
+              }}
+            >
+              Only admins can send messages
+            </Box>
+          )}
         </Suspense>
         <DropOverlay open={isDropping} />
       </Box>
@@ -263,7 +292,10 @@ export default function ChatWindow({
       )}
       {forwarding.value && (
         <ForwardDialog
-          onForward={(users) => onForward(forwarding.value._id, users)}
+          groups={contacts.filter(
+            (chat) => chat.isGroup && isAllowed(chat, currentUserId, "sendMessages"),
+          )}
+          onForward={(chats) => onForward(forwarding.value._id, chats)}
           {...forwarding.props}
         />
       )}
@@ -280,8 +312,11 @@ export default function ChatWindow({
           <ContactInfo
             key={isWide ? "beside" : "over"}
             contact={contact}
+            currentUserId={currentUserId}
             overlay={!isWide}
             messages={messages}
+            groupActions={groupActions}
+            onOpenChat={onOpenChat}
             onJump={jumpTo}
             onSearch={searchFromInfo}
             onClose={() => setInfoOpen(false)}

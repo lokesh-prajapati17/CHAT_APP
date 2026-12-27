@@ -40,8 +40,8 @@ export const formatListTime = (date) => {
     : day.toLocaleDateString([], { day: "numeric", month: "short" });
 };
 
-/** Full name, or the username for accounts that have not set one. */
-export const getDisplayName = (user) => user?.fullName || user?.username || "";
+/** A group's name, or a person's full name, or the username for accounts that have not set one. */
+export const getDisplayName = (chat) => chat?.name || chat?.fullName || chat?.username || "";
 
 /** "Riya Sharma" -> "RS", "Mummy" -> "M" */
 export const getInitials = (name = "") =>

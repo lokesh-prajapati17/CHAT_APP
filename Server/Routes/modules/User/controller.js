@@ -1,10 +1,9 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import User from "./model.js";
-import { Message } from "../Message/index.js";
-import config from "../../../config/index.js";
+import Message from "../Message/model.js";
+import Group, { WITH_PEOPLE } from "../Group/model.js";
 import ApiError from "../../../utils/ApiError.js";
 import sendResponse from "../../../utils/sendResponse.js";
+import { removeProfileImage, toProfileUrl } from "../../../utils/profileImages.js";
 import { escapeRegex } from "../../../utils/validators.js";
 import { validateUserFields } from "./validation.js";
 
@@ -12,10 +11,9 @@ import { validateUserFields } from "./validation.js";
 const SEARCH_FIELDS = "fullName username avatarImage about createdAt";
 const CHAT_FIELDS = `${SEARCH_FIELDS} email phone`;
 const PROFILE_FIELDS = ["fullName", "username", "email", "about", "phone"];
-const UPLOADS_URL_PREFIX = "/uploads/";
 const USER_SEARCH_LIMIT = 20;
 const CHAT_FILTERS = ["all", "unread", "favourites", "groups"];
-const UNAVAILABLE_FILTERS = ["favourites", "groups"]; // not built yet, so always empty
+const UNAVAILABLE_FILTERS = ["favourites"]; // not built yet, so always empty
 
 /** Filter for users whose name or username contains the `search` of a request. Empty matches everyone. */
 const matchesSearch = (value) => {
@@ -25,35 +23,50 @@ const matchesSearch = (value) => {
   return { $or: [{ fullName: matches }, { username: matches }] };
 };
 
-const removeUploadedFile = async (publicUrl) => {
-  if (!publicUrl?.startsWith(UPLOADS_URL_PREFIX)) return;
-  const filePath = path.join(config.profilesDir, path.basename(publicUrl));
-  await fs.unlink(filePath).catch(() => {});
-};
-
-// GET /api/users/me/chats?search=&filter=   (filter: one of CHAT_FILTERS, "all" by default)
-// Only people this user has chatted with, each with lastMessage and unreadCount. Newest first.
-export const getChats = async (req, res) => {
-  const { search, filter = "all" } = req.query;
-  if (!CHAT_FILTERS.includes(filter))
-    throw ApiError.badRequest(`filter must be one of: ${CHAT_FILTERS.join(", ")}`);
-  if (UNAVAILABLE_FILTERS.includes(filter)) return sendResponse(res, { data: [] });
-
-  const summaries = await Message.getConversationSummaries(req.userId, {
-    unreadOnly: filter === "unread",
-  });
+/** People this user has chatted with, each with lastMessage and unreadCount. */
+const getPersonChats = async (userId, search, unreadOnly) => {
+  const summaries = await Message.getConversationSummaries(userId, { unreadOnly });
   const users = await User.find({
     _id: { $in: [...summaries.keys()] },
     ...matchesSearch(search),
   })
     .select(CHAT_FIELDS)
     .lean();
+  return users.map((user) => ({ ...user, ...summaries.get(String(user._id)) }));
+};
 
-  // In the order of the summaries, which are sorted
-  const usersById = new Map(users.map((user) => [String(user._id), user]));
-  const data = [...summaries]
-    .filter(([id]) => usersById.has(id))
-    .map(([id, summary]) => ({ ...usersById.get(id), ...summary }));
+/** This user's groups, with their members, lastMessage and unreadCount. */
+const getGroupChats = async (userId, search, unreadOnly) => {
+  const term = String(search ?? "").trim();
+  const groups = await Group.find({
+    "members.user": userId,
+    ...(term && { name: { $regex: escapeRegex(term), $options: "i" } }),
+  }).populate(WITH_PEOPLE);
+  const summaries = await Message.getGroupSummaries(
+    userId,
+    groups.map((group) => ({ _id: group._id, lastReadAt: group.memberOf(userId).lastReadAt })),
+  );
+  return groups
+    .map((group) => ({ ...group.toJSON(), unreadCount: 0, ...summaries.get(String(group._id)) }))
+    .filter(({ unreadCount }) => !unreadOnly || unreadCount > 0);
+};
+
+// GET /api/users/me/chats?search=&filter=   (filter: one of CHAT_FILTERS, "all" by default)
+// People this user has chatted with and their groups (`isGroup: true`), each with lastMessage
+// and unreadCount. Newest first.
+export const getChats = async (req, res) => {
+  const { search, filter = "all" } = req.query;
+  if (!CHAT_FILTERS.includes(filter))
+    throw ApiError.badRequest(`filter must be one of: ${CHAT_FILTERS.join(", ")}`);
+  if (UNAVAILABLE_FILTERS.includes(filter)) return sendResponse(res, { data: [] });
+
+  const unreadOnly = filter === "unread";
+  const [people, groups] = await Promise.all([
+    filter === "groups" ? [] : getPersonChats(req.userId, search, unreadOnly),
+    getGroupChats(req.userId, search, unreadOnly),
+  ]);
+  const lastAt = (chat) => new Date(chat.lastMessage?.createdAt ?? chat.createdAt);
+  const data = [...people, ...groups].sort((a, b) => lastAt(b) - lastAt(a));
   sendResponse(res, { data });
 };
 
@@ -130,9 +143,9 @@ export const updateAvatar = async (req, res) => {
   if (!user) throw ApiError.notFound("User not found");
 
   const previousAvatar = user.avatarImage;
-  user.avatarImage = `${UPLOADS_URL_PREFIX}${req.file.filename}`;
+  user.avatarImage = toProfileUrl(req.file);
   await user.save();
-  await removeUploadedFile(previousAvatar);
+  await removeProfileImage(previousAvatar);
 
   sendResponse(res, { message: "Avatar updated", data: user });
 };
@@ -141,7 +154,7 @@ export const updateAvatar = async (req, res) => {
 export const removeAvatar = async (req, res) => {
   const previous = await User.findByIdAndUpdate(req.userId, { avatarImage: "" });
   if (!previous) throw ApiError.notFound("User not found");
-  await removeUploadedFile(previous.avatarImage);
+  await removeProfileImage(previous.avatarImage);
 
   const user = await User.findById(req.userId);
   sendResponse(res, { message: "Avatar removed", data: user });

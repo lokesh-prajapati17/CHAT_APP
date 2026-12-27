@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import mongoose from "mongoose";
 import Message from "./model.js";
+import { between, emitToUsers, getAudience, getGroupIds, resolveChat } from "./chat.js";
+import Group from "../Group/model.js";
 import config from "../../../config/index.js";
 import { getFileKind } from "../../../middlewares/upload.js";
 import ApiError from "../../../utils/ApiError.js";
@@ -17,23 +19,19 @@ const CHATS_URL_PREFIX = "/uploads/chats/";
 const DELETE_FOR_EVERYONE_MINUTES = 5;
 const EMOJI = /^\p{RGI_Emoji}$/v;
 const QUOTE = { path: "replyTo", select: "sender text attachment deleted" };
+const NO_SENDING = "Only admins can send messages to this group";
 
-/** Pushes to a user in real time (no-op if they are offline). */
-const emitTo = (req, userId, event, payload) =>
-  req.app.get("io")?.to(String(userId)).emit(event, payload);
-
-/** Filter for the conversation of two people. */
-const between = (a, b) => ({
-  $or: [
-    { sender: a, receiver: b },
-    { sender: b, receiver: a },
-  ],
-});
-
-/** Filter for one message, only if the signed-in user sent or received it. */
-const ownMessage = (id, userId) => {
+/** Filter for one message, only if the signed-in user sent or received it, or is in its group. */
+const ownMessage = async (id, userId) => {
   assertObjectId(id, "message id");
-  return { _id: id, $or: [{ sender: userId }, { receiver: userId }] };
+  return {
+    _id: id,
+    $or: [
+      { sender: userId, group: null },
+      { receiver: userId },
+      { group: { $in: await getGroupIds(userId) } },
+    ],
+  };
 };
 
 /** Filter for messages the user has not deleted, for themselves or for everyone. */
@@ -42,19 +40,16 @@ const notDeleted = (userId) => ({
   deletedFor: { $ne: userId },
 });
 
-/** Like `ownMessage`, but only if it can still be used (reacted to, starred, forwarded). */
-const usableMessage = (id, userId) => ({
-  ...ownMessage(id, userId),
+/** Like `ownMessage`, but only if it can still be used (reacted to, starred, forwarded). Never a notice. */
+const usableMessage = async (id, userId) => ({
+  ...(await ownMessage(id, userId)),
   ...notDeleted(userId),
+  system: null,
 });
 
-/** The pinned messages of a chat as `userId` sees it, oldest pin first. */
-const getPinned = (userId, contactId) =>
-  Message.find({
-    ...between(userId, contactId),
-    ...notDeleted(userId),
-    pinnedAt: { $ne: null },
-  })
+/** The pinned messages of a chat (`filter` from resolveChat) as `userId` sees it, oldest pin first. */
+const getPinned = (userId, filter) =>
+  Message.find({ ...filter, ...notDeleted(userId), pinnedAt: { $ne: null } })
     .select("sender text attachment") // what the pinned bar shows
     .sort({ pinnedAt: 1 })
     .lean();
@@ -77,33 +72,42 @@ const removeAttachment = async (url) => {
   await fs.unlink(filePath).catch(() => {});
 };
 
-// POST /api/messages   { to, text, formats?, replyTo? }
+/** Where a new message goes: { group } or { receiver }. Refuses groups the user may not write to. */
+const toChat = async (userId, chatId) => {
+  const { group } = await resolveChat(userId, chatId, { mustExist: true });
+  if (!group) return { receiver: chatId };
+  if (!group.allows(userId, "sendMessages")) throw ApiError.forbidden(NO_SENDING);
+  return { group: group._id };
+};
+
+/** Tells everyone else in its chat about a new message. */
+const announce = async (req, message) =>
+  emitToUsers(req, await getAudience(message, req.userId), SOCKET_EVENTS.NEW_MESSAGE, message);
+
+// POST /api/messages   { to, text, formats?, replyTo? }   (`to`: a person's or a group's id)
 // With a file it is multipart/form-data (field: "file"), and text is optional.
 export const sendMessage = async (req, res) => {
   const from = req.userId;
   const { to, text = "", formats, replyTo } = req.body ?? {};
-  assertObjectId(to, "receiver id");
+  const chat = await toChat(from, to);
   if (replyTo) {
     assertObjectId(replyTo, "reply message id");
-    const inThisChat = await Message.exists({
-      _id: replyTo,
-      ...between(from, to),
-      ...notDeleted(from),
-    });
+    const { filter } = await resolveChat(from, to);
+    const inThisChat = await Message.exists({ _id: replyTo, ...filter, ...notDeleted(from) });
     if (!inThisChat)
       throw ApiError.badRequest("You can only reply to a message in this chat");
   }
 
   const message = await Message.create({
     sender: from,
-    receiver: to,
+    ...chat,
     text,
     formats,
     attachment: req.file && toAttachment(req.file),
     replyTo,
   });
   await message.populate(QUOTE);
-  emitTo(req, to, SOCKET_EVENTS.NEW_MESSAGE, message);
+  await announce(req, message);
 
   sendResponse(res, {
     statusCode: 201,
@@ -112,34 +116,32 @@ export const sendMessage = async (req, res) => {
   });
 };
 
-// POST /api/messages/forward   { messageId, to: [userId] }
-// Returns the new messages, one per person.
+// POST /api/messages/forward   { messageId, to: [chatId] }
+// Returns the new messages, one per chat.
 export const forwardMessage = async (req, res) => {
   const { messageId, to } = req.body ?? {};
-  const receivers = Array.isArray(to) ? [...new Set(to)] : [];
-  if (!receivers.length || receivers.length > MAX_FORWARD_CHATS) {
-    throw ApiError.badRequest(`Choose 1 to ${MAX_FORWARD_CHATS} people`);
+  const chatIds = Array.isArray(to) ? [...new Set(to)] : [];
+  if (!chatIds.length || chatIds.length > MAX_FORWARD_CHATS) {
+    throw ApiError.badRequest(`Choose 1 to ${MAX_FORWARD_CHATS} chats`);
   }
-  receivers.forEach((id) => assertObjectId(id, "receiver id"));
+  const chats = await Promise.all(chatIds.map((id) => toChat(req.userId, id)));
 
-  const original = await Message.findOne(usableMessage(messageId, req.userId))
+  const original = await Message.findOne(await usableMessage(messageId, req.userId))
     .select("text formats attachment")
     .lean();
   if (!original) throw ApiError.notFound("Message not found");
 
   const messages = await Message.insertMany(
-    receivers.map((receiver) => ({
+    chats.map((chat) => ({
       sender: req.userId,
-      receiver,
+      ...chat,
       text: original.text,
       formats: original.formats,
       attachment: original.attachment,
       forwarded: true,
     })),
   );
-  messages.forEach((message) =>
-    emitTo(req, message.receiver, SOCKET_EVENTS.NEW_MESSAGE, message),
-  );
+  await Promise.all(messages.map((message) => announce(req, message)));
 
   sendResponse(res, {
     statusCode: 201,
@@ -148,22 +150,22 @@ export const forwardMessage = async (req, res) => {
   });
 };
 
-// GET /api/messages?contactId=&before=&limit=
+// GET /api/messages?contactId=&before=&limit=   (contactId: a person's or a group's id)
 // One page, oldest first: the newest messages, or with `before` (a message id) the ones sent before it.
-// Returns { messages, hasMore }; `hasMore` says whether there are older ones still.
+// Returns { messages, hasMore }, and on the first page `pinned` too.
 export const getMessages = async (req, res) => {
   const { userId } = req;
   const { contactId, before } = req.query;
-  assertObjectId(contactId, "contact id");
+  const { filter: chatFilter } = await resolveChat(userId, contactId);
   const limit = Math.min(
     Math.max(Number.parseInt(req.query.limit, 10) || MESSAGES_PAGE_SIZE, 1),
     MAX_MESSAGES_PAGE_SIZE,
   );
 
-  const filter = { ...between(userId, contactId), deletedFor: { $ne: userId } };
+  const filter = { ...chatFilter, deletedFor: { $ne: userId } };
   if (before) {
     assertObjectId(before, "before message id");
-    const cursor = await Message.findOne({ _id: before, ...between(userId, contactId) })
+    const cursor = await Message.findOne({ _id: before, ...chatFilter })
       .select("createdAt")
       .lean();
     if (!cursor) throw ApiError.badRequest("That message is not in this chat");
@@ -195,28 +197,41 @@ export const getMessages = async (req, res) => {
       starred: starredBy.some((id) => String(id) === userId),
     }));
   // The first page also brings the pins, which may be older than any loaded message.
-  const pinned = before ? undefined : await getPinned(userId, contactId);
+  const pinned = before ? undefined : await getPinned(userId, chatFilter);
   sendResponse(res, { data: { messages, hasMore, pinned } });
 };
 
 // PUT /api/messages/read   { contactId }
-// Marks everything contactId sent to the signed-in user as read.
+// Marks the chat as read. In a person's chat every message gets `readAt`;
+// in a group the member's `lastReadAt` moves on.
 export const readMessages = async (req, res) => {
   const { userId } = req;
   const { contactId } = req.body ?? {};
-  assertObjectId(contactId, "contact id");
-
+  const { group } = await resolveChat(userId, contactId);
   const readAt = new Date();
+
+  if (group) {
+    await Group.updateOne(
+      { _id: group._id, "members.user": userId },
+      { $set: { "members.$.lastReadAt": readAt } },
+    );
+    emitToUsers(req, group.memberIds(userId), SOCKET_EVENTS.MESSAGES_READ, {
+      group: group._id,
+      by: userId,
+      readAt,
+    });
+    return sendResponse(res, { data: { readAt } });
+  }
+
   const { modifiedCount } = await Message.updateMany(
     { sender: contactId, receiver: userId, readAt: null },
     { readAt },
   );
-
   // Tell the original sender, so their ticks update live.
   if (modifiedCount > 0)
-    emitTo(req, contactId, SOCKET_EVENTS.MESSAGES_READ, { by: userId, readAt });
+    emitToUsers(req, [contactId], SOCKET_EVENTS.MESSAGES_READ, { by: userId, readAt });
 
-  sendResponse(res, { data: { modifiedCount } });
+  sendResponse(res, { data: { readAt } });
 };
 
 // PUT /api/messages/:id/reaction   { emoji }   (null removes it)
@@ -226,7 +241,7 @@ export const reactToMessage = async (req, res) => {
   if (emoji !== null && (typeof emoji !== "string" || !EMOJI.test(emoji)))
     throw ApiError.badRequest("Choose an emoji");
 
-  // One atomic step, so both people can react at the same moment.
+  // One atomic step, so several people can react at the same moment.
   const user = new mongoose.Types.ObjectId(userId);
   const others = {
     $filter: {
@@ -235,7 +250,7 @@ export const reactToMessage = async (req, res) => {
     },
   };
   const message = await Message.findOneAndUpdate(
-    usableMessage(req.params.id, userId),
+    await usableMessage(req.params.id, userId),
     [
       {
         $set: {
@@ -249,14 +264,8 @@ export const reactToMessage = async (req, res) => {
   ).lean();
   if (!message) throw ApiError.notFound("Message not found");
 
-  const { _id: messageId, sender, receiver, reactions } = message;
-  const data = { messageId, reactions };
-  emitTo(
-    req,
-    String(sender) === userId ? receiver : sender,
-    SOCKET_EVENTS.MESSAGE_REACTION,
-    data,
-  );
+  const data = { messageId: message._id, reactions: message.reactions };
+  emitToUsers(req, await getAudience(message, userId), SOCKET_EVENTS.MESSAGE_REACTION, data);
 
   sendResponse(res, { data });
 };
@@ -268,7 +277,7 @@ export const starMessage = async (req, res) => {
     throw ApiError.badRequest("starred must be true or false");
 
   const { matchedCount } = await Message.updateOne(
-    usableMessage(req.params.id, req.userId),
+    await usableMessage(req.params.id, req.userId),
     {
       [starred ? "$addToSet" : "$pull"]: { starredBy: req.userId },
     },
@@ -279,7 +288,7 @@ export const starMessage = async (req, res) => {
 };
 
 // PUT /api/messages/:id/pin   { pinned }
-// Pins are shared by both people. Returns the chat's pins, oldest first.
+// Pins are shared by everyone in the chat. Returns the chat's pins, oldest first.
 export const pinMessage = async (req, res) => {
   const { userId } = req;
   const { pinned } = req.body ?? {};
@@ -287,36 +296,39 @@ export const pinMessage = async (req, res) => {
     throw ApiError.badRequest("pinned must be true or false");
 
   const message = await Message.findOneAndUpdate(
-    usableMessage(req.params.id, userId),
+    await usableMessage(req.params.id, userId),
     { pinnedAt: pinned ? new Date() : null },
   )
-    .select("sender receiver")
+    .select("sender receiver group")
     .lean();
   if (!message) throw ApiError.notFound("Message not found");
-  const { sender, receiver } = message;
-  const contactId = String(String(sender) === userId ? receiver : sender);
+  const { group, sender, receiver } = message;
+  const chatFilter = group ? { group } : between(sender, receiver);
 
   if (pinned) {
     // Over the limit: unpin the oldest ones.
-    const extra = await Message.find({ ...between(userId, contactId), pinnedAt: { $ne: null } })
+    const extra = await Message.find({ ...chatFilter, pinnedAt: { $ne: null } })
       .select("_id")
       .sort({ pinnedAt: -1 })
       .skip(MAX_PINNED)
       .lean();
     if (extra.length) {
-      await Message.updateMany(
-        { _id: { $in: extra.map(({ _id }) => _id) } },
-        { pinnedAt: null },
-      );
+      await Message.updateMany({ _id: { $in: extra.map(({ _id }) => _id) } }, { pinnedAt: null });
     }
   }
 
   // Each person may have hidden different messages, so each gets their own list.
-  emitTo(req, contactId, SOCKET_EVENTS.PINS_CHANGED, {
-    by: userId,
-    pinned: await getPinned(contactId, userId),
-  });
-  sendResponse(res, { data: { pinned: await getPinned(userId, contactId) } });
+  // `chatId` is the chat as they know it: the group, or the person who pinned.
+  const chatId = group ? String(group) : userId;
+  await Promise.all(
+    (await getAudience(message, userId)).map(async (id) =>
+      emitToUsers(req, [id], SOCKET_EVENTS.PINS_CHANGED, {
+        chatId,
+        pinned: await getPinned(id, chatFilter),
+      }),
+    ),
+  );
+  sendResponse(res, { data: { pinned: await getPinned(userId, chatFilter) } });
 };
 
 // DELETE /api/messages/:id   ?everyone=true
@@ -328,7 +340,7 @@ export const deleteMessage = async (req, res) => {
   if (req.query.everyone === "true") {
     const message = await Message.findOneAndUpdate(
       {
-        ...usableMessage(id, userId),
+        ...(await usableMessage(id, userId)),
         sender: userId,
         createdAt: {
           $gte: new Date(Date.now() - DELETE_FOR_EVERYONE_MINUTES * 60 * 1000),
@@ -351,11 +363,11 @@ export const deleteMessage = async (req, res) => {
         `Only your own messages can be deleted for everyone, within ${DELETE_FOR_EVERYONE_MINUTES} minutes of sending`,
       );
     if (message.attachment) await removeAttachment(message.attachment.url);
-    emitTo(req, message.receiver, SOCKET_EVENTS.MESSAGE_DELETED, {
+    emitToUsers(req, await getAudience(message, userId), SOCKET_EVENTS.MESSAGE_DELETED, {
       messageId: id,
     });
   } else {
-    const { matchedCount } = await Message.updateOne(ownMessage(id, userId), {
+    const { matchedCount } = await Message.updateOne(await ownMessage(id, userId), {
       $addToSet: { deletedFor: userId },
     });
     if (!matchedCount) throw ApiError.notFound("Message not found");

@@ -10,6 +10,21 @@ const attachmentSchema = new mongoose.Schema(
   { _id: false }
 );
 
+/** What happened in a group, shown in the chat as a notice: "Riya added Aman". */
+export const SYSTEM_ACTIONS = [
+  "created", "added", "removed", "left", "promoted", "demoted",
+  "renamed", "description", "photo", "settings",
+];
+
+const systemSchema = new mongoose.Schema(
+  {
+    action: { type: String, enum: SYSTEM_ACTIONS, required: true },
+    targets: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], // the people it was done to
+    value: String, // a new name, or a setting such as "sendMessages:admins"
+  },
+  { _id: false }
+);
+
 const messageSchema = new mongoose.Schema(
   {
     sender: {
@@ -17,16 +32,33 @@ const messageSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    // A message goes to one person (`receiver`) or to a group (`group`).
     receiver: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      default: null,
+      required: [
+        function () {
+          return !this.group;
+        },
+        "Receiver is required",
+      ],
+    },
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Group",
+      default: null,
+    },
+    // Set on group notices, sent by whoever did it
+    system: {
+      type: systemSchema,
+      default: undefined,
     },
     text: {
       type: String,
       required: [
         function () {
-          return !this.attachment;
+          return !this.attachment && !this.system;
         },
         "Message text is required",
       ],
@@ -99,6 +131,7 @@ const messageSchema = new mongoose.Schema(
 
 messageSchema.index({ sender: 1, receiver: 1, createdAt: 1 });
 messageSchema.index({ receiver: 1, createdAt: 1 });
+messageSchema.index({ group: 1, createdAt: -1, _id: -1 });
 // Finds whether a file is still used, when its message is deleted
 messageSchema.index({ "attachment.url": 1 }, { sparse: true });
 
@@ -109,7 +142,7 @@ messageSchema.index({ "attachment.url": 1 }, { sparse: true });
 messageSchema.statics.getConversationSummaries = async function (userId, { unreadOnly = false } = {}) {
   const me = new mongoose.Types.ObjectId(String(userId));
   const summaries = await this.aggregate([
-    { $match: { $or: [{ sender: me }, { receiver: me }], deletedFor: { $ne: me } } },
+    { $match: { $or: [{ sender: me }, { receiver: me }], group: null, deletedFor: { $ne: me } } },
     { $sort: { createdAt: -1 } },
     {
       $group: {
@@ -143,6 +176,53 @@ messageSchema.statics.getConversationSummaries = async function (userId, { unrea
     },
     ...(unreadOnly ? [{ $match: { unreadCount: { $gt: 0 } } }] : []),
     { $sort: { "lastMessage.createdAt": -1 } },
+  ]);
+  return new Map(summaries.map(({ _id, ...summary }) => [String(_id), summary]));
+};
+
+/**
+ * Like getConversationSummaries, for groups: `groups` is [{ _id, lastReadAt }], the signed-in
+ * user's groups with when they last read each. Keyed by group id. Notices are never unread.
+ */
+messageSchema.statics.getGroupSummaries = async function (userId, groups) {
+  if (!groups.length) return new Map();
+  const me = new mongoose.Types.ObjectId(String(userId));
+  const lastRead = Object.fromEntries(groups.map(({ _id, lastReadAt }) => [String(_id), lastReadAt]));
+  const summaries = await this.aggregate([
+    { $match: { group: { $in: groups.map(({ _id }) => _id) }, deletedFor: { $ne: me } } },
+    { $sort: { createdAt: -1 } },
+    {
+      $group: {
+        _id: "$group",
+        lastMessage: {
+          $first: {
+            _id: "$_id",
+            sender: "$sender",
+            text: "$text",
+            attachment: "$attachment",
+            deleted: "$deleted",
+            system: "$system",
+            createdAt: "$createdAt",
+          },
+        },
+        unreadCount: {
+          $sum: {
+            $cond: [
+              {
+                $and: [
+                  { $ne: ["$sender", me] },
+                  { $ne: ["$deleted", true] },
+                  { $eq: [{ $ifNull: ["$system", null] }, null] },
+                  { $gt: ["$createdAt", { $getField: { field: { $toString: "$group" }, input: { $literal: lastRead } } }] },
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    },
   ]);
   return new Map(summaries.map(({ _id, ...summary }) => [String(_id), summary]));
 };

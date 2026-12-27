@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { UserAvatar } from "@/Components/atoms";
 import useAuth from "@/hooks/useAuth";
 import { getDisplayName } from "@/utils/helpers";
+import { findPerson } from "../utils/groups";
 
 const rowSx = {
   display: "flex",
@@ -91,7 +92,9 @@ export default function MessageReactions({
 
   const emojis = [...new Set(reactions.map(({ emoji }) => emoji))].join("");
   const mine = reactions.find(({ user }) => user === me._id);
-  const theirs = reactions.find(({ user }) => user !== me._id);
+  const theirs = reactions.filter(({ user }) => user !== me._id);
+  // In a group, each reaction is from one of the members.
+  const personOf = (userId) => (contact?.isGroup ? findPerson(contact, userId) : contact);
 
   const removeMine = () => {
     close();
@@ -143,13 +146,14 @@ export default function MessageReactions({
             onClick={removeMine}
           />
         )}
-        {theirs && (
+        {theirs.map(({ user, emoji }) => (
           <ReactionRow
-            user={contact}
-            name={getDisplayName(contact)}
-            emoji={theirs.emoji}
+            key={user}
+            user={personOf(user)}
+            name={getDisplayName(personOf(user)) || "Former member"}
+            emoji={emoji}
           />
-        )}
+        ))}
       </Popover>
     </>
   );

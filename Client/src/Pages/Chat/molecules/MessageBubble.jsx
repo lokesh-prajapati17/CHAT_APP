@@ -39,6 +39,7 @@ const bubbleStyles = {
 
 /**
  * `grouped` moves the bubble closer to the one above, from the same sender.
+ * `author` names the sender above the text, in groups. `read` shows the two green ticks.
  * Without `onOpenMenu` the bubble is only for show, as in previews.
  */
 function MessageBubble({
@@ -46,6 +47,8 @@ function MessageBubble({
   fromSelf,
   grouped = false,
   pinned = false,
+  author,
+  read = Boolean(message.readAt),
   currentUserId,
   contact,
   onOpenMenu,
@@ -83,6 +86,14 @@ function MessageBubble({
           ...bubbleStyles[fromSelf ? "out" : "in"],
         }}
       >
+        {author && (
+          <Typography
+            noWrap
+            sx={{ fontSize: 12.5, fontWeight: 800, color: "primary.main", lineHeight: 1.5 }}
+          >
+            {author}
+          </Typography>
+        )}
         {message.forwarded && (
           <Typography
             sx={{
@@ -153,7 +164,7 @@ function MessageBubble({
           {formatTime(message.createdAt)}
           {/* One faded tick until it is read, then two green ones */}
           {fromSelf &&
-            (message.readAt ? (
+            (read ? (
               <DoubleTickIcon titleAccess="Read" sx={{ color: "chat.readTick" }} />
             ) : (
               <TickIcon titleAccess="Sent" sx={{ color: "chat.outMuted", opacity: 0.7 }} />

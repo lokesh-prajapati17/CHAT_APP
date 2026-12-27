@@ -4,7 +4,8 @@ import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { CloseIcon, PinIcon } from "@/Components/atoms/Icons";
-import { getDisplayName, getMessageText } from "@/utils/helpers";
+import { getMessageText } from "@/utils/helpers";
+import { getSenderName } from "../utils/groups";
 
 /**
  * The chat's pinned messages, under its header. It shows one at a time, the newest first:
@@ -23,7 +24,7 @@ export default function PinnedBar({
   if (!shown) return null;
   const count = pinned.length;
   const shownIndex = pinned.indexOf(shown);
-  const author = shown.sender === currentUserId ? "You" : getDisplayName(contact);
+  const author = getSenderName(shown.sender, contact, currentUserId);
 
   const jump = () => {
     onJump(shown._id);

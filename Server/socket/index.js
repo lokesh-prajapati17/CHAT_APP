@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Server } from "socket.io";
+import Group from "../Routes/modules/Group/model.js";
 import config from "../config/index.js";
 import { verifyAccessToken } from "../utils/tokens.js";
 
@@ -10,7 +11,9 @@ export const SOCKET_EVENTS = {
   MESSAGE_DELETED: "message:deleted",
   ONLINE_USERS: "users:online",
   PINS_CHANGED: "messages:pins",
-  TYPING: "typing", // client -> server { to, typing }; server -> client { from, typing }
+  GROUP_UPDATED: "group:updated", // { group }: created, changed, or someone was added
+  GROUP_REMOVED: "group:removed", // { groupId }: you left or were removed
+  TYPING: "typing", // client -> server { to, typing }; server -> client { chatId, from, typing }
 };
 
 /**
@@ -48,10 +51,14 @@ export const initSocket = (httpServer) => {
     if (open === 0) io.emit(SOCKET_EVENTS.ONLINE_USERS, onlineUserIds());
     else socket.emit(SOCKET_EVENTS.ONLINE_USERS, onlineUserIds());
 
-    socket.on(SOCKET_EVENTS.TYPING, (payload) => {
+    // `to` is a person or a group. `chatId` is the chat as the receivers know it.
+    socket.on(SOCKET_EVENTS.TYPING, async (payload) => {
       const { to, typing } = payload ?? {};
       if (typeof to !== "string" || !mongoose.isValidObjectId(to) || to === userId) return;
-      io.to(to).emit(SOCKET_EVENTS.TYPING, { from: userId, typing: typing === true });
+      const signal = { from: userId, typing: typing === true };
+      const group = await Group.findOne({ _id: to, "members.user": userId }).select("members.user");
+      if (group) io.to(group.memberIds(userId)).emit(SOCKET_EVENTS.TYPING, { ...signal, chatId: to });
+      else io.to(to).emit(SOCKET_EVENTS.TYPING, { ...signal, chatId: userId });
     });
 
     socket.on("disconnect", () => {

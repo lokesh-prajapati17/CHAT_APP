@@ -19,7 +19,8 @@ import {
   TYPING_IDLE_MS,
   TYPING_REFRESH_MS,
 } from "../Services/constants";
-import chatReducer, { initialChatState } from "../utils/chatReducer";
+import chatReducer, { getChatId, initialChatState } from "../utils/chatReducer";
+import { getDisplayName } from "@/utils/helpers";
 
 const ALL_CHATS = { search: "", filter: "all" };
 
@@ -148,19 +149,20 @@ export default function useChat() {
       getChats();
   };
 
-  const typingTimers = useRef(new Map()); // contact id -> when their typing is dropped
+  const typingTimers = useRef(new Map()); // "chatId:userId" -> when their typing is dropped
 
-  /** Typing stops on its own unless the contact keeps sending it. */
-  const setTyping = (from, typing) => {
-    clearTimeout(typingTimers.current.get(from));
-    typingTimers.current.delete(from);
+  /** Typing stops on its own unless the typer keeps sending it. */
+  const setTyping = (chatId, from, typing) => {
+    const key = `${chatId}:${from}`;
+    clearTimeout(typingTimers.current.get(key));
+    typingTimers.current.delete(key);
     if (typing) {
       typingTimers.current.set(
-        from,
-        setTimeout(() => setTyping(from, false), TYPING_EXPIRE_MS),
+        key,
+        setTimeout(() => setTyping(chatId, from, false), TYPING_EXPIRE_MS),
       );
     }
-    dispatch({ type: "typingChanged", from, typing });
+    dispatch({ type: "typingChanged", chatId, from, typing });
   };
 
   useEffect(() => {
@@ -168,11 +170,14 @@ export default function useChat() {
     return () => timers.forEach(clearTimeout);
   }, []);
 
+  // Group notices come back to whoever caused them too.
   const onNewMessage = useEffectEvent(async (message) => {
-    setTyping(message.sender, false);
-    dispatch({ type: "messageReceived", message });
-    if (message.sender === activeContactId) await readMessages(message.sender);
-    addToChats([message.sender]);
+    const chatId = getChatId(message, userId);
+    const fromSelf = message.sender === userId;
+    setTyping(chatId, message.sender, false);
+    dispatch({ type: "messageReceived", message, chatId, fromSelf });
+    if (chatId === activeContactId && !fromSelf) await readMessages(chatId);
+    addToChats([chatId]);
   });
 
   const onMessagesRead = useEffectEvent((payload) =>
@@ -189,13 +194,27 @@ export default function useChat() {
     getChats();
   });
 
-  const onTyping = useEffectEvent(({ from, typing }) =>
-    setTyping(from, typing),
+  const onTyping = useEffectEvent(({ chatId, from, typing }) =>
+    setTyping(chatId, from, typing),
   );
 
-  const onPinsChanged = useEffectEvent(({ by, pinned }) =>
-    dispatch({ type: "pinsChanged", contactId: by, pinned }),
+  const onPinsChanged = useEffectEvent(({ chatId, pinned }) =>
+    dispatch({ type: "pinsChanged", contactId: chatId, pinned }),
   );
+
+  // A group new to the list (created, or the signed-in user was added): the server knows where it goes.
+  const onGroupUpdated = useEffectEvent(({ group }) => {
+    dispatch({ type: "groupUpdated", group });
+    addToChats([group._id]);
+  });
+
+  const leavingGroupId = useRef(null); // no "removed" notice for a group the user leaves
+  const onGroupRemoved = useEffectEvent(({ groupId }) => {
+    const group = contacts.find(({ _id }) => _id === groupId);
+    if (group && groupId !== leavingGroupId.current)
+      toastService.info(`You're no longer in "${getDisplayName(group)}"`);
+    dispatch({ type: "groupRemoved", groupId });
+  });
 
   const onOnlineUsers = useEffectEvent((onlineIds) =>
     dispatch({ type: "onlineChanged", onlineIds }),
@@ -214,6 +233,8 @@ export default function useChat() {
       [SOCKET_EVENTS.ONLINE_USERS]: (onlineIds) => onOnlineUsers(onlineIds),
       [SOCKET_EVENTS.TYPING]: (payload) => onTyping(payload),
       [SOCKET_EVENTS.PINS_CHANGED]: (payload) => onPinsChanged(payload),
+      [SOCKET_EVENTS.GROUP_UPDATED]: (payload) => onGroupUpdated(payload),
+      [SOCKET_EVENTS.GROUP_REMOVED]: (payload) => onGroupRemoved(payload),
     };
     const handleReconnect = () => onReconnect();
 
@@ -267,9 +288,10 @@ export default function useChat() {
     [],
   );
   const closeChat = () => dispatch({ type: "chatClosed" });
-  const toggleNewChat = (open) => {
-    if (open) setChatQuery(ALL_CHATS); // so the new chat is in the list afterwards
-    dispatch({ type: "newChatToggled", open });
+  /** `sidebar` is "chats", "newChat" or "newGroup". */
+  const showSidebar = (sidebar) => {
+    if (sidebar !== "chats") setChatQuery(ALL_CHATS); // so the new chat is in the list afterwards
+    dispatch({ type: "sidebarChanged", sidebar });
   };
   const changeChatQuery = (patch) =>
     setChatQuery((prev) => ({ ...prev, ...patch }));
@@ -286,20 +308,21 @@ export default function useChat() {
       addToChats([activeContactId]);
     });
 
-  const forwardMessage = (messageId, users) =>
+  /** `chats` are people and groups. */
+  const forwardMessage = (messageId, chats) =>
     attempt("Message not forwarded", async () => {
       const messages = await chatApiServices.forwardMessage(
         messageId,
-        users.map(({ _id }) => _id),
+        chats.map(({ _id }) => _id),
       );
       messages.forEach((message) =>
         dispatch({
           type: "messageSent",
           message,
-          contact: users.find(({ _id }) => _id === message.receiver),
+          contact: chats.find(({ _id }) => _id === getChatId(message, userId)),
         }),
       );
-      addToChats(users.map(({ _id }) => _id));
+      addToChats(chats.map(({ _id }) => _id));
       toastService.success("Message forwarded");
     });
 
@@ -335,6 +358,44 @@ export default function useChat() {
       },
     );
 
+  /** `details` is { name, description, members: [userId], image? }. Opens the new group. */
+  const createGroup = (details) =>
+    attempt("Group not created", async () => {
+      const group = await chatApiServices.createGroup(details);
+      dispatch({ type: "chatOpened", contact: group });
+      getChats();
+    });
+
+  /** Runs a change to the open group; the server answers with the group as it is now. */
+  const changeGroup = (errorTitle, change) =>
+    attempt(errorTitle, async () => {
+      const group = await change(activeContactId);
+      dispatch({ type: "groupUpdated", group });
+    });
+
+  const groupActions = {
+    update: (changes) =>
+      changeGroup("Group not updated", (id) => chatApiServices.updateGroup(id, changes)),
+    setAvatar: (image) =>
+      changeGroup("Photo not changed", (id) => chatApiServices.setGroupAvatar(id, image)),
+    removeAvatar: () =>
+      changeGroup("Photo not removed", (id) => chatApiServices.removeGroupAvatar(id)),
+    addMembers: (userIds) =>
+      changeGroup("Members not added", (id) => chatApiServices.addGroupMembers(id, userIds)),
+    setRole: (memberId, role) =>
+      changeGroup("Role not changed", (id) => chatApiServices.setMemberRole(id, memberId, role)),
+    removeMember: (memberId) =>
+      changeGroup("Member not removed", (id) => chatApiServices.removeGroupMember(id, memberId)),
+    leave: () =>
+      attempt("You did not leave the group", async () => {
+        const groupId = activeContactId;
+        leavingGroupId.current = groupId;
+        await chatApiServices.removeGroupMember(groupId, userId);
+        dispatch({ type: "groupRemoved", groupId });
+        toastService.success("You left the group");
+      }),
+  };
+
   const deleteMessage = (messageId, everyone) =>
     attempt("Message not deleted", async () => {
       await chatApiServices.deleteMessage(messageId, everyone);
@@ -352,7 +413,9 @@ export default function useChat() {
     changeChatQuery,
     openChat,
     closeChat,
-    toggleNewChat,
+    showSidebar,
+    createGroup,
+    groupActions,
     sendMessage,
     forwardMessage,
     reactToMessage,

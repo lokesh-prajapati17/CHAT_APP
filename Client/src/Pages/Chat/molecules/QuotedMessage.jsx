@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { getDisplayName, getMessageText } from "@/utils/helpers";
+import { getMessageText } from "@/utils/helpers";
+import { getSenderName } from "../utils/groups";
 
 /** Short version of the message being replied to. Its colours follow the text around it. */
 export default function QuotedMessage({
@@ -30,7 +31,7 @@ export default function QuotedMessage({
         noWrap
         sx={{ display: "block", fontSize: 12.5, fontWeight: 800 }}
       >
-        {message.sender === currentUserId ? "You" : getDisplayName(contact)}
+        {getSenderName(message.sender, contact, currentUserId)}
       </Typography>
       <Typography
         component="span"

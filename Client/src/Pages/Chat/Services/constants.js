@@ -10,6 +10,8 @@ export const SOCKET_EVENTS = {
   MESSAGE_DELETED: "message:deleted",
   ONLINE_USERS: "users:online",
   PINS_CHANGED: "messages:pins",
+  GROUP_UPDATED: "group:updated",
+  GROUP_REMOVED: "group:removed",
   TYPING: "typing",
 };
 
@@ -25,6 +27,10 @@ export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_ATTACHMENTS = 10; // sent at once, one message each
 export const MAX_ATTACHMENT_MB = 50; // must match the server's maxAttachmentSize
 export const MAX_FORWARD_CHATS = 5; // must match the server's Message/controller.js
+// Must match the server's Group/model.js
+export const MAX_GROUP_MEMBERS = 256;
+export const MAX_GROUP_NAME = 100;
+export const MAX_GROUP_DESCRIPTION = 500;
 export const DELETE_FOR_EVERYONE_MS = 5 * 60 * 1000; // must match the server's Message/controller.js
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 export const SEARCH_DELAY_MS = 300;
@@ -34,5 +40,5 @@ export const CHAT_FILTERS = [
   { key: "all", label: "All", emptyText: "No chats yet. Tap + to start one." },
   { key: "unread", label: "Unread", emptyText: "You're all caught up" },
   { key: "favourites", label: "Favourites", emptyText: "Favourites are coming soon" },
-  { key: "groups", label: "Groups", emptyText: "Groups are coming soon" },
+  { key: "groups", label: "Groups", emptyText: "No groups yet. Tap + to create one." },
 ];

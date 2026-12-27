@@ -11,10 +11,15 @@ import useUserSearch from "../hooks/useUserSearch";
 import { MAX_FORWARD_CHATS } from "../Services/constants";
 import UserList from "./UserList";
 
-/** Chooses who gets a copy of a message. `onForward(users)` resolves to true when sent. */
-export default function ForwardDialog({ open, onForward, onClose, onExited }) {
+/**
+ * Chooses who gets a copy of a message: people found by the search, and `groups` the user may
+ * write to, whose names match it. `onForward(chats)` resolves to true when sent.
+ */
+export default function ForwardDialog({ groups = [], open, onForward, onClose, onExited }) {
   const { search, setSearch, results } = useUserSearch();
-  const [chosen, setChosen] = useState([]); // whole users, so they survive a new search
+  const [chosen, setChosen] = useState([]); // whole chats, so they survive a new search
+  const term = search.trim().toLowerCase();
+  const matchingGroups = groups.filter(({ name }) => name.toLowerCase().includes(term));
   const [sending, setSending] = useState(false);
 
   const toggle = (user) =>
@@ -60,6 +65,7 @@ export default function ForwardDialog({ open, onForward, onClose, onExited }) {
       </Box>
       <UserList
         {...results}
+        users={[...matchingGroups, ...results.users]}
         selectedIds={chosen.map(({ _id }) => _id)}
         onSelect={toggle}
       />
@@ -76,7 +82,7 @@ export default function ForwardDialog({ open, onForward, onClose, onExited }) {
           sx={{ flex: 1, color: "text.secondary" }}
         >
           {chosen.map(getDisplayName).join(", ") ||
-            `Choose up to ${MAX_FORWARD_CHATS} people`}
+            `Choose up to ${MAX_FORWARD_CHATS} chats`}
         </Typography>
         <Button onClick={onClose}>Cancel</Button>
         <AppButton loading={sending} disabled={!chosen.length} onClick={submit}>

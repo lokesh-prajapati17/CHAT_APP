@@ -10,6 +10,10 @@ export default class ApiError extends Error {
     return new ApiError(400, message, errors);
   }
 
+  static forbidden(message = "You are not allowed to do this") {
+    return new ApiError(403, message);
+  }
+
   static notFound(message = "Not found") {
     return new ApiError(404, message);
   }

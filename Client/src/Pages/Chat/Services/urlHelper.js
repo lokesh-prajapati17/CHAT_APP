@@ -6,6 +6,11 @@ export const CHAT_URLS = {
   star: (id) => `/messages/${id}/star`,
   pin: (id) => `/messages/${id}/pin`,
   message: (id) => `/messages/${id}`,
+  GROUPS: "/groups",
+  group: (id) => `/groups/${id}`,
+  groupAvatar: (id) => `/groups/${id}/avatar`,
+  groupMembers: (id) => `/groups/${id}/members`,
+  groupMember: (id, userId) => `/groups/${id}/members/${userId}`,
   CHATS: "/users/me/chats",
   USERS: "/users/me/contacts",
 };

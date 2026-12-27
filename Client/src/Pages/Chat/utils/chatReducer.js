@@ -20,9 +20,9 @@ export const initialChatState = {
   hasMoreMessages: false, // whether older messages are still on the server
   olderPagesTried: 0, // goes up after each older page, loaded or not
   onlineIds: [],
-  typingIds: [], // people typing to the signed-in user right now
-  activeContact: null, // may be someone with no messages yet
-  newChatOpen: false,
+  typing: {}, // chat id -> ids of the people typing in it right now
+  activeContact: null, // a person (maybe with no messages yet) or a group (`isGroup`)
+  sidebar: "chats", // or "newChat", "newGroup"
   loadingContacts: true,
   loadingMessages: false,
 };
@@ -43,6 +43,17 @@ const moveToTop = (contacts, contactId, update) => {
 };
 
 const isActive = (state, contactId) => state.activeContact?._id === contactId;
+
+/** The chat a message belongs to, for the signed-in user. */
+export const getChatId = (message, currentUserId) =>
+  message.group ??
+  (message.sender === currentUserId ? message.receiver : message.sender);
+
+/** Like `updateContact`, for the open chat. */
+const updateActive = (state, contactId, update) =>
+  isActive(state, contactId)
+    ? { ...state.activeContact, ...update(state.activeContact) }
+    : state.activeContact;
 
 /** One handler per thing that can happen in the chat. */
 const handlers = {
@@ -79,11 +90,12 @@ const handlers = {
   /** `key` is the loading flag to clear. */
   loadFailed: (state, { key }) => ({ ...state, [key]: false }),
 
-  newChatToggled: (state, { open }) => ({ ...state, newChatOpen: open }),
+  /** `sidebar` is "chats", "newChat" or "newGroup". */
+  sidebarChanged: (state, { sidebar }) => ({ ...state, sidebar }),
 
   chatOpened: (state, { contact }) => ({
     ...state,
-    newChatOpen: false,
+    sidebar: "chats",
     ...(!isActive(state, contact._id) && {
       activeContact: contact,
       messages: [],
@@ -95,14 +107,18 @@ const handlers = {
 
   chatClosed: (state) => ({ ...state, activeContact: null }),
 
-  messageReceived: (state, { message }) => {
-    const isOpen = isActive(state, message.sender);
+  /** `chatId` is the person or group it came in. Group notices never count as unread. */
+  messageReceived: (state, { message, chatId, fromSelf }) => {
+    const isOpen = isActive(state, chatId);
+    // The page loading as it arrived may have brought it already.
+    if (isOpen && state.messages.some(({ _id }) => _id === message._id)) return state;
+    const counts = !isOpen && !fromSelf && !message.system;
     return {
       ...state,
       messages: isOpen ? [...state.messages, asNew(message)] : state.messages,
-      contacts: moveToTop(state.contacts, message.sender, (contact) => ({
+      contacts: moveToTop(state.contacts, chatId, (contact) => ({
         lastMessage: message,
-        unreadCount: isOpen ? 0 : contact.unreadCount + 1,
+        unreadCount: contact.unreadCount + (counts ? 1 : 0),
       })),
     };
   },
@@ -126,18 +142,42 @@ const handlers = {
     })),
   }),
 
-  /** A contact read the signed-in user's messages. */
-  messagesRead: (state, { by, readAt }) =>
-    isActive(state, by)
-      ? {
-          ...state,
-          messages: state.messages.map((message) =>
-            message.receiver === by && !message.readAt
-              ? { ...message, readAt }
-              : message,
-          ),
-        }
-      : state,
+  /** A contact read the signed-in user's messages. In a group, member `by` read up to `readAt`. */
+  messagesRead: (state, { by, readAt, group }) => {
+    if (!group) {
+      if (!isActive(state, by)) return state;
+      return {
+        ...state,
+        messages: state.messages.map((message) =>
+          message.receiver === by && !message.readAt ? { ...message, readAt } : message,
+        ),
+      };
+    }
+    const update = (chat) => ({
+      members: chat.members.map((member) =>
+        member.user._id === by ? { ...member, lastReadAt: readAt } : member,
+      ),
+    });
+    return {
+      ...state,
+      activeContact: updateActive(state, group, update),
+      contacts: updateContact(state.contacts, group, update),
+    };
+  },
+
+  /** A group changed: its list entry keeps its last message and unread count. */
+  groupUpdated: (state, { group }) => ({
+    ...state,
+    activeContact: updateActive(state, group._id, () => group),
+    contacts: updateContact(state.contacts, group._id, () => group),
+  }),
+
+  /** The signed-in user left the group or was removed from it. */
+  groupRemoved: (state, { groupId }) => ({
+    ...state,
+    contacts: state.contacts.filter(({ _id }) => _id !== groupId),
+    activeContact: isActive(state, groupId) ? null : state.activeContact,
+  }),
 
   /** A reaction or star changed: `changes` holds the new values. */
   messageChanged: (state, { messageId, ...changes }) => ({
@@ -176,13 +216,21 @@ const handlers = {
   onlineChanged: (state, { onlineIds }) => ({
     ...state,
     onlineIds,
-    typingIds: state.typingIds.filter((id) => onlineIds.includes(id)),
+    typing: Object.fromEntries(
+      Object.entries(state.typing)
+        .map(([chatId, ids]) => [chatId, ids.filter((id) => onlineIds.includes(id))])
+        .filter(([, ids]) => ids.length),
+    ),
   }),
 
-  typingChanged: (state, { from, typing }) => {
-    const others = state.typingIds.filter((id) => id !== from);
-    if (!typing && others.length === state.typingIds.length) return state;
-    return { ...state, typingIds: typing ? [...others, from] : others };
+  /** `from` started or stopped typing in chat `chatId`. */
+  // The same news again (typing goes on being sent) changes nothing.
+  typingChanged: (state, { chatId, from, typing }) => {
+    const typers = state.typing[chatId] ?? [];
+    if (typing === typers.includes(from)) return state;
+    const next = { ...state.typing, [chatId]: typing ? [...typers, from] : typers.filter((id) => id !== from) };
+    if (!next[chatId].length) delete next[chatId];
+    return { ...state, typing: next };
   },
 };
 

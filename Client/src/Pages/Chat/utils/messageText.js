@@ -103,9 +103,9 @@ export const splitMessage = (text, formats = []) => {
   return blocks;
 };
 
-/** What was shared in a chat, newest first: { media, links, docs }. */
+/** What was shared in a chat, newest first: { media, links, docs }. Group notices have no text. */
 export const getSharedContent = (messages) => {
-  const newest = messages.toReversed();
+  const newest = messages.filter(({ system }) => !system).toReversed();
   const withFile = newest.filter(({ attachment }) => attachment);
   return {
     media: withFile.filter(({ attachment }) => attachment.kind !== "file"),

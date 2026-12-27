@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Logout from "@mui/icons-material/LogoutOutlined";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -6,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
-import { Expand, MotionBox, Reveal, SwapPane, UserAvatar } from "@/Components/atoms";
+import { AppButton, Expand, MotionBox, Reveal, SwapPane, UserAvatar } from "@/Components/atoms";
 import {
   BackIcon,
   ChevronIcon,
@@ -19,29 +20,55 @@ import { PaneHeader } from "@/Components/common";
 import { entrances, SHOWN } from "@/theme/motion";
 import { comingSoon } from "@/utils/comingSoon";
 import { formatDay, formatListTime, getDisplayName, getMessageText } from "@/utils/helpers";
+import useOverlay from "@/hooks/useOverlay";
+import { MAX_GROUP_MEMBERS } from "../Services/constants";
+import { isAdmin, isAllowed } from "../utils/groups";
 import { getSharedContent } from "../utils/messageText";
+import ConfirmDialog from "./ConfirmDialog";
+import GroupHeader from "./GroupHeader";
+import GroupMembers from "./GroupMembers";
+import GroupSettings from "./GroupSettings";
+import { cardSx, labelSx, listCardSx, rowSx } from "./infoStyles";
+import MemberPicker from "./MemberPicker";
 import MessageAttachment from "./MessageAttachment";
 import SharedContent from "./SharedContent";
 
-const cardSx = {
-  border: 1,
-  borderColor: "divider",
-  borderRadius: 1,
-  bgcolor: "chat.surface",
-  overflow: "hidden",
+const TITLES = {
+  info: "Contact Info",
+  groupInfo: "Group info",
+  shared: "Media, links and docs",
+  add: "Add members",
 };
-const rowSx = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "flex-start",
-  textAlign: "left",
-  gap: 1.5,
-  width: "100%",
-  minHeight: 52,
-  px: 2,
-  "&:hover": { bgcolor: "action.hover" },
-};
-const labelSx = { flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 600 };
+
+/** Chooses people to add to a group, then adds them. */
+function AddMembers({ group, onAdd, onDone }) {
+  const [chosen, setChosen] = useState([]);
+  const [adding, setAdding] = useState(false);
+
+  const add = async () => {
+    setAdding(true);
+    if (await onAdd(chosen.map(({ _id }) => _id))) onDone();
+    else setAdding(false);
+  };
+
+  return (
+    <>
+      <Box sx={{ pt: 2, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        <MemberPicker
+          chosen={chosen}
+          onChange={setChosen}
+          excludeIds={group.members.map(({ user }) => user._id)}
+          max={MAX_GROUP_MEMBERS - group.members.length}
+        />
+      </Box>
+      <Box sx={{ p: 2, borderTop: 1, borderColor: "divider" }}>
+        <AppButton fullWidth loading={adding} disabled={!chosen.length} onClick={add}>
+          {chosen.length > 1 ? `Add ${chosen.length} people` : "Add"}
+        </AppButton>
+      </Box>
+    </>
+  );
+}
 
 function ActionTile({ Icon, label, onClick }) {
   return (
@@ -85,32 +112,38 @@ function InfoRow({ Icon, label, value, ...props }) {
 }
 
 /**
- * Details of the person in the open chat. Takes its own column and narrows the
+ * Details of the person or group in the open chat. Takes its own column and narrows the
  * chat; with `overlay` it covers the chat instead, for screens without room for both.
+ * In a group, `groupActions` (from useChat) change it, as far as the user's role allows.
  */
 export default function ContactInfo({
   contact,
+  currentUserId,
   overlay,
   messages,
+  groupActions,
+  onOpenChat,
   onJump,
   onSearch,
   onClose,
 }) {
   const [starredOpen, setStarredOpen] = useState(false);
-  const [sharedOpen, setSharedOpen] = useState(false);
+  const [screen, setScreen] = useState("info"); // or "shared", "add"
+  const leaving = useOverlay();
+  const isGroup = Boolean(contact.isGroup);
   const shared = useMemo(() => getSharedContent(messages), [messages]);
   const sharedCount =
     shared.media.length + shared.links.length + shared.docs.length;
   const starred = messages.filter((message) => message.starred);
   const { sizes, space } = useTheme();
-  const screen = sharedOpen ? "shared" : "info";
-  const from = sharedOpen ? "right" : "left";
+  const from = screen === "info" ? "left" : "right";
+  const title = TITLES[screen === "info" && isGroup ? "groupInfo" : screen];
   const closed = overlay ? entrances.right : { width: 0, opacity: 0 };
 
   return (
     <MotionBox
       component="aside"
-      aria-label="Contact info"
+      aria-label={isGroup ? "Group info" : "Contact info"}
       initial={closed}
       animate={overlay ? SHOWN : { width: sizes.panel, opacity: 1 }}
       exit={closed}
@@ -150,11 +183,11 @@ export default function ContactInfo({
               gap: space.item,
             }}
           >
-            {sharedOpen && (
+            {screen !== "info" && (
               <IconButton
                 edge="start"
-                aria-label="Back to contact info"
-                onClick={() => setSharedOpen(false)}
+                aria-label={`Back to ${isGroup ? "group" : "contact"} info`}
+                onClick={() => setScreen("info")}
               >
                 <BackIcon />
               </IconButton>
@@ -164,13 +197,13 @@ export default function ContactInfo({
               component="h2"
               sx={{ flex: 1, pl: 0.5, fontSize: 17 }}
             >
-              {sharedOpen ? "Media, links and docs" : "Contact Info"}
+              {title}
             </Typography>
           </Reveal>
           <IconButton
             edge="end"
             autoFocus
-            aria-label="Close contact info"
+            aria-label={`Close ${isGroup ? "group" : "contact"} info`}
             onClick={onClose}
           >
             <CloseIcon sx={{ fontSize: 20 }} />
@@ -178,9 +211,15 @@ export default function ContactInfo({
         </PaneHeader>
 
         <SwapPane paneKey={screen} from={from}>
-          {sharedOpen ? (
-            <SharedContent shared={shared} />
-          ) : (
+          {screen === "shared" && <SharedContent shared={shared} />}
+          {screen === "add" && (
+            <AddMembers
+              group={contact}
+              onAdd={groupActions.addMembers}
+              onDone={() => setScreen("info")}
+            />
+          )}
+          {screen === "info" && (
             <Stack
               sx={{
                 flex: 1,
@@ -191,43 +230,51 @@ export default function ContactInfo({
                 "& > *": { flexShrink: 0 },
               }}
             >
-              <Stack
-                sx={{ alignItems: "center", textAlign: "center", pt: space.item }}
-              >
-                <UserAvatar
-                  user={contact}
-                  size={sizes.avatar.lg}
-                  sx={{
-                    mb: space.edge,
-                    bgcolor: "chat.accentSoft",
-                    borderColor: "chat.accentLine",
-                  }}
+              {isGroup ? (
+                <GroupHeader
+                  group={contact}
+                  canEdit={isAllowed(contact, currentUserId, "editInfo")}
+                  actions={groupActions}
                 />
-                <Typography
-                  variant="h5"
-                  component="h3"
-                  sx={{ maxWidth: "100%", fontSize: 22, overflowWrap: "anywhere" }}
+              ) : (
+                <Stack
+                  sx={{ alignItems: "center", textAlign: "center", pt: space.item }}
                 >
-                  {getDisplayName(contact)}
-                </Typography>
-                <Typography
-                  sx={{
-                    maxWidth: "100%",
-                    fontSize: 14,
-                    color: "text.secondary",
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  @{contact.username}
-                </Typography>
-              </Stack>
+                  <UserAvatar
+                    user={contact}
+                    size={sizes.avatar.lg}
+                    sx={{
+                      mb: space.edge,
+                      bgcolor: "chat.accentSoft",
+                      borderColor: "chat.accentLine",
+                    }}
+                  />
+                  <Typography
+                    variant="h5"
+                    component="h3"
+                    sx={{ maxWidth: "100%", fontSize: 22, overflowWrap: "anywhere" }}
+                  >
+                    {getDisplayName(contact)}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      maxWidth: "100%",
+                      fontSize: 14,
+                      color: "text.secondary",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    @{contact.username}
+                  </Typography>
+                </Stack>
+              )}
 
               <Box sx={{ display: "flex", gap: 1.25 }}>
                 <ActionTile Icon={SearchIcon} label="Search" onClick={onSearch} />
               </Box>
 
               {/* People found through New chat have no email or phone until a chat exists */}
-              {(contact.about || contact.email || contact.createdAt) && (
+              {!isGroup && (contact.about || contact.email || contact.createdAt) && (
                 <Box sx={{ ...cardSx, p: 2 }}>
                   <Typography
                     sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
@@ -261,7 +308,7 @@ export default function ContactInfo({
                 <InfoRow
                   label="Media, links and docs"
                   value={String(sharedCount)}
-                  onClick={() => setSharedOpen(true)}
+                  onClick={() => setScreen("shared")}
                 />
                 {shared.media.length > 0 && (
                   <Box
@@ -284,12 +331,7 @@ export default function ContactInfo({
                 )}
               </Box>
 
-              <Box
-                sx={{
-                  ...cardSx,
-                  "& > * + *": { borderTop: 1, borderColor: "divider" },
-                }}
-              >
+              <Box sx={listCardSx}>
                 <InfoRow
                   Icon={StarIcon}
                   label="Starred messages"
@@ -351,10 +393,46 @@ export default function ContactInfo({
                   onClick={comingSoon("Disappearing messages")}
                 />
               </Box>
+
+              {isGroup && (
+                <>
+                  <GroupMembers
+                    group={contact}
+                    currentUserId={currentUserId}
+                    canAdd={isAllowed(contact, currentUserId, "addMembers")}
+                    onAdd={() => setScreen("add")}
+                    onOpenChat={onOpenChat}
+                    actions={groupActions}
+                  />
+                  {isAdmin(contact, currentUserId) && (
+                    <GroupSettings
+                      settings={contact.settings}
+                      onChange={(settings) => groupActions.update({ settings })}
+                    />
+                  )}
+                  <Box sx={cardSx}>
+                    <ButtonBase onClick={() => leaving.show(true)} sx={{ ...rowSx, color: "error.main" }}>
+                      <Logout sx={{ fontSize: 20 }} />
+                      <Typography component="span" sx={labelSx}>
+                        Exit group
+                      </Typography>
+                    </ButtonBase>
+                  </Box>
+                </>
+              )}
             </Stack>
           )}
         </SwapPane>
       </Box>
+      {leaving.value && (
+        <ConfirmDialog
+          title={`Exit "${getDisplayName(contact)}"?`}
+          text="You will stop getting its messages, and the chat leaves your list."
+          confirmLabel="Exit group"
+          onConfirm={groupActions.leave}
+          {...leaving.props}
+        />
+      )}
     </MotionBox>
   );
 }

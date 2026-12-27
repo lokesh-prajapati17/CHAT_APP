@@ -6,6 +6,7 @@ import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import { Reveal } from "@/Components/atoms";
 import { formatDay } from "@/utils/helpers";
+import { describeNotice, getSenderName } from "../utils/groups";
 import MessageBubble from "./MessageBubble";
 import MessageListSkeleton from "./MessageListSkeleton";
 
@@ -19,13 +20,38 @@ const LOAD_OLDER_THRESHOLD = 300;
  */
 const COLUMN_UP = { display: "flex", flexDirection: "column-reverse" };
 
+/** A group event, such as "Riya added Aman", in the middle of the chat. */
+function Notice({ children }) {
+  return (
+    <Box sx={{ display: "flex", justifyContent: "center", my: (theme) => theme.space.row }}>
+      <Chip
+        label={children}
+        size="small"
+        sx={{
+          height: "auto",
+          maxWidth: "85%",
+          py: 0.5,
+          fontSize: 12,
+          bgcolor: "background.paper",
+          color: "text.secondary",
+          "& .MuiChip-label": { whiteSpace: "normal", textAlign: "center" },
+        }}
+      />
+    </Box>
+  );
+}
+
 /**
+ * `chat` is the open person or group. In a group, `readUpTo` is the time every other member
+ * has read up to (see getReadUpTo); sent messages until then show as read.
  * Other props, such as `onOpenMenu`, go to every MessageBubble. Keep them stable, so only changed bubbles render.
  * Scrolling near the top calls `onLoadOlder` while `hasMore` is true. `olderPagesTried` goes up after each
  * older page, even one that failed, so scrolling up can try again.
  */
 export default function MessageList({
   messages,
+  chat,
+  readUpTo,
   pinnedIds,
   loading,
   hasMore,
@@ -124,18 +150,35 @@ export default function MessageList({
               const day = formatDay(message.createdAt);
               const previous = messages[index - 1];
               const showDay = !previous || day !== formatDay(previous.createdAt);
-              const grouped = !showDay && previous.sender === message.sender;
+              const grouped =
+                !showDay && !previous.system && previous.sender === message.sender;
+              const fromSelf = message.sender === currentUserId;
+              const read =
+                fromSelf &&
+                (readUpTo == null
+                  ? Boolean(message.readAt)
+                  : new Date(message.createdAt).getTime() <= readUpTo);
               // Bottom up, so the bubble comes before its day chip.
               return (
                 <Fragment key={message._id}>
-                  <MessageBubble
-                    {...bubbleProps}
-                    message={message}
-                    currentUserId={currentUserId}
-                    fromSelf={message.sender === currentUserId}
-                    grouped={grouped}
-                    pinned={pinnedIds.has(message._id)}
-                  />
+                  {message.system ? (
+                    <Notice>{describeNotice(message, chat, currentUserId)}</Notice>
+                  ) : (
+                    <MessageBubble
+                      {...bubbleProps}
+                      message={message}
+                      currentUserId={currentUserId}
+                      fromSelf={fromSelf}
+                      grouped={grouped}
+                      pinned={pinnedIds.has(message._id)}
+                      read={read}
+                      author={
+                        chat.isGroup && !fromSelf && !grouped
+                          ? getSenderName(message.sender, chat, currentUserId)
+                          : undefined
+                      }
+                    />
+                  )}
                   {showDay && (
                     <Box
                       sx={{

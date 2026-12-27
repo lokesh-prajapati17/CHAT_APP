@@ -5,6 +5,7 @@ import { getDisplayName } from "@/utils/helpers";
 import ChatWindow from "./molecules/ChatWindow";
 import ContactList from "./molecules/ContactList";
 import NewChat from "./molecules/NewChat";
+import NewGroup from "./molecules/NewGroup";
 import SidebarHeader from "./molecules/SidebarHeader";
 import useChat from "./hooks/useChat";
 
@@ -12,40 +13,49 @@ export default function Chat() {
   const chat = useChat();
   const { user, activeContact } = chat;
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
+  const sidebars = {
+    chats: (
+      <>
+        <SidebarHeader onNewChat={() => chat.showSidebar("newChat")} />
+        <ContactList
+          contacts={chat.contacts}
+          loading={chat.loadingContacts}
+          query={chat.chatQuery}
+          onQueryChange={chat.changeChatQuery}
+          activeContactId={activeContact?._id}
+          typing={chat.typing}
+          onSelect={chat.openChat}
+        />
+      </>
+    ),
+    newChat: (
+      <NewChat
+        onSelect={chat.openChat}
+        onNewGroup={() => chat.showSidebar("newGroup")}
+        onClose={() => chat.showSidebar("chats")}
+      />
+    ),
+    newGroup: (
+      <NewGroup onCreate={chat.createGroup} onClose={() => chat.showSidebar("newChat")} />
+    ),
+  };
 
   return (
     <SplitLayout
       showDetail={Boolean(activeContact)}
       detailKey={activeContact?._id ?? "empty"}
-      sidebarKey={chat.newChatOpen ? "new-chat" : "chats"}
-      sidebarFrom={chat.newChatOpen ? "right" : "left"}
-      sidebar={
-        chat.newChatOpen ? (
-          <NewChat
-            onSelect={chat.openChat}
-            onClose={() => chat.toggleNewChat(false)}
-          />
-        ) : (
-          <>
-            <SidebarHeader onNewChat={() => chat.toggleNewChat(true)} />
-            <ContactList
-              contacts={chat.contacts}
-              loading={chat.loadingContacts}
-              query={chat.chatQuery}
-              onQueryChange={chat.changeChatQuery}
-              activeContactId={activeContact?._id}
-              typingIds={chat.typingIds}
-              onSelect={chat.openChat}
-            />
-          </>
-        )
-      }
+      sidebarKey={chat.sidebar}
+      sidebarFrom={chat.sidebar === "chats" ? "left" : "right"}
+      sidebar={sidebars[chat.sidebar]}
     >
       {activeContact ? (
         <ChatWindow
           contact={activeContact}
           online={chat.onlineIds.includes(activeContact._id)}
-          typing={chat.typingIds.includes(activeContact._id)}
+          typers={chat.typing[activeContact._id]}
+          contacts={chat.contacts}
+          groupActions={chat.groupActions}
+          onOpenChat={chat.openChat}
           messages={chat.messages}
           pinnedMessages={chat.pinnedMessages}
           loading={chat.loadingMessages}

@@ -5,13 +5,13 @@ import { staggerDelay, transitions } from "@/theme/motion";
 import ContactItem from "./ContactItem";
 import ContactListSkeleton from "./ContactListSkeleton";
 
-/** Scrolling list of people, with loading and empty states. */
+/** Scrolling list of people and groups, with loading and empty states. `typing` maps chat ids to typers. */
 export default function UserList({
   users,
   loading,
   emptyText,
   selectedIds = [],
-  typingIds = [],
+  typing = {},
   onSelect,
 }) {
   return (
@@ -60,7 +60,7 @@ export default function UserList({
               <ContactItem
                 contact={user}
                 selected={selectedIds.includes(user._id)}
-                typing={typingIds.includes(user._id)}
+                typers={typing[user._id]}
                 onSelect={onSelect}
               />
             </Reveal>

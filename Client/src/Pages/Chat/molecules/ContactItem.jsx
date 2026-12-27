@@ -4,22 +4,35 @@ import ListItemButton from "@mui/material/ListItemButton";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { Reveal, UserAvatar } from "@/Components/atoms";
+import useAuth from "@/hooks/useAuth";
 import { transitions } from "@/theme/motion";
 import {
   formatListTime,
   getDisplayName,
   getMessageText,
 } from "@/utils/helpers";
+import { describeNotice, firstName, getSenderName, getTypingText } from "../utils/groups";
 
 const rowSx = { display: "flex", justifyContent: "space-between", gap: 1 };
 
-function ContactItem({ contact, selected, typing = false, onSelect }) {
+/** "You: hi", "Riya: hi" in a group, or a group notice. */
+const getPreview = (chat, currentUserId) => {
+  const { lastMessage } = chat;
+  if (!lastMessage)
+    return chat.isGroup ? `${chat.members.length} members` : `@${chat.username}`;
+  if (lastMessage.system) return describeNotice(lastMessage, chat, currentUserId);
+  const text = getMessageText(lastMessage);
+  if (!chat.isGroup) return lastMessage.sender === chat._id ? text : `You: ${text}`;
+  return `${firstName(getSenderName(lastMessage.sender, chat, currentUserId))}: ${text}`;
+};
+
+/** A person or a group in a list. `typers` are the ids of whoever is typing there. */
+function ContactItem({ contact, selected, typers, onSelect }) {
   const { sizes } = useTheme();
+  const { user } = useAuth();
   const { lastMessage, unreadCount } = contact;
-  const sentByMe = lastMessage && lastMessage.sender !== contact._id;
-  const preview = lastMessage
-    ? `${sentByMe ? "You: " : ""}${getMessageText(lastMessage)}`
-    : `@${contact.username}`;
+  const typing = typers?.length > 0;
+  const preview = typing ? getTypingText(typers, contact) : getPreview(contact, user?._id);
 
   return (
     <ListItemButton
@@ -63,7 +76,7 @@ function ContactItem({ contact, selected, typing = false, onSelect }) {
               fontWeight: typing ? 600 : undefined,
             }}
           >
-            {typing ? "typing…" : preview}
+            {preview}
           </Typography>
           {unreadCount > 0 && (
             <Reveal
