@@ -33,7 +33,8 @@ const bubbleStyles = {
     background: (theme) => fillGradient(theme.palette.chat.outBubble),
     color: "chat.outText",
     borderRadius: bubbleRadius.out,
-    boxShadow: (theme) => `0 6px 18px ${theme.palette.chat.glow[0]}`,
+    boxShadow: ({ palette: { chat } }) =>
+      [`0 6px 18px ${chat.glow[0]}`, chat.outBubbleEdge].filter(Boolean).join(", "),
   },
 };
 
@@ -162,12 +163,12 @@ function MessageBubble({
             />
           )}
           {formatTime(message.createdAt)}
-          {/* One faded tick until it is read, then two green ones */}
+          {/* One tick until it is read, then two green ones */}
           {fromSelf &&
             (read ? (
               <DoubleTickIcon titleAccess="Read" sx={{ color: "chat.readTick" }} />
             ) : (
-              <TickIcon titleAccess="Sent" sx={{ color: "chat.outMuted", opacity: 0.7 }} />
+              <TickIcon titleAccess="Sent" sx={{ color: "chat.outMuted" }} />
             ))}
         </Typography>
         {reactions.length > 0 && (

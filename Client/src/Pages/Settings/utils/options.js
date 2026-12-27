@@ -2,7 +2,7 @@ import { accents, themes } from "@/theme/palettes";
 import {
   chatColors,
   fillGradient,
-  getWallpaper,
+  getWallpaperSample,
   wallpapers,
 } from "@/theme/tokens";
 
@@ -19,6 +19,7 @@ export const getThemeOptions = ({ mode }) =>
   Object.entries(themes).map(([key, theme]) => ({
     key,
     label: theme.label,
+    mode,
     ...theme[mode],
   }));
 
@@ -40,5 +41,5 @@ export const getWallpaperOptions = (tokens) =>
   Object.entries(wallpapers).map(([key, { label }]) => ({
     key,
     label,
-    background: getWallpaper(key, tokens),
+    background: getWallpaperSample(key, tokens),
   }));

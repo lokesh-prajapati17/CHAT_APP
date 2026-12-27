@@ -52,7 +52,7 @@ export default function NewGroup({ onCreate, onClose }) {
         </IconButton>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h5" component="h1" noWrap>
-            {onDetails ? "New group" : "Add group members"}
+            {onDetails ? "New group" : "Add members"}
           </Typography>
           {!onDetails && (
             <Typography variant="body2" sx={{ color: "text.secondary" }}>

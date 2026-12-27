@@ -111,7 +111,7 @@ export default function LivePreview({ theme, themeName }) {
           <Box
             sx={{
               ...cardSx,
-              background: (t) => t.palette.chat.base,
+              background: (t) => t.palette.chat.baseLocal,
               flex: 1,
               minHeight: 0,
               display: "flex",

@@ -25,7 +25,7 @@ export default function SplitLayout({
         display: "flex",
         height: "100%",
         overflow: "clip",
-        bgcolor: "chat.panel",
+        background: (theme) => theme.palette.chat.sidebar,
       }}
     >
       {!isMobile && <NavRail />}

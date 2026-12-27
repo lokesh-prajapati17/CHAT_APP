@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { CheckIcon } from "@/Components/atoms/Icons";
-import { bubbleRadius, chatGlow, fillGradient } from "@/theme/tokens";
+import { aurora, bubbleRadius, fillGradient } from "@/theme/tokens";
 
 /** Grid of theme cards: `options` comes from getThemeOptions. */
 export default function ThemePicker({ label, options, value, onChange }) {
@@ -16,6 +16,7 @@ export default function ThemePicker({ label, options, value, onChange }) {
         gridTemplateColumns: {
           xs: "repeat(2, minmax(0, 1fr))",
           sm: "repeat(3, minmax(0, 1fr))",
+          lg: "repeat(4, minmax(0, 1fr))",
         },
       }}
     >
@@ -59,7 +60,7 @@ function ThemeCard({ theme, selected, onClick }) {
           justifyContent: "flex-end",
           gap: 0.75,
           p: 1.5,
-          background: chatGlow(theme, 0.5),
+          background: aurora(theme),
         }}
       >
         <Box

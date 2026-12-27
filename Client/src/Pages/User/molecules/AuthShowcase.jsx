@@ -28,7 +28,9 @@ export default function AuthShowcase({ animated }) {
         p: 4,
         borderRight: 1,
         borderColor: "divider",
-        background: (theme) => theme.palette.chat.wallpaper,
+        // See-through wallpapers show the theme's aurora under them
+        background: ({ palette: { chat } }) =>
+          [chat.wallpaper, chat.baseLocal].filter((layer) => layer !== "transparent").join(", "),
       }}
     >
       <Logo />

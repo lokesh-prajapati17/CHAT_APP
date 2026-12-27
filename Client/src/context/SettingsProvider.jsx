@@ -25,7 +25,9 @@ export default function SettingsProvider({ children }) {
   const settings = useMemo(() => {
     const merged = mergeSettings(
       DEFAULT_SETTINGS,
-      userId ? savedSettings : { appearance: { mode: storage.getColorMode() } }
+      userId
+        ? savedSettings
+        : { appearance: { ...storage.getColors(), mode: storage.getColorMode() } }
     );
     return { ...merged, appearance: keepKnownChoices(merged.appearance, DEFAULT_SETTINGS.appearance) };
   }, [userId, savedSettings]);
@@ -39,6 +41,10 @@ export default function SettingsProvider({ children }) {
   );
 
   useEffect(() => storage.setColorMode(savedMode), [savedMode]);
+  useEffect(
+    () => storage.setColors({ theme: themeKey, accent, chatColor }),
+    [themeKey, accent, chatColor]
+  );
 
   // Browser toolbar colour on phones
   useEffect(() => {

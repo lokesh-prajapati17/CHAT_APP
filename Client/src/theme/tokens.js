@@ -6,48 +6,72 @@ import { accents, themes } from "./palettes";
  * wallpaper, add an entry to `chatColors` or `wallpapers`.
  */
 
-/** Sent-bubble gradients the user can pick from. The key is what gets saved. */
+/**
+ * Sent-bubble gradients the user can pick from. The key is what gets saved.
+ * Dark versions are deep enough for white text, light versions soft enough for dark text;
+ * the exact text colours are worked out in `getChatColorText`.
+ */
 export const chatColors = {
   theme: { label: "Match accent" }, // same gradient as the buttons
   lavender: {
     label: "Lavender",
-    light: ["#D3C8EC", "#C8BBE6"],
-    dark: ["#43306E", "#4E397F"],
+    light: ["#E3D9FF", "#CEC2FA"],
+    dark: ["#5B3CC4", "#7346D9"],
   },
   ocean: {
     label: "Ocean",
-    light: ["#C5DDF5", "#B3D1F0"],
-    dark: ["#1F4468", "#27527C"],
+    light: ["#D2E6FC", "#B8D4F7"],
+    dark: ["#1E5FA8", "#2563EB"],
   },
   mint: {
     label: "Mint",
-    light: ["#C9EBD9", "#B7E2CB"],
-    dark: ["#1D4D3A", "#255C46"],
+    light: ["#D0F0E0", "#B2E3CD"],
+    dark: ["#0F766E", "#047857"],
   },
   rose: {
     label: "Rose",
-    light: ["#F6CFDB", "#F0BFCF"],
-    dark: ["#66294A", "#763256"],
+    light: ["#FBD5E2", "#F4BDD1"],
+    dark: ["#BE185D", "#9D174D"],
   },
   sunset: {
     label: "Sunset",
-    light: ["#FBDCC0", "#F6CDA9"],
-    dark: ["#66391F", "#774427"],
+    light: ["#FFE0C4", "#FAC6A8"],
+    dark: ["#C2410C", "#B4234A"],
+  },
+  aurora: {
+    label: "Aurora",
+    light: ["#E5D6FF", "#F7CDE9"],
+    dark: ["#6D28D9", "#B5179E"],
+  },
+  lagoon: {
+    label: "Lagoon",
+    light: ["#C9EFF1", "#C4D8FA"],
+    dark: ["#0E7490", "#1D4ED8"],
+  },
+  forest: {
+    label: "Forest",
+    light: ["#D4ECCA", "#BEE1C6"],
+    dark: ["#166534", "#3F6212"],
   },
   slate: {
     label: "Slate",
-    light: ["#D5DAE3", "#C7CEDA"],
-    dark: ["#37404F", "#424C5D"],
+    light: ["#DDE2EB", "#C9D0DC"],
+    dark: ["#3F4A5C", "#56627A"],
   },
 };
 
 /** Pattern colours: `line` for thin strokes, `fill` for solid shapes. Tinted with the accent. */
-const getPatternInk = ({ mode, accent }) => ({
-  line: `${accent}${mode === "dark" ? "33" : "47"}`,
-  fill: `${accent}${mode === "dark" ? "12" : "1A"}`,
-});
+const getPatternInk = ({ mode, accent }) => {
+  if (mode === "dark") return { line: `${accent}33`, fill: `${accent}12` };
+  // A near-black accent (Mono) reads far stronger than a coloured one at the same alpha
+  const isNearBlack = luminance(accent) < 0.02;
+  return {
+    line: `${accent}${isNearBlack ? "24" : "47"}`,
+    fill: `${accent}${isNearBlack ? "0F" : "1A"}`,
+  };
+};
 
-/** A wallpaper drawn from one CSS recipe. */
+/** A wallpaper drawn from one CSS recipe, laid over the theme's aurora. */
 const pattern = (label, build) => ({ label, build });
 
 const dot = (color, radius, position, tile) =>
@@ -56,25 +80,65 @@ const ring = (color, radius) =>
   `transparent ${radius - 0.5}px, ${color} ${radius}px ${radius + 1}px, transparent ${radius + 1.5}px`;
 const stripes = (angle, color, gap) =>
   `repeating-linear-gradient(${angle}deg, ${color} 0 1px, transparent 1px ${gap}px)`;
-const gradient = (from, to) => `linear-gradient(160deg, ${from}, ${to})`;
 
 /** Background of pages and panes, from a theme's `gradient`. */
 const baseGradient = (stops) => `linear-gradient(160deg, ${stops.join(", ")})`;
 
-/** The conversation area: two soft lights over the theme's gradient. `scale` fits it into small samples. */
-export const chatGlow = ({ glow, gradient }, scale = 1) => {
-  const light = (width, height, position, color) =>
-    `radial-gradient(${width * scale}px ${height * scale}px at ${position}, ${color}, transparent 70%)`;
-  return [
-    light(620, 460, "100% 0%", glow[0]),
-    light(560, 420, "0% 100%", glow[1]),
-    baseGradient(gradient),
-  ].join(", ");
+/** Fine film grain, light on dark and dark on light, so large gradients look rich instead of flat. */
+const grainTile = (mode) => {
+  const [ink, alpha] = mode === "dark" ? [1, 0.07] : [0, 0.045];
+  const svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>" +
+    "<filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/>" +
+    `<feColorMatrix values='0 0 0 0 ${ink} 0 0 0 0 ${ink} 0 0 0 0 ${ink} 0 0 0 ${alpha} 0'/></filter>` +
+    "<rect width='100%' height='100%' filter='url(#g)'/></svg>";
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 180px 180px`;
 };
 
-/** Chat backgrounds. Read them with `getWallpaper`. The key is what gets saved. */
+/** A soft light: an ellipse of `color`, sized in % of the box, fading out from `position`. */
+const light = (width, height, position, color) =>
+  `radial-gradient(${width}% ${height}% at ${position}, ${color}, transparent 72%)`;
+
+/** Where the three lights of an aurora sit, and how far they reach. */
+export const AURORA_LIGHTS = [
+  { width: 85, height: 95, position: "100% 0%" },
+  { width: 80, height: 90, position: "0% 100%" },
+  { width: 55, height: 60, position: "12% 8%" },
+];
+
+/**
+ * The app's background: three soft lights and a fine grain over the theme's gradient.
+ * `fixed` pins it to the window, so side-by-side panes share one continuous canvas.
+ * The lights are sized in %, so the same look fits a phone, a wide screen or a small sample.
+ */
+export const aurora = ({ mode, glow, gradient }, { fixed = false } = {}) => {
+  const layers = [
+    grainTile(mode),
+    ...AURORA_LIGHTS.map(({ width, height, position }, i) =>
+      light(width, height, position, glow[i]),
+    ),
+    baseGradient(gradient),
+  ];
+  return layers.map((layer) => (fixed ? `${layer} fixed` : layer)).join(", ");
+};
+
+/** A ready-made scene: its own gradient and lights, with the same grain as the aurora. */
+const scene = (label, looks) => ({
+  label,
+  ...Object.fromEntries(
+    Object.entries(looks).map(([mode, { gradient, glow }]) => [
+      mode,
+      aurora({ mode, glow, gradient }),
+    ]),
+  ),
+});
+
+/**
+ * Chat backgrounds. Read them with `getWallpaper`. The key is what gets saved.
+ * "default" and the patterns are see-through, so the theme's aurora shows behind them.
+ */
 export const wallpapers = {
-  default: { label: "Default", build: (_ink, tokens) => chatGlow(tokens) },
+  default: { label: "Aurora", build: () => "transparent" },
   dots: pattern("Dots", ({ line }) => dot(line, 1.2, "0 0", 20)),
   polka: pattern("Polka", ({ fill }) =>
     [dot(fill, 5, "0 0", 36), dot(fill, 5, "18px 18px", 36)].join(", "),
@@ -116,26 +180,30 @@ export const wallpapers = {
       )
       .join(", "),
   ),
-  sky: {
-    label: "Sky",
-    light: gradient("#DCEBFA", "#C3DAF2"),
-    dark: gradient("#13233A", "#1B3350"),
-  },
-  meadow: {
-    label: "Meadow",
-    light: gradient("#E0F2E4", "#C6E4D0"),
-    dark: gradient("#12291F", "#1B3B2D"),
-  },
-  blush: {
-    label: "Blush",
-    light: gradient("#FBE6EC", "#F3CFDB"),
-    dark: gradient("#2E1524", "#452036"),
-  },
-  sand: {
-    label: "Sand",
-    light: gradient("#F8EEDD", "#EEDDC0"),
-    dark: gradient("#2A2117", "#3D3021"),
-  },
+  nebula: scene("Nebula", {
+    light: { gradient: ["#F1ECFE", "#E9E4FC", "#E6EAFB"], glow: ["rgba(167,139,250,0.34)", "rgba(244,114,182,0.22)", "rgba(56,189,248,0.18)"] },
+    dark: { gradient: ["#130F34", "#1E1444", "#261854"], glow: ["rgba(139,92,246,0.40)", "rgba(236,72,153,0.24)", "rgba(56,189,248,0.16)"] },
+  }),
+  sky: scene("Sky", {
+    light: { gradient: ["#E6F2FE", "#D7E8FA", "#D0E4F7"], glow: ["rgba(96,165,250,0.30)", "rgba(34,211,238,0.22)", "rgba(255,255,255,0.50)"] },
+    dark: { gradient: ["#0E2345", "#142E57", "#183461"], glow: ["rgba(56,140,255,0.34)", "rgba(34,211,238,0.18)", "rgba(147,197,253,0.10)"] },
+  }),
+  meadow: scene("Meadow", {
+    light: { gradient: ["#EAF7EE", "#DDF0E3", "#D4ECDC"], glow: ["rgba(74,222,128,0.26)", "rgba(190,242,100,0.24)", "rgba(255,255,255,0.45)"] },
+    dark: { gradient: ["#0E3022", "#133D2D", "#174735"], glow: ["rgba(52,211,153,0.28)", "rgba(163,230,53,0.14)", "rgba(45,212,191,0.10)"] },
+  }),
+  blush: scene("Blush", {
+    light: { gradient: ["#FEEFF4", "#FAE2EA", "#F6DCE8"], glow: ["rgba(244,114,182,0.26)", "rgba(192,132,252,0.18)", "rgba(255,255,255,0.45)"] },
+    dark: { gradient: ["#321227", "#3F1733", "#4B1B3D"], glow: ["rgba(244,114,182,0.28)", "rgba(168,85,247,0.20)", "rgba(251,146,60,0.08)"] },
+  }),
+  sunrise: scene("Sunrise", {
+    light: { gradient: ["#FFF2EA", "#FEE9DC", "#FDE7D4"], glow: ["rgba(251,146,60,0.30)", "rgba(251,113,133,0.22)", "rgba(253,224,71,0.24)"] },
+    dark: { gradient: ["#2E1714", "#3C1D17", "#462419"], glow: ["rgba(249,115,22,0.30)", "rgba(244,63,94,0.20)", "rgba(250,204,21,0.10)"] },
+  }),
+  sand: scene("Sand", {
+    light: { gradient: ["#FCF4E6", "#F6EAD3", "#F1E2C8"], glow: ["rgba(251,191,36,0.24)", "rgba(234,88,12,0.12)", "rgba(255,255,255,0.45)"] },
+    dark: { gradient: ["#2D2215", "#3A2C1C", "#443423"], glow: ["rgba(251,191,36,0.20)", "rgba(234,88,12,0.14)", "rgba(254,240,138,0.06)"] },
+  }),
 };
 
 /** Corner radius (px) of every box in the app. In sx, `borderRadius: 1` gives this value. */
@@ -192,7 +260,9 @@ const darkSurfaces = {
   onError: "#3B0907",
   success: "#8BDDA9",
   warning: "#FFCC80",
-  inBubbleShadow: "none",
+  // A faint edge keeps received messages apart from wallpapers close to their colour
+  inBubbleShadow:
+    "0 1px 2px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.07)",
   // Shadows need more weight to show on a dark background
   shadow: (opacity) => `rgba(0,0,0,${Math.min(1, opacity * 2)})`,
 };
@@ -229,10 +299,30 @@ const getReadTick = (bubble) => {
   );
 };
 
-/** Text on the fixed chat colours. "Match accent" brings its own. */
-const chatColorText = {
-  light: { outText: "#17171D", outMuted: "#3F3F4A" },
-  dark: { outText: "#F5F5F7", outMuted: "#DADADF" },
+/** Mixes two #RRGGBB colours: `amount` 0 gives `from`, 1 gives `to`. */
+const mixHex = (from, to, amount) => {
+  const parse = (hex) => hex.match(/\w\w/g).map((pair) => Number.parseInt(pair, 16));
+  const [a, b] = [parse(from), parse(to)];
+  return `#${a
+    .map((c, i) => Math.round(c + (b[i] - c) * amount).toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`;
+};
+
+/**
+ * Text and time colours for a chosen chat colour: dark text on light bubbles, white on dark ones,
+ * and a time colour faded toward the bubble only as far as it still reads (4.5:1, WCAG AA).
+ */
+const getChatColorText = (bubble) => {
+  const worst = (color) => Math.min(...bubble.map((stop) => contrast(color, stop)));
+  const outText = worst("#FFFFFF") >= worst("#15151B") ? "#FFFFFF" : "#15151B";
+  let outMuted = outText;
+  for (let amount = 0.05; amount <= 0.4; amount += 0.05) {
+    const candidate = mixHex(outText, bubble[0], amount);
+    if (worst(candidate) < 4.6) break;
+    outMuted = candidate;
+  }
+  return { outText, outMuted };
 };
 
 const CHOICES = {
@@ -251,10 +341,21 @@ export const keepKnownChoices = (appearance, defaults) => {
   return known;
 };
 
-/** CSS `background` of a wallpaper. */
+/** CSS `background` of a wallpaper. See-through ones show the aurora of the pane behind them. */
 export const getWallpaper = (key, tokens) =>
   wallpapers[key].build?.(getPatternInk(tokens), tokens) ??
   wallpapers[key][tokens.mode];
+
+/** A wallpaper on its own, for samples: see-through ones get a small aurora underneath. */
+export const getWallpaperSample = (key, tokens) =>
+  [getWallpaper(key, tokens), aurora(tokens)]
+    .filter((layer) => layer !== "transparent")
+    .join(", ");
+
+/** How much of the panel colour covers the aurora in the sidebar. */
+export const SIDEBAR_FROST = { dark: 0.68, light: 0.6 };
+const frost = (panel, isDark) =>
+  `color-mix(in srgb, ${panel} ${SIDEBAR_FROST[isDark ? "dark" : "light"] * 100}%, transparent)`;
 
 /** Every colour for one combination of appearance settings. `mode` is "light" or "dark". */
 export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
@@ -269,14 +370,19 @@ export const createTokens = ({ mode, theme, accent, chatColor, wallpaper }) => {
     ...surfaces,
     ...palette,
     bg: palette.gradient[0],
-    base: baseGradient(palette.gradient),
+    base: aurora({ ...palette, mode }, { fixed: true }), // pinned to the window, so panes line up
+    baseLocal: aurora({ ...palette, mode }), // for boxes that stand alone, such as previews
+    // The chat list and rail: the same aurora, frosted with the panel colour
+    sidebar: `linear-gradient(${frost(palette.panel, isDark)}, ${frost(palette.panel, isDark)}) fixed, ${aurora({ ...palette, mode }, { fixed: true })}`,
     bar: `color-mix(in srgb, ${palette.panel} 70%, transparent)`, // headers and bars over `base`
     surface: isDark ? palette.field : palette.panel, // cards, tiles and chips
     paper: palette.inBubble, // menus, dialogs and popovers
     outBubble,
     readTick: getReadTick(outBubble), // read ticks on sent messages
+    // Soft chat colours could fade into a wallpaper of the same hue; a faint edge keeps them apart
+    outBubbleEdge: !isDark && chosenBubble ? "inset 0 0 0 1px rgba(16,16,24,0.09)" : null,
     ...(chosenBubble
-      ? chatColorText[mode]
+      ? getChatColorText(chosenBubble)
       : { outText: palette.onFill, outMuted: palette.onFillMuted }),
     wallpaper: getWallpaper(wallpaper, { ...palette, mode }),
     accentSoft: `${palette.accent}${softAlpha}`,

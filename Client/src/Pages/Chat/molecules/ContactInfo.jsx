@@ -275,26 +275,31 @@ export default function ContactInfo({
 
               {/* People found through New chat have no email or phone until a chat exists */}
               {!isGroup && (contact.about || contact.email || contact.createdAt) && (
-                <Box sx={{ ...cardSx, p: 2 }}>
-                  <Typography
-                    sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
-                  >
-                    About
-                  </Typography>
-                  {[contact.about, contact.email, contact.phone]
-                    .filter(Boolean)
-                    .map((detail) => (
-                      <Typography
-                        key={detail}
-                        sx={{
-                          mb: 0.5,
-                          fontSize: 14.5,
-                          fontWeight: 600,
-                          overflowWrap: "anywhere",
-                        }}
-                      >
-                        {detail}
-                      </Typography>
+                <Box sx={{ ...cardSx, p: 2, display: "flex", flexDirection: "column", gap: 1.25 }}>
+                  {/* Each detail under its own label, so an email is never read as the about text */}
+                  {[
+                    ["About", contact.about],
+                    ["Email", contact.email],
+                    ["Phone", contact.phone],
+                  ]
+                    .filter(([, detail]) => detail)
+                    .map(([label, detail]) => (
+                      <Box key={label}>
+                        <Typography
+                          sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}
+                        >
+                          {label}
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontSize: 14.5,
+                            fontWeight: 600,
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {detail}
+                        </Typography>
+                      </Box>
                     ))}
                   {contact.createdAt && (
                     <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>

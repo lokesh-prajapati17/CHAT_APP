@@ -135,7 +135,7 @@ export function BottomNav() {
         pb: "max(4px, env(safe-area-inset-bottom))",
         borderTop: 1,
         borderColor: "divider",
-        bgcolor: "chat.panel",
+        bgcolor: "chat.bar",
       }}
     >
       {[...NAV_ITEMS, SETTINGS_ITEM].map(({ label, Icon, ...item }) => (
