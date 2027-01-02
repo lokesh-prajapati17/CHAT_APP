@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import {
@@ -21,11 +20,10 @@ import {
   CloseIcon,
   SearchIcon,
   StarIcon,
-  TimerIcon,
+  TrashIcon,
 } from "@/Components/atoms/Icons";
 import { PaneHeader } from "@/Components/common";
 import { entrances, SHOWN } from "@/theme/motion";
-import { comingSoon } from "@/utils/comingSoon";
 import {
   formatDay,
   formatListTime,
@@ -46,7 +44,7 @@ import MessageAttachment from "./MessageAttachment";
 import SharedContent from "./SharedContent";
 
 const TITLES = {
-  info: "Contact Info",
+  info: "Contact info",
   groupInfo: "Group info",
   shared: "Media, links and docs",
   add: "Add members",
@@ -136,6 +134,25 @@ function InfoRow({ Icon, label, value, ...props }) {
   );
 }
 
+/** An action that cannot be undone; it asks first. */
+function DangerRow({ Icon, label, ...props }) {
+  return (
+    <ButtonBase
+      {...props}
+      sx={{
+        ...rowSx,
+        color: "error.main",
+        "&.Mui-disabled": { opacity: 0.5 },
+      }}
+    >
+      <Icon sx={{ fontSize: 20 }} />
+      <Typography component="span" sx={labelSx}>
+        {label}
+      </Typography>
+    </ButtonBase>
+  );
+}
+
 /**
  * Details of the person or group in the open chat. Takes its own column and narrows the
  * chat; with `overlay` it covers the chat instead, for screens without room for both.
@@ -150,11 +167,13 @@ export default function ContactInfo({
   onOpenChat,
   onJump,
   onSearch,
+  onClearChat,
   onClose,
 }) {
   const [starredOpen, setStarredOpen] = useState(false);
   const [screen, setScreen] = useState("info"); // or "shared", "add"
   const leaving = useOverlay();
+  const clearing = useOverlay();
   const isGroup = Boolean(contact.isGroup);
   const shared = useMemo(() => getSharedContent(messages), [messages]);
   const sharedCount =
@@ -426,29 +445,6 @@ export default function ContactInfo({
                     </ButtonBase>
                   ))}
                 </Expand>
-                <Box
-                  component="label"
-                  sx={{
-                    ...rowSx,
-                    boxSizing: "border-box",
-                    pr: 1,
-                    cursor: "pointer",
-                  }}
-                >
-                  <Typography component="span" sx={labelSx}>
-                    Mute notifications
-                  </Typography>
-                  <Switch
-                    checked={false}
-                    onChange={comingSoon("Mute notifications")}
-                  />
-                </Box>
-                <InfoRow
-                  Icon={TimerIcon}
-                  label="Disappearing messages"
-                  value="Off"
-                  onClick={comingSoon("Disappearing messages")}
-                />
               </Box>
 
               {isGroup && (
@@ -467,23 +463,37 @@ export default function ContactInfo({
                       onChange={(settings) => groupActions.update({ settings })}
                     />
                   )}
-                  <Box sx={cardSx}>
-                    <ButtonBase
-                      onClick={() => leaving.show(true)}
-                      sx={{ ...rowSx, color: "error.main" }}
-                    >
-                      <Logout sx={{ fontSize: 20 }} />
-                      <Typography component="span" sx={labelSx}>
-                        Exit group
-                      </Typography>
-                    </ButtonBase>
-                  </Box>
                 </>
               )}
+
+              <Box sx={listCardSx}>
+                <DangerRow
+                  Icon={TrashIcon}
+                  label="Clear chat"
+                  disabled={!messages.length}
+                  onClick={() => clearing.show(true)}
+                />
+                {isGroup && (
+                  <DangerRow
+                    Icon={Logout}
+                    label="Exit group"
+                    onClick={() => leaving.show(true)}
+                  />
+                )}
+              </Box>
             </Stack>
           )}
         </SwapPane>
       </Box>
+      {clearing.value && (
+        <ConfirmDialog
+          title="Clear this chat?"
+          text={`All messages, starred ones too, are removed for you. ${isGroup ? "Other members" : getDisplayName(contact)} will still see them.`}
+          confirmLabel="Clear chat"
+          onConfirm={onClearChat}
+          {...clearing.props}
+        />
+      )}
       {leaving.value && (
         <ConfirmDialog
           title={`Exit "${getDisplayName(contact)}"?`}

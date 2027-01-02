@@ -15,7 +15,7 @@ export const SOCKET_EVENTS = {
   TYPING: "typing",
 };
 
-export const JUMP_PAGE_SIZE = 100; // older messages loaded at once to reach a pinned or quoted one
+export const JUMP_PAGE_SIZE = 100; // older messages loaded at once for a search, or to reach a pinned or quoted one
 
 // Typing: re-sent this often while it goes on, stopped after this long without a key,
 // and dropped by the receiver after this long without hearing it again.
@@ -39,6 +39,5 @@ export const SEARCH_DELAY_MS = 300;
 export const CHAT_FILTERS = [
   { key: "all", label: "All", emptyText: "No chats yet. Tap + to start one." },
   { key: "unread", label: "Unread", emptyText: "You're all caught up" },
-  { key: "favourites", label: "Favourites", emptyText: "Favourites are coming soon" },
   { key: "groups", label: "Groups", emptyText: "No groups yet. Tap + to create one." },
 ];

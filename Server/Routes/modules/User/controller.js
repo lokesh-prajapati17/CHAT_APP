@@ -12,8 +12,7 @@ const SEARCH_FIELDS = "fullName username avatarImage about createdAt";
 const CHAT_FIELDS = `${SEARCH_FIELDS} email phone`;
 const PROFILE_FIELDS = ["fullName", "username", "email", "about", "phone"];
 const USER_SEARCH_LIMIT = 20;
-const CHAT_FILTERS = ["all", "unread", "favourites", "groups"];
-const UNAVAILABLE_FILTERS = ["favourites"]; // not built yet, so always empty
+const CHAT_FILTERS = ["all", "unread", "groups"];
 
 /** Filter for users whose name or username contains the `search` of a request. Empty matches everyone. */
 const matchesSearch = (value) => {
@@ -58,14 +57,14 @@ export const getChats = async (req, res) => {
   const { search, filter = "all" } = req.query;
   if (!CHAT_FILTERS.includes(filter))
     throw ApiError.badRequest(`filter must be one of: ${CHAT_FILTERS.join(", ")}`);
-  if (UNAVAILABLE_FILTERS.includes(filter)) return sendResponse(res, { data: [] });
 
   const unreadOnly = filter === "unread";
   const [people, groups] = await Promise.all([
     filter === "groups" ? [] : getPersonChats(req.userId, search, unreadOnly),
     getGroupChats(req.userId, search, unreadOnly),
   ]);
-  const lastAt = (chat) => new Date(chat.lastMessage?.createdAt ?? chat.createdAt);
+  const lastAt = (chat) =>
+    new Date(chat.lastMessage?.createdAt ?? chat.lastActivityAt ?? chat.createdAt);
   const data = [...people, ...groups].sort((a, b) => lastAt(b) - lastAt(a));
   sendResponse(res, { data });
 };

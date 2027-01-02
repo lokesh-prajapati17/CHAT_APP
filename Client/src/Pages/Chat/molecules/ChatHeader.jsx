@@ -1,4 +1,4 @@
-import Info from "@mui/icons-material/Info";
+import Info from "@mui/icons-material/InfoOutlined";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
@@ -48,7 +48,7 @@ export default function ChatHeader({
           borderRadius: 1,
         }}
       >
-        <UserAvatar user={contact} />
+        <UserAvatar user={contact} online={online} />
         <Box
           sx={[
             { flex: 1, minWidth: 0, maxWidth: 460, px: "18px", py: "6px" },
@@ -73,9 +73,8 @@ export default function ChatHeader({
           </Typography>
         </Box>
       </ButtonBase>
-      <Box sx={{ display: "flex", gap: { xs: 0, md: 0.5 } }}>
+      <Box sx={{ display: "flex", gap: 0.5 }}>
         <IconButton
-          edge="end"
           aria-label="Search in chat"
           aria-pressed={searchOpen}
           onClick={onToggleSearch}
@@ -88,7 +87,7 @@ export default function ChatHeader({
         >
           <SearchIcon sx={{ fontSize: 20 }} />
         </IconButton>
-        <IconButton edge="end" aria-label="Contact info" onClick={onToggleInfo}>
+        <IconButton aria-label="Contact info" onClick={onToggleInfo}>
           <Info sx={{ fontSize: 20 }} />
         </IconButton>
       </Box>

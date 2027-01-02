@@ -10,9 +10,11 @@ import {
 import { flushSync } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { Expand } from "@/Components/atoms";
@@ -22,6 +24,7 @@ import useOverlay from "@/hooks/useOverlay";
 import toastService from "@/services/toastService";
 import { getAttachments } from "@/utils/helpers";
 import ChatHeader from "./ChatHeader";
+import ConfirmDialog from "./ConfirmDialog";
 import ContactInfo from "./ContactInfo";
 import DeleteDialog from "./DeleteDialog";
 import DropOverlay from "./DropOverlay";
@@ -30,6 +33,7 @@ import MessageList from "./MessageList";
 import MessageMenu from "./MessageMenu";
 import PinnedBar from "./PinnedBar";
 import QuotedMessage from "./QuotedMessage";
+import { JUMP_PAGE_SIZE } from "../Services/constants";
 import { getReadUpTo, isAllowed } from "../utils/groups";
 
 // The editor is large: it downloads in the background, so the chat list does not wait for it.
@@ -65,6 +69,7 @@ export default function ChatWindow({
   onReact,
   onToggleStar,
   onDelete,
+  onClearChat,
   onTogglePin,
   onTyping,
   onBack,
@@ -75,6 +80,8 @@ export default function ChatWindow({
   const [replyToId, setReplyToId] = useState(null);
   const forwarding = useOverlay(); // of a message
   const deleting = useOverlay(); // of a message
+  const unpinning = useOverlay(); // of a message id
+  const [searchingOlder, setSearchingOlder] = useState(false);
   // Looked up, so the reply ends if that message is deleted
   const replyTo = messages.find(
     ({ _id, deleted }) => _id === replyToId && !deleted,
@@ -85,6 +92,12 @@ export default function ChatWindow({
   const isWide = useMediaQuery((theme) => theme.breakpoints.up("lg"));
   const searchOpen = search !== null;
   const toggleSearch = () => setSearch(searchOpen ? null : "");
+
+  const searchOlder = async () => {
+    setSearchingOlder(true);
+    await onLoadOlder(undefined, JUMP_PAGE_SIZE);
+    setSearchingOlder(false);
+  };
 
   const searchFromInfo = () => {
     if (!isWide) setInfoOpen(false);
@@ -187,7 +200,7 @@ export default function ChatWindow({
             pinned={pinnedMessages}
             {...people}
             onJump={jumpTo}
-            onUnpin={(messageId) => onTogglePin(messageId, false)}
+            onUnpin={unpinning.show}
           />
         </Expand>
         <Expand open={searchOpen}>
@@ -210,9 +223,33 @@ export default function ChatWindow({
               onKeyDown={(e) => e.key === "Escape" && toggleSearch()}
               slotProps={{ htmlInput: { "aria-label": "Search in this chat" } }}
             />
-            <IconButton onClick={toggleSearch}>
+            <IconButton aria-label="Close search" onClick={toggleSearch}>
               <CloseIcon />
             </IconButton>
+          </Box>
+        </Expand>
+        {/* Only loaded messages are searched, so say it and offer the rest */}
+        <Expand open={Boolean(term) && hasMore}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+              px: "18px",
+            }}
+          >
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              Searched the latest {messages.length} messages
+            </Typography>
+            <Button
+              size="small"
+              loading={searchingOlder}
+              onClick={searchOlder}
+              sx={{ flexShrink: 0 }}
+            >
+              Search older
+            </Button>
           </Box>
         </Expand>
         <MessageList
@@ -231,7 +268,9 @@ export default function ChatWindow({
           onJump={jumpTo}
           emptyText={
             term
-              ? "No messages match your search"
+              ? hasMore
+                ? "No match yet in the latest messages"
+                : "No messages match your search"
               : "No messages yet. Say hello! 👋"
           }
         />
@@ -311,6 +350,15 @@ export default function ChatWindow({
           {...forwarding.props}
         />
       )}
+      {unpinning.value && (
+        <ConfirmDialog
+          title="Unpin this message?"
+          text={`It will be unpinned for ${isGroup ? "everyone in the group" : "both of you"}. The message stays in the chat.`}
+          confirmLabel="Unpin"
+          onConfirm={() => onTogglePin(unpinning.value, false)}
+          {...unpinning.props}
+        />
+      )}
       {deleting.value && (
         <DeleteDialog
           message={deleting.value}
@@ -331,6 +379,7 @@ export default function ChatWindow({
             onOpenChat={onOpenChat}
             onJump={jumpTo}
             onSearch={searchFromInfo}
+            onClearChat={onClearChat}
             onClose={() => setInfoOpen(false)}
           />
         )}

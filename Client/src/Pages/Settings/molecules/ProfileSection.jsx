@@ -3,7 +3,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import { AppButton, FormTextField } from "@/Components/atoms";
+import { AppButton, FormTextField, Reveal } from "@/Components/atoms";
 import useAuth from "@/hooks/useAuth";
 import toastService from "@/services/toastService";
 import AvatarPicker from "@/Pages/User/molecules/AvatarPicker";
@@ -182,37 +182,38 @@ export default function ProfileSection() {
         </Box>
       </Card>
 
-      {/* Stays in view while the page scrolls */}
-      <Box
-        sx={[
-          {
-            position: "sticky",
-            bottom: 0,
-            zIndex: 2,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            p: 1.5,
-            borderRadius: 1,
-          },
-          (theme) => theme.glass.float,
-        ]}
-      >
-        <Typography
-          noWrap
-          variant="body2"
-          role="status"
-          sx={{ flex: 1, pl: 0.5, color: "text.secondary" }}
+      {/* Only there when something changed, and then in view while the page scrolls */}
+      {isDirty && (
+        <Reveal
+          from="below"
+          sx={[
+            {
+              position: "sticky",
+              bottom: 0,
+              zIndex: 2,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              p: 1.5,
+              borderRadius: 1,
+            },
+            (theme) => theme.glass.float,
+          ]}
         >
-          {isDirty ? "Unsaved changes" : "Everything is saved"}
-        </Typography>
-        <Button disabled={!isDirty} onClick={() => reset()}>
-          Discard
-        </Button>
-        <AppButton type="submit" loading={isSubmitting} disabled={!isDirty}>
-          Save changes
-        </AppButton>
-      </Box>
+          <Typography
+            noWrap
+            variant="body2"
+            role="status"
+            sx={{ flex: 1, pl: 0.5, color: "text.secondary" }}
+          >
+            Unsaved changes
+          </Typography>
+          <Button onClick={() => reset()}>Discard</Button>
+          <AppButton type="submit" loading={isSubmitting}>
+            Save changes
+          </AppButton>
+        </Reveal>
+      )}
     </Box>
   );
 }

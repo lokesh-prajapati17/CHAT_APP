@@ -19,18 +19,14 @@ export default function SplitLayout({
 }) {
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("md"));
 
-  const layout = (
+  return (
     <Box
-      sx={[
-        {
-          display: "flex",
-          height: "100%",
-          boxSizing: "border-box",
-          overflow: "clip",
-          background: (theme) => theme.palette.chat.base,
-        },
-        (theme) => theme.glass.appFrame,
-      ]}
+      sx={{
+        display: "flex",
+        height: "100%",
+        overflow: "clip",
+        background: (theme) => theme.palette.chat.base,
+      }}
     >
       {!isMobile && <NavRail />}
       {sidebar && (!isMobile || !showDetail) && (
@@ -70,17 +66,6 @@ export default function SplitLayout({
           </SwapPane>
         </Box>
       )}
-    </Box>
-  );
-
-  return (
-    <Box
-      sx={[
-        { height: "100%", boxSizing: "border-box" },
-        (theme) => theme.glass.page,
-      ]}
-    >
-      {layout}
     </Box>
   );
 }

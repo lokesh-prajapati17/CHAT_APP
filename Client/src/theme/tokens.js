@@ -287,6 +287,7 @@ export const sizes = {
 /** Colours that are the same in every theme of a mode. */
 const lightSurfaces = {
   line: "rgba(16,16,24,0.08)",
+  fieldLine: "rgba(16,16,24,0.45)", // edge of text fields: 3:1, so they look like fields
   edge: "rgba(255,255,255,0.9)", // the light edge of glass
   error: "#B3261E",
   onError: "#FFFFFF",
@@ -297,6 +298,7 @@ const lightSurfaces = {
 
 const darkSurfaces = {
   line: "rgba(255,255,255,0.09)",
+  fieldLine: "rgba(255,255,255,0.38)",
   edge: "rgba(255,255,255,0.14)", // the light edge of glass
   error: "#FFB4AB",
   onError: "#3B0907",

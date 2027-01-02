@@ -28,26 +28,6 @@ export function ChatIcon(props) {
   );
 }
 
-export function StatusIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <circle cx="12" cy="12" r="9" strokeDasharray="4 3" />
-      <circle cx="12" cy="12" r="4.5" />
-    </LineIcon>
-  );
-}
-
-export function CommunityIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
-      <circle cx="17" cy="9" r="2.5" />
-      <path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5" />
-    </LineIcon>
-  );
-}
-
 export function SettingsIcon(props) {
   return (
     <LineIcon {...props}>
@@ -139,16 +119,6 @@ export function AttachIcon(props) {
   );
 }
 
-export function MicIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
-      <path d="M12 17.5V21" />
-    </LineIcon>
-  );
-}
-
 export function SendIcon(props) {
   return (
     <LineIcon {...props}>
@@ -230,15 +200,6 @@ export function StarIcon(props) {
   return (
     <LineIcon {...props}>
       <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
-    </LineIcon>
-  );
-}
-
-export function TimerIcon(props) {
-  return (
-    <LineIcon {...props}>
-      <circle cx="12" cy="13.5" r="7.5" />
-      <path d="M12 9.5v4l2.5 1.5M9.5 2.5h5" />
     </LineIcon>
   );
 }

@@ -36,8 +36,8 @@ const getPreview = (chat, currentUserId) => {
   return `${firstName(getSenderName(lastMessage.sender, chat, currentUserId))}: ${text}`;
 };
 
-/** A person or a group in a list. `typers` are the ids of whoever is typing there. */
-function ContactItem({ contact, selected, typers, onSelect }) {
+/** A person or a group in a list. `online` is for people; `typers` are the ids of whoever is typing there. */
+function ContactItem({ contact, selected, online, typers, onSelect }) {
   const { sizes } = useTheme();
   const { user } = useAuth();
   const { lastMessage, unreadCount } = contact;
@@ -52,7 +52,7 @@ function ContactItem({ contact, selected, typers, onSelect }) {
       onClick={() => onSelect(contact)}
       sx={{ gap: (theme) => theme.space.edge }}
     >
-      <UserAvatar user={contact} size={sizes.avatar.md} />
+      <UserAvatar user={contact} size={sizes.avatar.md} online={online} />
       <Box
         sx={{
           flex: 1,
@@ -84,8 +84,12 @@ function ContactItem({ contact, selected, typers, onSelect }) {
             noWrap
             sx={{
               fontSize: 13.5,
-              color: typing ? "primary.main" : "text.secondary",
-              fontWeight: typing ? 600 : undefined,
+              color: typing
+                ? "primary.main"
+                : unreadCount
+                  ? "text.primary"
+                  : "text.secondary",
+              fontWeight: typing || unreadCount ? 700 : undefined,
             }}
           >
             {preview}

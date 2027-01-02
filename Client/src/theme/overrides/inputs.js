@@ -39,7 +39,7 @@ const inputs = (t) => {
           borderRadius: radius,
           backgroundColor: t.field,
           transition: "background-color .2s, box-shadow .2s",
-          [outline]: { borderColor: t.line },
+          [outline]: { borderColor: t.fieldLine },
 
           "&.MuiInputBase-sizeSmall": { minHeight: sizes.control },
           "&.MuiInputBase-multiline": {

@@ -15,7 +15,7 @@ Built with **MongoDB, Express 5, React 19 (Vite) and Node**, using **MUI** for t
 ## Features
 
 - **Chats:** one-to-one and group chats, read ticks, typing indicator, online status, unread counts, and older messages that load as you scroll.
-- **Messages:** text formatting and lists, replies, emoji reactions, forward, star, pin, and delete for you or for everyone.
+- **Messages:** text formatting and lists, replies, emoji reactions, forward, star, pin, delete for you or for everyone, and clear a whole chat for yourself.
 - **Files:** up to 10 photos, videos or files in one message, drag and drop, and previews for documents, spreadsheets, slides, audio and ZIP files.
 - **Groups:** owner, admin and member roles, notices in the chat, and settings for who can send messages, edit the group and add members.
 - **Finding things:** search chats and messages, filter by unread or groups, and see everything shared in a chat under media, links and docs.
@@ -124,7 +124,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | PUT    | `/api/users/me/avatar`           | multipart, field `image`           |
 | DELETE | `/api/users/me/avatar`           | removes the photo                  |
 | PUT    | `/api/users/me/settings`         | `{ appearance: { mode?, theme?, accent?, chatColor?, wallpaper? } }` |
-| GET    | `/api/users/me/chats`            | `?search=&filter=` (`all`, `unread`, `favourites`, `groups`): people already chatted with and your groups, newest first. `favourites` is not built yet and is always empty |
+| GET    | `/api/users/me/chats`            | `?search=&filter=` (`all`, `unread`, `groups`): people already chatted with and your groups, newest first |
 | GET    | `/api/users/me/contacts`         | `?search=` (people to chat with)   |
 | GET    | `/api/messages`                  | `?contactId=&before=&limit=`: one page, oldest first (30 by default, up to 100). `before` is a message id and gives the messages sent before it. Returns `{ messages, hasMore }`, and `pinned` on the first page |
 | POST   | `/api/messages`                  | `{ to, text, formats?, replyTo? }` (`formats`: `[{ mark, from, to }]`, positions in the text); to attach files: multipart, field `files` (up to 10 in one message, 50 MB each, text optional) |
@@ -133,6 +133,7 @@ Every response has the same shape: `{ success, message, data }`. Errors return `
 | PUT    | `/api/messages/:id/reaction`     | `{ emoji }` (`null` removes it)    |
 | PUT    | `/api/messages/:id/star`         | `{ starred }`                      |
 | PUT    | `/api/messages/:id/pin`          | `{ pinned }`: shared by everyone in the chat, up to 3 (one more unpins the oldest) |
+| DELETE | `/api/messages`                  | `?contactId=`: clears the chat, only for you. Returns `{ clearedAt }` |
 | DELETE | `/api/messages/:id`              | `?everyone=true` (own messages, first 5 minutes); without it, only for you |
 | POST   | `/api/groups`                    | multipart: `name`, `description?`, `members` (JSON list of user ids), `image?` |
 | PUT    | `/api/groups/:id`                | `{ name?, description?, settings?: { editInfo?, sendMessages?, addMembers? } }` (each setting: `all` or `admins`; only admins change settings) |
@@ -184,7 +185,7 @@ Client/src/
 │   └── socketService.js
 ├── theme/                  # MUI theme: palettes.js (colours), glass.js (panels, frame),
 │                           # tokens.js, motion.js, overrides/ (MUI components)
-├── utils/                  # storage, helpers, settings, comingSoon, viewTransition
+├── utils/                  # storage, helpers, settings, viewTransition
 ├── Components/
 │   ├── atoms/              # AppButton, FormTextField, UserAvatar, SearchField, Icons, Loader, Logo, ...
 │   └── common/             # MainLayout, SplitLayout, NavRail, OptionPicker, ImagePicker, route guards, ...
@@ -249,5 +250,4 @@ await ApiServices.callFormdataPut("/users/me/avatar", { image: file });
 
 ## Notes / next steps
 
-- Shown in the app as "coming soon": Status, Communities, voice messages, the Favourites filter, muting notifications and disappearing messages.
 - Forgot password and email verification are not built yet; both need an email provider.

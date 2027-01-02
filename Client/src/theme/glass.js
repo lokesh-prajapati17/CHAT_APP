@@ -1,5 +1,5 @@
 /**
- * The glass look: a framed app with see-through panels, light edges and one bright colour for
+ * The glass look: see-through panels, light edges and one bright colour for
  * buttons. Each part is a set of styles, used in sx as `(theme) => theme.glass.rail`.
  * Radii are strings in px: `borderRadius: 14` in sx would be 14 times the theme's radius.
  */
@@ -10,8 +10,6 @@ const blur = (radius) => ({
   backdropFilter: `blur(${radius}px) saturate(1.4)`,
   WebkitBackdropFilter: `blur(${radius}px) saturate(1.4)`,
 });
-
-const DESKTOP = "@media (min-width: 900px)"; // breakpoint "md"
 
 const createGlass = (t) => {
   const isDark = t.mode === "dark";
@@ -46,9 +44,7 @@ const createGlass = (t) => {
   };
 
   return {
-    // Around the app: a tinted page and a frame. Phones use the full screen.
-    page: { [DESKTOP]: { p: "8px", background: t.pageBackground } },
-    appFrame: { [DESKTOP]: frame },
+    // Around the login and register card
     frame,
 
     // Navigation
@@ -74,7 +70,7 @@ const createGlass = (t) => {
     // Messages
     bubbleIn: {
       background: mix(t.inBubble, isDark ? 88 : 80), // solid enough to hide wallpaper lines
-      border: `1px solid ${line}`,
+      border: `1px solid ${isDark ? line : mix(t.muted, 32)}`, // soft, so the text stands out
     },
     composer: {
       borderRadius: "18px",

@@ -332,6 +332,19 @@ export const pinMessage = async (req, res) => {
   sendResponse(res, { data: { pinned: await getPinned(userId, chatFilter) } });
 };
 
+// DELETE /api/messages?contactId=   (contactId: a person's or a group's id)
+// Clears the chat for the signed-in user only. Messages sent after `clearedAt` stay.
+export const clearChat = async (req, res) => {
+  const { userId } = req;
+  const { filter } = await resolveChat(userId, req.query.contactId);
+  const clearedAt = new Date();
+  await Message.updateMany(
+    { ...filter, createdAt: { $lte: clearedAt }, deletedFor: { $ne: userId } },
+    { $addToSet: { deletedFor: userId } },
+  );
+  sendResponse(res, { message: "Chat cleared", data: { clearedAt } });
+};
+
 // DELETE /api/messages/:id   ?everyone=true
 // Without `everyone` the message is only hidden from the signed-in user.
 export const deleteMessage = async (req, res) => {

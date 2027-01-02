@@ -13,7 +13,9 @@ import {
   TickIcon,
 } from "@/Components/atoms/Icons";
 import { formatTime, getAttachments, getMessageText } from "@/utils/helpers";
+import useLongPress from "@/hooks/useLongPress";
 import { transitions } from "@/theme/motion";
+import { getPersonColor } from "@/theme/personColor";
 import { bubbleRadius, fillGradient } from "@/theme/tokens";
 import FormattedText from "./FormattedText";
 import MessageAttachments from "./MessageAttachments";
@@ -37,6 +39,7 @@ const getBubbleStyle =
 /**
  * `grouped` moves the bubble closer to the one above, from the same sender.
  * `author` names the sender above the text, in groups. `read` shows the two green ticks.
+ * The menu opens from the arrow, with a right click or by holding a finger on the bubble.
  * Without `onOpenMenu` the bubble is only for show, as in previews.
  */
 function MessageBubble({
@@ -54,6 +57,9 @@ function MessageBubble({
 }) {
   const { replyTo, reactions = [] } = message;
   const attachments = getAttachments(message);
+  const longPress = useLongPress(
+    onOpenMenu && ((anchorEl) => onOpenMenu({ message, anchorEl })),
+  );
   // Loaded history uses a plain Box: animating every row would be slow.
   const Row = message.isNew ? Reveal : Box;
   const mutedColor = fromSelf ? "chat.outMuted" : "text.secondary";
@@ -75,9 +81,15 @@ function MessageBubble({
       }}
     >
       <Box
+        {...longPress}
         sx={[
           {
             position: "relative",
+            // Holding a finger on it opens the menu (with Copy) instead of selecting text
+            "@media (hover: none)": {
+              WebkitTouchCallout: "none",
+              userSelect: "none",
+            },
             minWidth: 0,
             maxWidth: { xs: "85%", md: "min(64%, 560px)" },
             px: 1.5,
@@ -92,7 +104,8 @@ function MessageBubble({
             sx={{
               fontSize: 12.5,
               fontWeight: 800,
-              color: "primary.main",
+              color: (theme) =>
+                getPersonColor(message.sender).getName(theme.palette.mode),
               lineHeight: 1.5,
             }}
           >
@@ -125,6 +138,15 @@ function MessageBubble({
           />
         )}
         {attachments.length > 0 && <MessageAttachments attachments={attachments} />}
+        {/* The time follows a short text on its line, and goes below a long one */}
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            columnGap: 1.25,
+          }}
+        >
         {(message.text || message.deleted) && (
           <Typography
             sx={{
@@ -154,6 +176,7 @@ function MessageBubble({
             justifyContent: "flex-end",
             gap: 0.5,
             mt: 0.25,
+            ml: "auto",
             color: mutedColor,
           }}
         >
@@ -176,6 +199,7 @@ function MessageBubble({
               <TickIcon titleAccess="Sent" sx={{ color: "chat.outMuted" }} />
             ))}
         </Typography>
+        </Box>
         {reactions.length > 0 && (
           <MessageReactions
             reactions={reactions}
@@ -202,6 +226,7 @@ function MessageBubble({
             flexShrink: 0,
             width: 32,
             height: 32,
+            opacity: 0.45, // quiet on touch screens, where it always shows
             "@media (hover: hover)": { opacity: 0 },
           }}
         >

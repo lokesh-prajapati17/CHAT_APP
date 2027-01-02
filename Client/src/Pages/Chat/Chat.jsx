@@ -1,5 +1,6 @@
 import ForumIcon from "@mui/icons-material/ForumOutlined";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { AppButton } from "@/Components/atoms";
 import { EmptyState, SplitLayout } from "@/Components/common";
 import { getDisplayName } from "@/utils/helpers";
 import ChatWindow from "./molecules/ChatWindow";
@@ -24,6 +25,7 @@ export default function Chat() {
           onQueryChange={chat.changeChatQuery}
           activeContactId={activeContact?._id}
           typing={chat.typing}
+          onlineIds={chat.onlineIds}
           onSelect={chat.openChat}
         />
       </>
@@ -68,6 +70,7 @@ export default function Chat() {
           onReact={chat.reactToMessage}
           onToggleStar={chat.toggleStar}
           onDelete={chat.deleteMessage}
+          onClearChat={chat.clearChat}
           onTyping={chat.notifyTyping}
           onTogglePin={chat.togglePin}
           onBack={isMobile ? chat.closeChat : undefined}
@@ -76,7 +79,12 @@ export default function Chat() {
         <EmptyState
           icon={ForumIcon}
           title={`Welcome, ${getDisplayName(user)}!`}
-          description="Select a chat, or tap + to start a new one."
+          description="Choose a chat from the list, or start a new one."
+          action={
+            <AppButton onClick={() => chat.showSidebar("newChat")}>
+              New chat
+            </AppButton>
+          }
         />
       )}
     </SplitLayout>

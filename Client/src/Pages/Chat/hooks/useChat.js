@@ -104,9 +104,10 @@ export default function useChat() {
   /**
    * Loads the page before the oldest message, or with `untilId` pages until that message is there
    * (for a jump to a pinned or quoted one). Resolves to whether `untilId` is loaded.
+   * `limit` is the size of a page, by default the server's.
    */
   const loadOlder = useCallback(
-    async (untilId) => {
+    async (untilId, limit = untilId && JUMP_PAGE_SIZE) => {
       const has = (list) => list.some(({ _id }) => _id === untilId);
       if (untilId && has(state.messages)) return true;
       if (!state.hasMoreMessages) return false;
@@ -122,7 +123,7 @@ export default function useChat() {
         for (;;) {
           const { messages, hasMore } = await chatApiServices.getMessages(
             contactId,
-            { before, limit: untilId && JUMP_PAGE_SIZE },
+            { before, limit },
             { signal: controller.signal },
           );
           dispatch({ type: "olderMessagesLoaded", contactId, messages, hasMore });
@@ -406,6 +407,17 @@ export default function useChat() {
       getChats();
     });
 
+  const clearChat = () =>
+    attempt("Chat not cleared", async () => {
+      const contactId = activeContactId;
+      const { clearedAt } = await chatApiServices.clearChat(contactId);
+      // An older page still loading would bring cleared messages back.
+      olderRequest.current?.abort();
+      dispatch({ type: "chatCleared", contactId, clearedAt });
+      getChats();
+      toastService.success("Chat cleared");
+    });
+
   return {
     ...state,
     user,
@@ -421,6 +433,7 @@ export default function useChat() {
     reactToMessage,
     toggleStar,
     deleteMessage,
+    clearChat,
     loadOlder,
     notifyTyping,
     togglePin,

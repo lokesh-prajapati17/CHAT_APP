@@ -1,10 +1,13 @@
-import { Fragment, useEffect, useId, useRef } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import InfiniteScroll from "react-infinite-scroll-component";
+import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
+import IconButton from "@mui/material/IconButton";
 import { Reveal } from "@/Components/atoms";
+import { ChevronIcon } from "@/Components/atoms/Icons";
 import { formatDay } from "@/utils/helpers";
 import { describeNotice, getSenderName } from "../utils/groups";
 import MessageBubble from "./MessageBubble";
@@ -12,6 +15,9 @@ import MessageListSkeleton from "./MessageListSkeleton";
 
 /** How close to the top the next older page starts loading. */
 const LOAD_OLDER_THRESHOLD = 300;
+
+/** Scrolled up further than this, the user is reading older messages: new ones do not move the list. */
+const READING_OLDER = 200;
 
 /**
  * The list is laid out bottom up (column-reverse): it opens at the newest message, stays at the
@@ -73,17 +79,41 @@ export default function MessageList({
   const reduceMotion = useReducedMotion();
   const lastMessageId = messages.at(-1)?._id;
 
-  // Go to new messages. (The top of a bottom-up list is 0 at the bottom.)
+  // While older messages are being read: the newest message when that began. Otherwise null.
+  const [readingSince, setReadingSince] = useState(null);
+  const sinceIndex = messages.findIndex(({ _id }) => _id === readingSince);
+  const newCount =
+    sinceIndex < 0
+      ? 0
+      : messages
+          .slice(sinceIndex + 1)
+          .filter(({ sender, system }) => !system && sender !== currentUserId)
+          .length;
+
+  // The top of a bottom-up list is 0 at the bottom, and negative above it.
+  const isReadingOlder = () => scrollRef.current.scrollTop < -READING_OLDER;
+  const handleScroll = () =>
+    setReadingSince((since) =>
+      isReadingOlder() ? (since ?? lastMessageId) : null,
+    );
+  const scrollToLatest = () =>
+    scrollRef.current.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+
+  // Go to new messages, but leave someone who is reading older ones where they are.
+  const lastFromSelf = messages.at(-1)?.sender === currentUserId;
   useEffect(() => {
     if (loading) return;
-    if (shownMessageId.current && lastMessageId !== shownMessageId.current) {
-      scrollRef.current.scrollTo({
-        top: 0,
-        behavior: reduceMotion ? "instant" : "smooth",
-      });
+    const list = scrollRef.current;
+    const isNew =
+      shownMessageId.current && lastMessageId !== shownMessageId.current;
+    if (isNew && (lastFromSelf || list.scrollTop >= -READING_OLDER)) {
+      list.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
     }
     shownMessageId.current = lastMessageId;
-  }, [lastMessageId, loading, reduceMotion]);
+  }, [lastMessageId, lastFromSelf, loading, reduceMotion]);
 
   // InfiniteScroll only loads when its trigger comes into view. If a page does not fill the
   // screen the trigger never leaves it, so keep loading until there is something to scroll.
@@ -104,10 +134,11 @@ export default function MessageList({
   }
 
   return (
-    <Box sx={{ flex: 1, minHeight: 0 }}>
+    <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
       <Reveal
         ref={scrollRef}
         id={scrollId}
+        onScroll={handleScroll}
         sx={{
           ...COLUMN_UP,
           height: "100%",
@@ -209,6 +240,26 @@ export default function MessageList({
             .reverse()}
         </InfiniteScroll>
       </Reveal>
+      {readingSince && (
+        <Reveal
+          from="small"
+          sx={{ position: "absolute", right: 18, bottom: 12, zIndex: 1 }}
+        >
+          <Badge badgeContent={newCount} color="primary">
+            <IconButton
+              aria-label={
+                newCount
+                  ? `Go to the latest message, ${newCount} new`
+                  : "Go to the latest message"
+              }
+              onClick={scrollToLatest}
+              sx={[(theme) => theme.glass.float, { color: "text.primary" }]}
+            >
+              <ChevronIcon sx={{ fontSize: 20, rotate: "90deg" }} />
+            </IconButton>
+          </Badge>
+        </Reveal>
+      )}
     </Box>
   );
 }

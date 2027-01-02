@@ -4,7 +4,8 @@ import { useTheme } from "@mui/material/styles";
 import { Reveal } from "@/Components/atoms";
 import { transitions } from "@/theme/motion";
 
-export default function EmptyState({ icon: Icon, title, description }) {
+/** `action` is a button for what to do next. */
+export default function EmptyState({ icon: Icon, title, description, action }) {
   const { icon } = useTheme().glass;
 
   return (
@@ -43,6 +44,7 @@ export default function EmptyState({ icon: Icon, title, description }) {
           {description}
         </Typography>
       )}
+      {action && <Box sx={{ mt: 2 }}>{action}</Box>}
     </Box>
   );
 }

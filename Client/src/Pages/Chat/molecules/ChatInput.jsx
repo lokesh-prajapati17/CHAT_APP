@@ -1,4 +1,3 @@
-import { AnimatePresence } from "motion/react";
 import { useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { CharacterCount } from "@tiptap/extensions";
@@ -6,14 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import { useTheme } from "@mui/material/styles";
-import { MotionBox } from "@/Components/atoms";
-import {
-  AttachIcon,
-  EmojiIcon,
-  MicIcon,
-  SendIcon,
-} from "@/Components/atoms/Icons";
-import { entrances, SHOWN, transitions } from "@/theme/motion";
+import { AttachIcon, EmojiIcon, SendIcon } from "@/Components/atoms/Icons";
 import { IMAGE_TYPES } from "@/config";
 import toastService from "@/services/toastService";
 import {
@@ -21,7 +13,6 @@ import {
   MAX_ATTACHMENTS,
   MAX_MESSAGE_LENGTH,
 } from "../Services/constants";
-import { comingSoon } from "@/utils/comingSoon";
 import AttachmentTray from "./AttachmentTray";
 import EmojiPopover from "./EmojiPopover";
 import MessageEditor from "./MessageEditor";
@@ -192,10 +183,9 @@ export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
           />
         </Box>
         <IconButton
-          type={canSend ? "submit" : "button"}
-          aria-label={canSend ? "Send message" : "Record voice message"}
-          onClick={canSend ? undefined : comingSoon("Voice messages")}
-          disabled={sending}
+          type="submit"
+          aria-label="Send message"
+          disabled={!canSend || sending}
           sx={[
             { flexShrink: 0, width: 56, height: 56, borderRadius: "18px" },
             (theme) => theme.glass.button,
@@ -208,23 +198,7 @@ export default function ChatInput({ ref, onSend, replyToId, onTyping }) {
             },
           ]}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <MotionBox
-              key={canSend ? "send" : "mic"}
-              component="span"
-              initial={entrances.small}
-              animate={SHOWN}
-              exit={entrances.small}
-              transition={transitions.quick}
-              sx={{ display: "flex" }}
-            >
-              {canSend ? (
-                <SendIcon sx={{ fontSize: 20 }} />
-              ) : (
-                <MicIcon sx={{ fontSize: 20 }} />
-              )}
-            </MotionBox>
-          </AnimatePresence>
+          <SendIcon sx={{ fontSize: 20 }} />
         </IconButton>
       </Box>
     </Box>

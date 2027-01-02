@@ -199,6 +199,21 @@ const handlers = {
     pinnedMessages: state.pinnedMessages.filter(({ _id }) => _id !== messageId),
   }),
 
+  /** The signed-in user cleared the chat. Messages that came in after `clearedAt` stay. */
+  chatCleared: (state, { contactId, clearedAt }) => {
+    if (!isActive(state, contactId)) return state;
+    const isAfter = ({ createdAt }) => new Date(createdAt) > new Date(clearedAt);
+    const messages = state.messages.filter(isAfter);
+    return {
+      ...state,
+      messages,
+      pinnedMessages: state.pinnedMessages.filter(({ _id }) =>
+        messages.some((message) => message._id === _id),
+      ),
+      hasMoreMessages: false,
+    };
+  },
+
   /** Deleted for everyone, so replies stop quoting its text too. */
   messageDeleted: (state, { messageId }) => ({
     ...state,

@@ -15,6 +15,7 @@ export default function ContactList({
   onQueryChange,
   activeContactId,
   typing,
+  onlineIds,
   onSelect,
 }) {
   const { search, filter } = query;
@@ -44,6 +45,7 @@ export default function ContactList({
         emptyText={search.trim() ? "No chats match your search" : emptyText}
         selectedIds={[activeContactId]}
         typing={typing}
+        onlineIds={onlineIds}
         onSelect={onSelect}
       />
     </>

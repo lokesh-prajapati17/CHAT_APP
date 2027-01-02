@@ -143,33 +143,51 @@ messageSchema.index({ "attachments.url": 1 }, { sparse: true });
 messageSchema.index({ "attachment.url": 1 }, { sparse: true });
 
 /**
+ * Marks the messages `me` deleted for themselves as `hidden` and sorts them last, newest first
+ * otherwise. So the first message of a chat is its newest visible one, if there is any.
+ */
+const visibleFirst = (me) => [
+  { $set: { hidden: { $in: [me, { $ifNull: ["$deletedFor", []] }] } } },
+  { $sort: { hidden: 1, createdAt: -1 } },
+];
+
+/**
  * One entry per person `userId` has chatted with, keyed by that person's id:
- * { lastMessage, unreadCount }. Newest first. `unreadOnly` leaves out read conversations.
+ * { lastMessage, unreadCount, lastActivityAt }. Newest first. `unreadOnly` leaves out read
+ * conversations. A cleared chat stays, with `lastMessage` null.
  */
 messageSchema.statics.getConversationSummaries = async function (userId, { unreadOnly = false } = {}) {
   const me = new mongoose.Types.ObjectId(String(userId));
   const summaries = await this.aggregate([
-    { $match: { $or: [{ sender: me }, { receiver: me }], group: null, deletedFor: { $ne: me } } },
-    { $sort: { createdAt: -1 } },
+    { $match: { $or: [{ sender: me }, { receiver: me }], group: null } },
+    ...visibleFirst(me),
     {
       $group: {
         _id: { $cond: [{ $eq: ["$sender", me] }, "$receiver", "$sender"] },
         lastMessage: {
           $first: {
-            _id: "$_id",
-            sender: "$sender",
-            text: "$text",
-            attachments: "$attachments",
-            attachment: "$attachment",
-            deleted: "$deleted",
-            createdAt: "$createdAt",
+            $cond: [
+              "$hidden",
+              null,
+              {
+                _id: "$_id",
+                sender: "$sender",
+                text: "$text",
+                attachments: "$attachments",
+                attachment: "$attachment",
+                deleted: "$deleted",
+                createdAt: "$createdAt",
+              },
+            ],
           },
         },
+        lastActivityAt: { $max: "$createdAt" },
         unreadCount: {
           $sum: {
             $cond: [
               {
                 $and: [
+                  { $not: ["$hidden"] },
                   { $eq: ["$receiver", me] },
                   { $eq: [{ $ifNull: ["$readAt", null] }, null] },
                   { $ne: ["$deleted", true] },
@@ -183,7 +201,7 @@ messageSchema.statics.getConversationSummaries = async function (userId, { unrea
       },
     },
     ...(unreadOnly ? [{ $match: { unreadCount: { $gt: 0 } } }] : []),
-    { $sort: { "lastMessage.createdAt": -1 } },
+    { $sort: { lastActivityAt: -1 } },
   ]);
   return new Map(summaries.map(({ _id, ...summary }) => [String(_id), summary]));
 };
@@ -197,28 +215,36 @@ messageSchema.statics.getGroupSummaries = async function (userId, groups) {
   const me = new mongoose.Types.ObjectId(String(userId));
   const lastRead = Object.fromEntries(groups.map(({ _id, lastReadAt }) => [String(_id), lastReadAt]));
   const summaries = await this.aggregate([
-    { $match: { group: { $in: groups.map(({ _id }) => _id) }, deletedFor: { $ne: me } } },
-    { $sort: { createdAt: -1 } },
+    { $match: { group: { $in: groups.map(({ _id }) => _id) } } },
+    ...visibleFirst(me),
     {
       $group: {
         _id: "$group",
         lastMessage: {
           $first: {
-            _id: "$_id",
-            sender: "$sender",
-            text: "$text",
-            attachments: "$attachments",
-            attachment: "$attachment",
-            deleted: "$deleted",
-            system: "$system",
-            createdAt: "$createdAt",
+            $cond: [
+              "$hidden",
+              null,
+              {
+                _id: "$_id",
+                sender: "$sender",
+                text: "$text",
+                attachments: "$attachments",
+                attachment: "$attachment",
+                deleted: "$deleted",
+                system: "$system",
+                createdAt: "$createdAt",
+              },
+            ],
           },
         },
+        lastActivityAt: { $max: "$createdAt" },
         unreadCount: {
           $sum: {
             $cond: [
               {
                 $and: [
+                  { $not: ["$hidden"] },
                   { $ne: ["$sender", me] },
                   { $ne: ["$deleted", true] },
                   { $eq: [{ $ifNull: ["$system", null] }, null] },

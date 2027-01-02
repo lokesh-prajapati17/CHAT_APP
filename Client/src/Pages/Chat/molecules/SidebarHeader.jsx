@@ -10,7 +10,7 @@ export default function SidebarHeader({ onNewChat }) {
       <Typography variant="h5" component="h1" sx={{ flex: 1 }}>
         Chats
       </Typography>
-      <Tooltip title="New Chat">
+      <Tooltip title="New chat">
         <IconButton
           aria-label="New chat"
           onClick={onNewChat}

@@ -49,6 +49,9 @@ const chatApiServices = {
   deleteMessage: (messageId, everyone) =>
     ApiServices.callDelete(CHAT_URLS.message(messageId), { everyone }),
 
+  /** Clears the chat only for the signed-in user. Resolves to { clearedAt }. */
+  clearChat: (contactId) => ApiServices.callDelete(CHAT_URLS.MESSAGES, { contactId }),
+
   // Groups: each call resolves to the group as it is afterwards.
 
   /** `group` is { name, description, members: [userId], image? }. */

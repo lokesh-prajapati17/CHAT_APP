@@ -12,6 +12,7 @@ export default function UserList({
   emptyText,
   selectedIds = [],
   typing = {},
+  onlineIds = [],
   onSelect,
 }) {
   return (
@@ -60,6 +61,7 @@ export default function UserList({
               <ContactItem
                 contact={user}
                 selected={selectedIds.includes(user._id)}
+                online={onlineIds.includes(user._id)}
                 typers={typing[user._id]}
                 onSelect={onSelect}
               />

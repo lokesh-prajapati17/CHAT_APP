@@ -87,7 +87,7 @@ export default function SettingsMenu({ sections, activeKey }) {
             Icon={LogoutIcon}
             label="Logout"
             onClick={logout}
-            sx={{ color: "error.main" }}
+            sx={{ color: "error.main", mt: 2 }} // apart from the rest, so it is not hit by mistake
           />
         </List>
       </Box>

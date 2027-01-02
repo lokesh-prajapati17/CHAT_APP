@@ -5,10 +5,8 @@ import Tooltip from "@mui/material/Tooltip";
 import { ActivePill, UserAvatar } from "@/Components/atoms";
 import {
   ChatIcon,
-  CommunityIcon,
   MoonIcon,
   SettingsIcon,
-  StatusIcon,
   SunIcon,
 } from "@/Components/atoms/Icons";
 import useAuth from "@/hooks/useAuth";
@@ -16,18 +14,9 @@ import useSettings from "@/hooks/useSettings";
 import { CHAT_PATHS } from "@/Pages/Chat/Services/constants";
 import { SETTINGS_PATHS } from "@/Pages/Settings/Services/constants";
 import { fillGradient } from "@/theme/tokens";
-import { comingSoon } from "@/utils/comingSoon";
 
 // Items with `to` are links; the others run `onClick`.
-const NAV_ITEMS = [
-  { label: "Chats", Icon: ChatIcon, to: CHAT_PATHS.HOME },
-  { label: "Status", Icon: StatusIcon, onClick: comingSoon("Status") },
-  {
-    label: "Communities",
-    Icon: CommunityIcon,
-    onClick: comingSoon("Communities"),
-  },
-];
+const CHATS_ITEM = { label: "Chats", Icon: ChatIcon, to: CHAT_PATHS.HOME };
 const SETTINGS_ITEM = {
   label: "Settings",
   Icon: SettingsIcon,
@@ -109,9 +98,7 @@ export default function NavRail() {
           (theme) => theme.glass.capsule,
         ]}
       >
-        {NAV_ITEMS.map((item) => (
-          <RailButton key={item.label} {...item} />
-        ))}
+        <RailButton {...CHATS_ITEM} />
         <Box sx={{ flex: 1 }} />
         <RailButton
           label={isDark ? "Switch to light mode" : "Switch to dark mode"}
@@ -155,7 +142,7 @@ export function BottomNav() {
         (theme) => theme.glass.tabs,
       ]}
     >
-      {[...NAV_ITEMS, SETTINGS_ITEM].map(({ label, Icon, ...item }) => (
+      {[CHATS_ITEM, SETTINGS_ITEM].map(({ label, Icon, ...item }) => (
         <ButtonBase
           key={label}
           {...getNavProps(item)}
